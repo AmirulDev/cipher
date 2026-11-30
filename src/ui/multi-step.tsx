@@ -436,7 +436,10 @@ export const MultiStep = ({
         const stop = steps[index];
         if (!stop) return;
         if (stop.disabledReason) {
-          if (index !== current) move(index);
+          if (index !== current) {
+            land.current = false;
+            move(index);
+          }
           return;
         }
         const result = await stop.validate?.();
