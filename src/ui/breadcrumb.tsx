@@ -29,7 +29,16 @@ export type BreadcrumbCrumb = {
   switcher?: BreadcrumbSwitcher;
   /** DropdownMenuItems for a menu on the current crumb, such as Copy path. The crumb becomes the menu's trigger. */
   menu?: React.ReactNode;
+  /** Status badges after the crumb, outside its link or switcher, so a Badge with a reason is its own tab stop. Under pressure they give way before any name truncates: Badge collapse shortens them first, then they hide, last crumb's first. Not shown when the crumb folds into the ellipsis menu. */
+  badges?: React.ReactNode;
 };
+
+const CrumbBadges = ({ crumb }: { crumb: BreadcrumbCrumb }) =>
+  crumb.badges ? (
+    <span data-slot="breadcrumb-badges" className={breadcrumbStyles.badges}>
+      {crumb.badges}
+    </span>
+  ) : null;
 
 const hasPage = (crumb: BreadcrumbCrumb) => Boolean(crumb.link || crumb.href || crumb.onNavigate);
 
@@ -349,6 +358,32 @@ function Breadcrumb({
       ? count - 2
       : -1;
   const hiddenCount = hiddenTo < 0 ? 0 : hiddenTo - head + 1;
+  const trail = React.useRef<HTMLOListElement | null>(null);
+  const hasBadges = Boolean(items?.some((crumb) => crumb.badges));
+  React.useLayoutEffect(() => {
+    const list = trail.current;
+    if (!hasBadges || !list) return undefined;
+    const squeezed = () =>
+      Array.from(list.querySelectorAll<HTMLElement>("." + breadcrumbStyles.label)).some((label) => {
+        const cap = parseFloat(getComputedStyle(label).maxWidth);
+        return label.scrollWidth > label.clientWidth + 0.5 && !(label.clientWidth + 0.5 >= cap);
+      });
+    const fit = () => {
+      const groups = Array.from(
+        list.querySelectorAll<HTMLElement>(':scope > li > [data-slot="breadcrumb-badges"]')
+      );
+      groups.forEach((group) => group.removeAttribute("data-dropped"));
+      for (const group of groups.reverse()) {
+        if (!squeezed()) break;
+        group.setAttribute("data-dropped", "");
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(list);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => observer.disconnect();
+  });
   const ids = (index: number) => ({
     label: nameId + "-" + index + "-label",
     purpose: nameId + "-" + index + "-purpose"
@@ -419,6 +454,7 @@ function Breadcrumb({
         ) : (
           <span className={cn(breadcrumbStyles.link, breadcrumbStyles.static)}>{content}</span>
         )}
+        <CrumbBadges crumb={crumb} />
         {trailingDivider && count === 1 && <BandDivider />}
       </li>
     );
@@ -435,7 +471,7 @@ function Breadcrumb({
     >
       {items ? (
         <>
-          <ol className={trailClass}>
+          <ol ref={trail} className={trailClass}>
             {items.map((crumb, index) => {
               if (index < head || index > hiddenTo) return renderCrumb(crumb, index);
               if (index > head) return null;
