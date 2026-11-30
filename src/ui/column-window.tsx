@@ -84,8 +84,9 @@ export function useColumnWindow({
     if (!container || !paged) return undefined;
     let origin: { x: number; y: number; id: number } | null = null;
     const down = (event: PointerEvent) => {
+      const owner = (event.target as Element | null)?.closest("[data-column-window]");
       origin =
-        event.pointerType === "mouse"
+        event.pointerType === "mouse" || owner !== container
           ? null
           : { x: event.clientX, y: event.clientY, id: event.pointerId };
     };

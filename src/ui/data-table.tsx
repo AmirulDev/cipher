@@ -231,8 +231,8 @@ interface DataTableBaseProps<Row> {
   stackBelow?: number;
   /**
    * From useColumnWindow: pages every column that isn't primary, pinned or actions while they don't all
-   * fit, keeping the name and actions whole. Its total is the number of those columns. Stacked tables show
-   * every column and don't page.
+   * fit, keeping the name and actions whole. Its total is the number of those columns, and paging replaces
+   * dropFirst for them. Stacked tables show every column and don't page.
    */
   columnWindow?: ColumnWindow;
   /** paper sets the header row on its own ground, for a table with a toolbar or notice band stacked above it. */
@@ -332,10 +332,13 @@ export function DataTable<Row>({
   const primaryColumn = allColumns.find((column) => column.primary);
   const primaryCap = primaryColumn?.width ?? primaryColumn?.maxWidth ?? Infinity;
   let columns = allColumns;
+  const pageable = (column: DataTableColumn<Row>) =>
+    Boolean(columnWindow) && !column.primary && !column.actions && !column.pin;
   if (stacked) columns = allColumns.filter((column) => column.stack !== "hidden");
-  else if (narrow !== null) columns = allColumns.filter((column) => !column.dropFirst);
+  else if (narrow !== null)
+    columns = allColumns.filter((column) => !column.dropFirst || pageable(column));
   if (columnWindow && !stacked) {
-    const paged = columns.filter((column) => !column.primary && !column.actions && !column.pin);
+    const paged = columns.filter(pageable);
     const inView = new Set(columnWindow.slice(paged));
     columns = columns.filter((column) => !paged.includes(column) || inView.has(column));
   }

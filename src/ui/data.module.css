@@ -1692,6 +1692,9 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   display: block;
   align-content: center;
 }
+.tableScroll[data-virtual] :is(.tableValue, .tablePrimary)[data-wrap="2"] {
+  display: -webkit-box;
+}
 
 .nativeTable {
   --cipher-row-glyph-pull: calc((var(--cipher-size-glyph) - var(--cipher-size-target-row)) / 2);
@@ -2319,7 +2322,7 @@ td.tableSelectionCell {
 
 /* A column window takes horizontal swipes to page its columns, so the browser keeps only vertical panning. */
 [data-column-window] {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .columnPager {
   display: inline-flex;
