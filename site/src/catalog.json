@@ -752,6 +752,10 @@
       {
         "title": "Empty, and set with presets",
         "module": "date-picker/default"
+      },
+      {
+        "title": "Fixed width",
+        "module": "date-picker/width"
       }
     ]
   },
@@ -780,6 +784,10 @@
       {
         "title": "With time of day: empty, set with presets and a long range",
         "module": "date-range-picker/time"
+      },
+      {
+        "title": "Fixed width",
+        "module": "date-range-picker/width"
       }
     ]
   },

@@ -6,7 +6,7 @@ import { FieldControlContext, useFieldControlAttributes } from "../lib/field-con
 import { cn, titleIfClamped } from "../lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
-import { Input } from "./input";
+import { type FieldWidth, Input } from "./input";
 import { Label } from "./label";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 
@@ -23,6 +23,8 @@ export type DateRangePickerProps = Omit<
   value: DateRange | undefined;
   onValueChange: (value: DateRange | undefined) => void;
   placeholder?: string;
+  /** A fixed token width for the trigger that doesn't shrink: md fits a range of dates. Unset fills the row. */
+  width?: FieldWidth;
   /** Days that cannot be picked, as Calendar matchers. An open-ended before or after also stops month navigation there. */
   disabled?: Matcher | Matcher[];
   numberOfMonths?: number;
@@ -312,6 +314,7 @@ export function DateRangePicker({
   value,
   onValueChange,
   placeholder = "Choose dates",
+  width,
   disabled,
   numberOfMonths,
   presets,
@@ -344,7 +347,8 @@ export function DateRangePicker({
           variant="outline"
           layout="trigger"
           iconRight="calendar"
-          className={className}
+          data-width={width}
+          className={cn(controlStyles.fieldWidth, className)}
           {...props}
           {...field}
           id={id}

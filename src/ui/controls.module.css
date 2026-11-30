@@ -60,17 +60,17 @@
   --cipher-field-inline: var(--cipher-space-control-inline);
   --cipher-field-nested: var(--cipher-size-nested-lg);
 }
-.field[data-width] {
+:is(.field, .fieldWidth)[data-width] {
   flex-shrink: 0;
   max-width: 100%;
 }
-.field[data-width="xs"] {
+:is(.field, .fieldWidth)[data-width="xs"] {
   width: var(--cipher-size-field-xs);
 }
-.field[data-width="sm"] {
+:is(.field, .fieldWidth)[data-width="sm"] {
   width: var(--cipher-size-field-sm);
 }
-.field[data-width="md"] {
+:is(.field, .fieldWidth)[data-width="md"] {
   width: var(--cipher-size-field-md);
 }
 .field::placeholder,
