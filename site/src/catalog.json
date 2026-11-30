@@ -1118,6 +1118,10 @@
         "module": "filter-bar/query"
       },
       {
+        "title": "Warnings on filters that need attention",
+        "module": "filter-bar/warnings"
+      },
+      {
         "title": "Date range field",
         "module": "filter-bar/date-range"
       },
