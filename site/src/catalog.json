@@ -920,6 +920,10 @@
       {
         "title": "Interpolated labels",
         "module": "dropdown-menu/interpolated"
+      },
+      {
+        "title": "Row actions",
+        "module": "dropdown-menu/row-actions"
       }
     ]
   },

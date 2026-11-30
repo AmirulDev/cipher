@@ -442,6 +442,39 @@ a.row[href],
 .meta + .shortcut {
   margin-inline-start: 0;
 }
+.actionRow {
+  --cipher-menu-actions-width: calc(
+    var(--cipher-menu-action-count) * var(--cipher-size-control-xs) +
+      (var(--cipher-menu-action-count) - 1) * var(--cipher-space-2)
+  );
+  position: relative;
+}
+.actionRow > .row {
+  padding-inline-end: calc(
+    var(--cipher-space-8) + var(--cipher-menu-actions-width) + var(--cipher-space-4)
+  );
+}
+/* The actions sit in the row's first line box, so they line up with the title when a description wraps below it. */
+.actions {
+  position: absolute;
+  top: 0;
+  inset-inline-end: var(--cipher-space-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--cipher-space-2);
+  height: var(--cipher-size-control-sm);
+  opacity: 0;
+}
+.actionRow:is(:hover, :focus-within) > .actions,
+.actionRow > .row[data-highlighted] ~ .actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
 .trail {
   order: 3;
   flex: none;
