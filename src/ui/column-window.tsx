@@ -27,6 +27,8 @@ export interface ColumnWindow {
   /** How many columns are in view. */
   size: number;
   total: number;
+  /** The measured container width in CSS pixels, null before the first layout. Pages use it to fold row actions or shorten labels at the same breakpoints as reserve. */
+  width: number | null;
   /** Some columns are out of view, so the table pages them and ColumnPager shows. */
   paged: boolean;
   /** The page in view still overflows a container that scrolls sideways, so the table keeps native scrolling and takes no swipes. */
@@ -143,6 +145,7 @@ export function useColumnWindow({
       start,
       size,
       total,
+      width,
       paged,
       overflowing,
       canPrevious,
@@ -153,7 +156,7 @@ export function useColumnWindow({
       containerRef: setContainer,
       suspend
     }),
-    [start, size, total, paged, overflowing, canPrevious, canNext, previous, next, slice]
+    [start, size, total, width, paged, overflowing, canPrevious, canNext, previous, next, slice]
   );
 }
 
