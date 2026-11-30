@@ -153,6 +153,7 @@ export function ListHighlight() {
       }
       set((current) =>
         current.visible &&
+        !current.first &&
         current.x === x &&
         current.y === y &&
         current.width === width &&
