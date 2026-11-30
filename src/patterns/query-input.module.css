@@ -1,0 +1,82 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cipher-space-6);
+  min-width: 0;
+}
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--cipher-space-6);
+  min-height: var(--cipher-size-control-default);
+  padding-block: calc(
+    (var(--cipher-size-control-default) - var(--cipher-type-body-line-height)) / 2 -
+      var(--cipher-size-control-border)
+  );
+  padding-inline: var(--cipher-space-control-inline-sm);
+  border: var(--cipher-size-control-border) solid var(--cipher-control);
+  background-color: var(--cipher-action-outline-surface);
+  transition-property: border-color, box-shadow;
+  transition-duration: var(--cipher-duration-fast);
+  transition-timing-function: var(--cipher-ease-fade);
+}
+.box:focus-within {
+  border-color: var(--cipher-ink);
+  box-shadow: 0 0 0 var(--cipher-size-focus-glow) var(--cipher-focus-ring);
+}
+.box[data-invalid] {
+  border-color: var(--cipher-control-invalid-border);
+}
+.box[data-invalid]:focus-within {
+  border-color: var(--cipher-bad);
+  box-shadow: 0 0 0 var(--cipher-size-focus-glow) var(--cipher-focus-ring-bad);
+}
+.mirror,
+.text {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--cipher-type-mono-font-family, var(--cipher-type-body-font-family));
+  font-size: var(--cipher-type-mono-font-size);
+  line-height: var(--cipher-type-body-line-height);
+  letter-spacing: var(--cipher-type-mono-letter-spacing);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mirror {
+  color: var(--cipher-ink);
+  pointer-events: none;
+}
+.text {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--cipher-ink);
+  outline: none;
+}
+.text::placeholder {
+  color: transparent;
+}
+.placeholder {
+  color: var(--cipher-muted);
+}
+.bad {
+  text-decoration: underline wavy var(--cipher-bad);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--cipher-space-2);
+}
+.apply {
+  margin-block: calc((var(--cipher-type-body-line-height) - var(--cipher-size-control-xs)) / 2);
+}
+.error {
+  margin: 0;
+  color: var(--cipher-bad);
+  font-size: var(--cipher-type-small-font-size);
+  line-height: var(--cipher-type-small-line-height);
+}

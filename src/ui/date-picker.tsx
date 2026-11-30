@@ -22,6 +22,8 @@ export type DatePickerProps = Omit<
   /** Days that cannot be picked, as Calendar matchers. An open-ended before or after also stops month navigation there. */
   disabled?: Matcher | Matcher[];
   presets?: readonly DatePickerPreset[];
+  /** The month shown first when value is empty. Defaults to the current month. */
+  defaultMonth?: Date;
   align?: "start" | "center" | "end";
   locale?: Partial<Locale>;
   formatDate?: (date: Date) => string;
@@ -37,6 +39,7 @@ export function DatePicker({
   placeholder = "Choose a date",
   disabled,
   presets,
+  defaultMonth,
   align = "start",
   locale,
   formatDate,
@@ -107,7 +110,7 @@ export function DatePicker({
               aria-label="Date"
               locale={locale}
               disabled={disabled}
-              defaultMonth={value}
+              defaultMonth={value ?? defaultMonth}
               selected={value}
               onSelect={commit}
             />

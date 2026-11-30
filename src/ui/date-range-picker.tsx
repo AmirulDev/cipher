@@ -27,6 +27,8 @@ export type DateRangePickerProps = Omit<
   disabled?: Matcher | Matcher[];
   numberOfMonths?: number;
   presets?: readonly DateRangePreset[];
+  /** The month shown first when value is empty. Defaults to the current month. */
+  defaultMonth?: Date;
   /** Adds a start and end time under the calendar, so the value carries the time of day and the trigger shows it. New picks start at 00:00 and end at 23:59, and presets keep the times their dates carry. */
   withTime?: boolean;
   /** immediate commits as soon as both ends are picked. apply keeps picks and presets as a draft until Apply, and Cancel or closing discards it. Defaults to apply with withTime, presets or more than one month, so a half-picked range never reaches the value, else immediate. */
@@ -313,6 +315,7 @@ export function DateRangePicker({
   disabled,
   numberOfMonths,
   presets,
+  defaultMonth,
   withTime,
   commit,
   align,
@@ -372,6 +375,7 @@ export function DateRangePicker({
         disabled={disabled}
         numberOfMonths={numberOfMonths}
         presets={presets}
+        defaultMonth={defaultMonth}
         withTime={withTime}
         commit={commit}
         align={align}
