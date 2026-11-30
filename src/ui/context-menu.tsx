@@ -4,7 +4,7 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { isInsideModalLayer, MenuKindContext } from "../lib/menu-kind";
+import { MenuKindContext, useInheritedModal } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
@@ -25,7 +25,7 @@ function ContextMenu({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   const pressedSinceOpen = React.useRef(false);
-  const [insideModal, setInsideModal] = React.useState(false);
+  const [insideModal, trackOpen] = useInheritedModal(undefined, undefined);
   return (
     <PressedSinceOpenContext value={pressedSinceOpen}>
       <ContextMenuPrimitive.Root
@@ -33,7 +33,7 @@ function ContextMenu({
         {...props}
         modal={modal ?? insideModal}
         onOpenChange={(open) => {
-          if (open) setInsideModal(isInsideModalLayer());
+          trackOpen(open);
           onOpenChange?.(open);
         }}
       />
