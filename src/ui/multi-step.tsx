@@ -572,6 +572,7 @@ export const MultiStep = ({
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         advance();
       }}
     >
