@@ -60,11 +60,10 @@ const parse = (source: string) =>
 
 const safeHref = (href: string) => !/^\s*(javascript|vbscript|data|file):/i.test(href);
 const externalHref = (href: string) => /^https?:\/\//i.test(href);
-const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
-
 type Context = {
   definitions: Map<string, string>;
   resolveLink?: MarkdownProps["resolveLink"];
+  inLink?: boolean;
 };
 
 function renderLink(href: string, children: React.ReactNode, key: number, context: Context) {
@@ -216,13 +215,18 @@ function render(nodes: Node[] | undefined, context: Context): React.ReactNode[] 
       case "break":
         return <br key={key} />;
       case "link":
-        return renderLink(node.url ?? "", children(), key, context);
+        return renderLink(
+          node.url ?? "",
+          render(node.children, { ...context, inLink: true }),
+          key,
+          context
+        );
       case "linkReference": {
         const url = context.definitions.get(node.identifier ?? "");
         return url === undefined ? (
           <React.Fragment key={key}>{children()}</React.Fragment>
         ) : (
-          renderLink(url, children(), key, context)
+          renderLink(url, render(node.children, { ...context, inLink: true }), key, context)
         );
       }
       case "image":
@@ -230,7 +234,7 @@ function render(nodes: Node[] | undefined, context: Context): React.ReactNode[] 
         const url =
           node.type === "image" ? node.url : context.definitions.get(node.identifier ?? "");
         const label = node.alt || url || "";
-        return url === undefined ? label : renderLink(url, label, key, context);
+        return url === undefined || context.inLink ? label : renderLink(url, label, key, context);
       }
       default:
         return null;
