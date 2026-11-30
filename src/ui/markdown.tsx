@@ -67,7 +67,12 @@ const decodeFragment = (fragment: string) => {
     return fragment;
   }
 };
-const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
+const textOf = (node: Node): string =>
+  node.type === "html"
+    ? ""
+    : node.type === "image" || node.type === "imageReference"
+      ? (node.alt ?? "")
+      : (node.value ?? (node.children ?? []).map(textOf).join(""));
 const slug = (text: string) =>
   text
     .trim()
@@ -84,6 +89,7 @@ type Context = {
 };
 
 function renderLink(href: string, children: React.ReactNode, key: number, context: Context) {
+  if (!safeHref(href)) return <React.Fragment key={key}>{children}</React.Fragment>;
   const resolved = context.resolveLink?.(href);
   if (resolved && "onSelect" in resolved)
     return (
@@ -103,7 +109,6 @@ function renderLink(href: string, children: React.ReactNode, key: number, contex
         {children}
       </Link>
     );
-  if (!safeHref(href)) return <React.Fragment key={key}>{children}</React.Fragment>;
   const target = href.startsWith("#") && context.fragments.get(decodeFragment(href.slice(1)));
   if (target)
     return (
