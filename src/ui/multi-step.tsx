@@ -75,6 +75,8 @@ export interface MultiStepStep {
   completeIcon?: IconName;
   /** false drops the footer on this step, Cancel, Back and the primary button with it, for a step whose own control calls next, such as a picker. The dialog or sheet still closes from its close button and Escape, and a validate message has nowhere to show, so report problems on fields or with a toast. */
   footer?: false;
+  /** Cancel on this step, which shows on the first step (later steps show Back). false hides it, for a step whose final action already closes, such as Done after a save; label renames it, such as Close once there is nothing left to discard. The dialog or sheet still closes from its close button and Escape. Defaults to the flow's cancelLabel. */
+  cancel?: false | { label: string };
   /** What the step is for, beside the body in layout="aside" and in an "About this step" popover when that column does not fit. The eyebrow reads "Step N · title", title defaulting to the step's. */
   aside?: {
     title?: string;
@@ -625,15 +627,17 @@ export const MultiStep = ({
       </p>
       <div className={styles.buttons}>
         {current === 0 ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => changeOpen(false)}
-            disabled={busy}
-          >
-            {cancelLabel}
-          </Button>
+          entry.cancel !== false && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => changeOpen(false)}
+              disabled={busy}
+            >
+              {entry.cancel?.label ?? cancelLabel}
+            </Button>
+          )
         ) : (
           <Button
             type="button"

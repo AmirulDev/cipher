@@ -1734,6 +1734,10 @@
         "module": "multi-step/footer-start"
       },
       {
+        "title": "Cancel per step: renamed to Close, hidden once Done closes",
+        "module": "multi-step/step-cancel"
+      },
+      {
         "title": "Badges after a step heading",
         "module": "multi-step/badges"
       },
