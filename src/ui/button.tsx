@@ -127,15 +127,17 @@ function Button({
     underline?: "always" | "hover";
     /** A square dot on an icon-only trigger whose search or filter is in effect. Put any count in the label or tooltip, not in the button. */
     applied?: boolean;
-    /** A square accent dot after the label while the value on screen differs from what was saved, such as a view picker whose filters changed. It is announced as part of the name ("edited"). */
+    /** A square accent dot after the label while the value on screen differs from what was saved, such as a view picker whose filters changed. It is exposed as the accessible description ("Edited"), so it survives an aria-label. */
     edited?: boolean;
   } & { ref?: React.Ref<React.ComponentRef<"button">> }) {
   const Comp = asChild ? Slot.Root : "button";
   const loading = loadingProp ?? false;
   const reason = disabledReason || undefined;
   const reasonTooltip = useReason(reason);
+  const editedId = React.useId();
   const describedBy = reasonTooltip.describedBy(
     [
+      edited ? editedId : undefined,
       props["aria-describedby"],
       asChild && React.isValidElement<{ "aria-describedby"?: string }>(children)
         ? children.props["aria-describedby"]
@@ -195,10 +197,12 @@ function Button({
       if (!headerCollapsed) event.preventDefault();
     };
   const editedMarker = edited ? (
-    <>
-      <span aria-hidden data-slot="button-edited" className={geometry.editedDot} />
-      <span className="sr-only">, edited</span>
-    </>
+    <span aria-hidden data-slot="button-edited" className={geometry.editedDot} />
+  ) : null;
+  const editedDescription = edited ? (
+    <span id={editedId} hidden>
+      Edited
+    </span>
   ) : null;
   const content = (label: React.ReactNode) => {
     const labelGroup = trigger ? (
@@ -287,6 +291,7 @@ function Button({
           <span data-press="">{content(children.props.children)}</span>
           {badge}
           {marker}
+          {editedDescription}
           {reasonTooltip.description}
         </>
       )
@@ -295,6 +300,7 @@ function Button({
         <span data-press="">{content(children)}</span>
         {badge}
         {marker}
+        {editedDescription}
         {reasonTooltip.description}
       </>
     );
