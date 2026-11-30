@@ -20,10 +20,15 @@ const useVariableStep = (initialKey: string, state: State, closeLabel: string): 
       title: "Variable",
       heading: state === "new" ? "Create OAuth variable" : "OAuth variable",
       cancel: state === "saved" ? false : state === "connected" ? { label: closeLabel } : undefined,
-      validate: () => (key.trim() ? true : { fields: { key: "Enter a key." } }),
+      validate: () =>
+        state === "saved" || key.trim() ? true : { fields: { key: "Enter a key." } },
       content: (
         <Field label="Key" name="key">
-          <Input value={key} onChange={(event) => setKey(event.target.value)} />
+          <Input
+            value={key}
+            readOnly={state === "saved"}
+            onChange={(event) => setKey(event.target.value)}
+          />
         </Field>
       )
     }
