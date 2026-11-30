@@ -1308,7 +1308,9 @@ export function DataTable<Row>({
                 disabled={loading}
                 getRowId={getRowId}
               />
-              <span aria-hidden>{column.header}</span>
+              <span aria-hidden data-slot="table-head-label">
+                {column.header}
+              </span>
             </span>
           )
       )}
@@ -1516,6 +1518,7 @@ export function DataTable<Row>({
                   </TableHeadButton>
                 ) : (
                   <span
+                    data-slot="table-head-label"
                     className={
                       squeezed || column.hideHeader || column.actions
                         ? styles.sr

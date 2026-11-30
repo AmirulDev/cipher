@@ -467,7 +467,7 @@ a.row[href],
 /* Menu spacing model: the panel pads every side by --cipher-menu-pad (p). Rows and rules carry no
    outer margin. A rule is a full-width 1px line drawn p below the previous row and p above the
    next one, so a section's content sits p from the panel edge and from every rule. */
-.label:not(:first-child, .separator + *),
+.label:not(:first-child, .separator + :where(.label)),
 :is([role="group"], [cmdk-group]):not(:first-child)
   > :is(.label, [cmdk-group-heading]):first-child {
   position: relative;
@@ -476,7 +476,7 @@ a.row[href],
       var(--cipher-size-control-border)
   );
 }
-.label:not(:first-child, .separator + *),
+.label:not(:first-child, .separator + :where(.label)),
 :is([role="group"], [cmdk-group]):not(:first-child)
   > :is(.label, [cmdk-group-heading]):first-child::before {
   content: "";
