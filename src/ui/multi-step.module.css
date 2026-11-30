@@ -163,6 +163,12 @@
   color: inherit;
   text-align: start;
 }
+button.stepButton {
+  cursor: pointer;
+}
+button.stepButton:hover .stepTitle {
+  color: var(--cipher-ink);
+}
 button.stepButton:focus-visible {
   outline: var(--cipher-size-focus-ring) solid var(--cipher-ink);
   outline-offset: var(--cipher-size-focus-ring);

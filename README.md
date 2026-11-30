@@ -105,7 +105,7 @@ $ npx shadcn@latest add @cipher/cipher-base @cipher/button --overwrite
 
 **Links and routing.** Link components (`RowLink`, `CardLink`, `Breadcrumb`, `Sidebar` and others) take a `link` prop. By default it's `{ href: string }` and renders a plain anchor, so Cipher needs no router. To route through yours, wrap the app in `CipherRouterProvider` from `lib/link` with your router's `Link` and a match hook, and augment `CipherRegister` to type `link` as your router's link options.
 
-**Cursors.** A pointer cursor means navigation. Anything that renders as a link (`a[href]`) shows one, whichever component styles it. Controls that act in place, such as buttons, menu commands, toggles, selects and in-page tabs, keep the default cursor.
+**Cursors.** A pointer cursor means navigation. Anything that renders as a link (`a[href]`) shows one, whichever component styles it. Step buttons in a multi-step flow move to another step, so they show one too. Controls that act in place, such as buttons, menu commands, toggles, selects and in-page tabs, keep the default cursor.
 
 ## Contributing
 

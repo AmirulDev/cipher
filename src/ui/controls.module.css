@@ -1079,6 +1079,50 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   clip-path: inset(50%);
   pointer-events: none;
 }
+.stepLabel {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.stepLabel:hover {
+  color: var(--cipher-ink);
+}
+.stepLabel:focus-visible,
+.stepHit:focus-visible {
+  outline: var(--cipher-size-focus-ring) solid var(--cipher-ink);
+  outline-offset: var(--cipher-size-focus-ring);
+}
+.stepTrack {
+  position: relative;
+}
+/* The bars are 6px tall, so each hit area reaches 8px past them, stopping short of the step name below. */
+.stepHits {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  display: flex;
+  gap: var(--cipher-space-4);
+  height: calc(var(--cipher-space-6) + 2 * var(--cipher-space-8));
+  translate: 0 -50%;
+}
+.stepHits > * {
+  flex: 1;
+}
+.stepHit {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.stepHit:hover {
+  background: color-mix(in srgb, var(--cipher-ink) 6%, transparent);
+}
 .stepCompact {
   margin: 0;
   min-width: 0;
