@@ -130,20 +130,25 @@ const topLevel = (selector: string, at: (char: string) => boolean) => {
 const selectorList = (list: string) =>
   topLevel(list, (char) => char === ",").filter((part) => part !== ",");
 const functionArgs = (compound: string) =>
-  [...compound.matchAll(/:([\w-]+)\(/g)].map((match) => {
-    let depth = 0;
-    const open = match.index + match[0].length - 1;
-    let i = open;
-    for (; i < compound.length; i++) {
-      if (compound[i] === "(") depth++;
-      else if (compound[i] === ")" && --depth === 0) break;
-    }
-    return {
-      name: match[1],
-      args: compound.slice(open + 1, i),
-      rest: compound.slice(0, match.index) + compound.slice(i + 1)
-    };
-  });
+  [...compound.matchAll(/:([\w-]+)\(/g)]
+    .filter((match) => {
+      const before = compound.slice(0, match.index);
+      return before.split("(").length === before.split(")").length;
+    })
+    .map((match) => {
+      let depth = 0;
+      const open = match.index + match[0].length - 1;
+      let i = open;
+      for (; i < compound.length; i++) {
+        if (compound[i] === "(") depth++;
+        else if (compound[i] === ")" && --depth === 0) break;
+      }
+      return {
+        name: match[1],
+        args: compound.slice(open + 1, i),
+        rest: compound.slice(0, match.index) + compound.slice(i + 1)
+      };
+    });
 const combinator = (char: string) => /[\s>+~]/.test(char);
 const keyed = (compound: string): boolean => {
   const outer = compound.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, "()");
