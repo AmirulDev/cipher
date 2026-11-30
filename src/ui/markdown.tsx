@@ -58,7 +58,8 @@ const parse = (source: string) =>
     ]
   }) as unknown as Node;
 
-const safeHref = (href: string) => !/^\s*(javascript|vbscript|data|file):/i.test(href);
+const safeHref = (href: string) =>
+  !/^(javascript|vbscript|data|file):/i.test(href.replace(/[\u0000-\u0020\u007f]/g, ""));
 const externalHref = (href: string) => /^https?:\/\//i.test(href);
 const decodeFragment = (fragment: string) => {
   try {
