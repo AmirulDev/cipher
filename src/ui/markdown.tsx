@@ -60,8 +60,18 @@ const parse = (source: string) =>
 
 const safeHref = (href: string) => !/^\s*(javascript|vbscript|data|file):/i.test(href);
 const externalHref = (href: string) => /^https?:\/\//i.test(href);
+const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
+const slug = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s/g, "-");
+
 type Context = {
   definitions: Map<string, string>;
+  headingIds: Map<Node, string>;
+  fragments: Map<string, string>;
   resolveLink?: MarkdownProps["resolveLink"];
   inLink?: boolean;
 };
@@ -87,6 +97,21 @@ function renderLink(href: string, children: React.ReactNode, key: number, contex
       </Link>
     );
   if (!safeHref(href)) return <React.Fragment key={key}>{children}</React.Fragment>;
+  const target = href.startsWith("#") && context.fragments.get(decodeURIComponent(href.slice(1)));
+  if (target)
+    return (
+      <Link
+        key={key}
+        href={`#${target}`}
+        underline="always"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById(target)?.scrollIntoView();
+        }}
+      >
+        {children}
+      </Link>
+    );
   return (
     <Link
       key={key}
@@ -113,6 +138,7 @@ function render(nodes: Node[] | undefined, context: Context): React.ReactNode[] 
         return (
           <Heading
             key={key}
+            id={context.headingIds.get(node)}
             level={node.depth as 1 | 2 | 3 | 4 | 5 | 6}
             size={node.depth === 1 ? "section" : "subsection"}
             className={cn(styles.heading, (node.depth ?? 1) > 2 && styles.minorHeading)}
@@ -250,19 +276,30 @@ function render(nodes: Node[] | undefined, context: Context): React.ReactNode[] 
  */
 function Markdown({ children, resolveLink, className, ref, ...props }: MarkdownProps) {
   const tree = React.useMemo(() => parse(children), [children]);
-  const definitions = React.useMemo(() => {
-    const found = new Map<string, string>();
+  const baseId = React.useId();
+  const index = React.useMemo(() => {
+    const definitions = new Map<string, string>();
+    const headingIds = new Map<Node, string>();
+    const fragments = new Map<string, string>();
     const visit = (node: Node) => {
-      if (node.type === "definition" && node.identifier && !found.has(node.identifier))
-        found.set(node.identifier, node.url ?? "");
+      if (node.type === "definition" && node.identifier && !definitions.has(node.identifier))
+        definitions.set(node.identifier, node.url ?? "");
+      if (node.type === "heading") {
+        const base = slug(textOf(node));
+        let fragment = base;
+        for (let count = 1; fragments.has(fragment); count += 1) fragment = `${base}-${count}`;
+        const id = `${baseId}-${fragment}`;
+        fragments.set(fragment, id);
+        headingIds.set(node, id);
+      }
       node.children?.forEach(visit);
     };
     visit(tree);
-    return found;
-  }, [tree]);
+    return { definitions, headingIds, fragments };
+  }, [tree, baseId]);
   return (
     <div ref={ref} data-slot="markdown" className={cn(styles.markdown, className)} {...props}>
-      {render(tree.children, { definitions, resolveLink })}
+      {render(tree.children, { ...index, resolveLink })}
     </div>
   );
 }
