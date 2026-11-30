@@ -17,6 +17,7 @@ import {
 } from "../lib/stretched-link";
 import { cn } from "../lib/utils";
 import { Button, buttonVariants } from "./button";
+import { type ColumnWindow, columnWindowAttributes } from "./column-window";
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "./context-menu";
 import {
   DropdownMenu,
@@ -46,6 +47,7 @@ function Table({
   className,
   containerClassName,
   containerRef,
+  columnWindow,
   children,
   ref,
   ...props
@@ -54,7 +56,18 @@ function Table({
   containerClassName?: string;
   /** The horizontal scroll container. */
   containerRef?: React.Ref<HTMLDivElement>;
+  /** From useColumnWindow: measures this table and pages its unpinned columns. Render only the columns columnWindow.slice returns. */
+  columnWindow?: ColumnWindow;
 }) {
+  const windowRef = columnWindow?.containerRef;
+  const attachContainer = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      windowRef?.(node);
+      if (typeof containerRef === "function") containerRef(node);
+      else if (containerRef) containerRef.current = node;
+    },
+    [containerRef, windowRef]
+  );
   const [pins, setPins] = React.useState<PinCounts>({ start: 0, end: 0, viewport: 0 });
   const reportPin = React.useCallback(
     (kind: PinKind, delta: number) =>
@@ -63,9 +76,10 @@ function Table({
   );
   return (
     <div
-      ref={containerRef}
+      ref={attachContainer}
       data-slot="table-container"
       data-scroll-fade="x"
+      {...columnWindowAttributes(columnWindow)}
       data-has-start-pin={pins.start > 0 || undefined}
       data-has-end-pin={pins.end > 0 || undefined}
       data-has-viewport-cell={pins.viewport > 0 || undefined}

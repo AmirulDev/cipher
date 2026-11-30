@@ -2490,6 +2490,10 @@
         "module": "table/narrow-screen"
       },
       {
+        "title": "Paged columns",
+        "module": "table/column-window"
+      },
+      {
         "title": "Row tooltip with its trigger scrolled out of view",
         "module": "table/scrolled-row-tooltip"
       },
