@@ -936,10 +936,21 @@
   max-width: 100%;
 }
 .alertAction {
+  display: flex;
   position: static;
   grid-column: -2 / -1;
   grid-row: 1;
   align-self: start;
+}
+.alertAction > [data-slot="button"] {
+  margin-block: calc(
+    (var(--cipher-type-row-title-line-height) - var(--cipher-action-height)) / 2
+  );
+}
+.alert:not([data-has-title]) > .alertAction > [data-slot="button"] {
+  margin-block: calc(
+    (var(--cipher-type-small-line-height) - var(--cipher-action-height)) / 2
+  );
 }
 .alert[data-has-title]:has(> .alertDescription) > :is(svg, .alertAction) {
   grid-row: 1 / span 2;
