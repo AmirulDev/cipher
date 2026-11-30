@@ -12,9 +12,9 @@ const preview = (
 export default function Example() {
   const [project, setProject] = useState("agent-vault");
   const projectCrumb = (label: string) => ({
-    label,
+    label: project === "agent-vault" ? label : "payments",
     href: "#breadcrumb",
-    badges: preview,
+    badges: project === "agent-vault" ? preview : undefined,
     switcher: {
       label: "Switch project",
       value: project,
