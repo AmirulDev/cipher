@@ -5,7 +5,7 @@ import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { useMenuInset } from "../ui/menu-inset";
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover";
-import type { FilterBarField, FilterBarFilter } from "./filter-bar";
+import type { FilterBarField, FilterBarFilter, FilterBarOption } from "./filter-bar";
 
 import menu from "../ui/menu.module.css";
 import picker from "../ui/picker.module.css";
@@ -257,19 +257,24 @@ const suggest = (fields: readonly FilterBarField[], text: string, caret: number)
   while (index < pieces.length - 1 && pieceStart + pieces[index].length < caret)
     pieceStart += pieces[index++].length + 1;
   const pieceEnd = pieceStart + pieces[index].length;
-  const query = text
-    .slice(pieceStart, caret)
-    .replace(/^"/, "")
-    .replace(/\\(["\\])/g, "$1");
+  const written = text.slice(pieceStart, caret);
+  const query = /^"(?:[^"\\]|\\.)*"$/.test(written)
+    ? unquote(written)
+    : written.replace(/^"/, "").replace(/\\(["\\])/g, "$1");
   const typed = query.toLowerCase();
+  const names = (option: FilterBarOption) => [
+    option.value.toLowerCase(),
+    option.label.toLowerCase()
+  ];
   const taken = pieces
     .filter((_, other) => other !== index)
-    .map((piece) => unquote(piece).toLowerCase());
+    .map((piece) => unquote(piece).toLowerCase())
+    .map((piece) => field.options.find((option) => names(option).includes(piece))?.value ?? piece);
   const atEnd = !/\s/.test(text[pieceEnd] ?? "");
   const options = field.options.filter(
     (option) =>
-      !taken.includes(option.value.toLowerCase()) &&
-      option.value.toLowerCase() !== typed &&
+      !taken.includes(option.value) &&
+      !names(option).includes(typed) &&
       (field.onSearch ||
         option.label.toLowerCase().includes(typed) ||
         option.value.toLowerCase().includes(typed))
@@ -366,8 +371,12 @@ export function QueryInput({ label, fields, value, onChange, placeholder, ref }:
       document.getElementById(optionId(current))?.scrollIntoView({ block: "nearest" });
   });
 
-  const readCaret = (element: HTMLTextAreaElement) =>
-    setCaret(element.selectionStart === element.selectionEnd ? element.selectionStart : null);
+  const readCaret = (element: HTMLTextAreaElement) => {
+    const next = element.selectionStart === element.selectionEnd ? element.selectionStart : null;
+    if (next === caret) return;
+    setCaret(next);
+    setActive(-1);
+  };
   const choose = (suggestion: Suggestion) => {
     setText(suggestion.text);
     setError(null);
