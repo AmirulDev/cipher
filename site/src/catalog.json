@@ -1090,7 +1090,7 @@
   {
     "id": "filter-bar",
     "title": "Filter bar",
-    "summary": "Search plus an Add filter menu; each applied filter becomes a removable chip that opens its own value picker.",
+    "summary": "Search and an add filter control on the page row; applied filters sit as chips in a band below it, edited one at a time, together in one editor, or as a typed query.",
     "group": "Patterns",
     "examples": [
       {
@@ -1104,6 +1104,14 @@
       {
         "title": "Search, filters and range actions",
         "module": "filter-bar/actions"
+      },
+      {
+        "title": "Batched editor with saved views",
+        "module": "filter-bar/batched"
+      },
+      {
+        "title": "Builder and query modes",
+        "module": "filter-bar/query"
       },
       {
         "title": "Date range field",

@@ -4,7 +4,12 @@ import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { ButtonGroup } from "../ui/button-group";
 import { Calendar } from "../ui/calendar";
-import { DateRangePickerContent, type DateRangePickerProps } from "../ui/date-range-picker";
+import { DatePicker } from "../ui/date-picker";
+import {
+  DateRangePicker,
+  DateRangePickerContent,
+  type DateRangePickerProps
+} from "../ui/date-range-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +19,14 @@ import {
 } from "../ui/dropdown-menu";
 import { Input } from "../ui/input";
 import { MultiSelect } from "../ui/multi-select";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverFooter,
+  PopoverTrigger
+} from "../ui/popover";
+import { Select } from "../ui/select";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 
 import styles from "./filter-bar.module.css";
@@ -40,10 +52,12 @@ export type FilterBarField =
   | (FilterBarChoiceField & { type: "select" })
   | (FilterBarChoiceField & { type: "multi-select" })
   | { key: string; label: string; type: "date"; defaultMonth?: Date }
-  | ({ key: string; label: string; type: "date-range"; defaultMonth?: Date } & Pick<
-      DateRangePickerProps,
-      "presets" | "numberOfMonths"
-    >)
+  | ({
+      key: string;
+      label: string;
+      type: "date-range";
+      defaultMonth?: Date;
+    } & Pick<DateRangePickerProps, "presets" | "numberOfMonths">)
   | {
       key: string;
       label: string;
@@ -88,6 +102,18 @@ export type FilterBarProps = {
   /** The search stops at size-search-max; fill stretches it across the row up to the filters and actions. */
   width?: "fill";
   actions?: React.ReactNode;
+  /** A saved-view picker or view tabs, first in the page row. */
+  view?: React.ReactNode;
+  /** chips: each chip opens its own picker and every pick applies at once. batched: chips are read only, and one editor changes every filter and applies them together with Apply. Clicking a chip opens the editor on its row. Defaults to chips. */
+  editor?: "chips" | "batched";
+  /** The filters of the view on screen. Chips that differ from it get the changed outline, and while value differs from it the band shows Revert and saveAction, even with no filters left. */
+  baseline?: readonly FilterBarFilter[];
+  /** Puts value back to baseline. Shown as Revert while value differs from baseline. */
+  onRevert?: () => void;
+  /** Shown at the end of the band while value differs from baseline, such as a Save view button. */
+  saveAction?: React.ReactNode;
+  /** Takes the chips' place in the band, such as a QueryInput, and keeps the band shown. The add filter controls hide while it is set. */
+  query?: React.ReactNode;
 };
 
 const isoDate = (date: Date) =>
@@ -116,15 +142,24 @@ export const describeFilter = (
   remembered: readonly FilterBarOption[] = []
 ) => {
   if (field.type === "date")
-    return { verb: filter.operator ?? "before", value: filter.values[0] ?? "any date" };
+    return {
+      verb: filter.operator ?? "before",
+      value: filter.values[0] ?? "any date"
+    };
   if (field.type === "date-range") {
     const from = parseDate(filter.values[0]);
     const to = parseDate(filter.values[1]);
     if (!from || !to) return { verb: "is", value: "any date" };
-    return { verb: from.getTime() === to.getTime() ? "on" : "from", value: shortRange(from, to) };
+    return {
+      verb: from.getTime() === to.getTime() ? "on" : "from",
+      value: shortRange(from, to)
+    };
   }
   if (field.type === "text")
-    return { verb: field.verb ?? "contains", value: filter.values[0] ?? "anything" };
+    return {
+      verb: field.verb ?? "contains",
+      value: filter.values[0] ?? "anything"
+    };
   if (field.type === "key-value") {
     const pairs = toPairs(filter.values).map((pair) => `${pair.key}=${pair.value}`);
     let value = "anything";
@@ -145,7 +180,12 @@ export const describeFilter = (
   else if (labels.length === 2) value = `${labels[0]} or ${labels[1]}`;
   else if (labels.length > 2) {
     const more = `or ${labels.length - 1} more`;
-    return { verb: "is", value: `${labels[0]} ${more}`, first: labels[0], more };
+    return {
+      verb: "is",
+      value: `${labels[0]} ${more}`,
+      first: labels[0],
+      more
+    };
   }
   return { verb: "is", value };
 };
@@ -171,7 +211,10 @@ const KeyValuePairs = ({
 }) => {
   const nextId = React.useRef(values.length);
   const fromValues = (source: readonly string[]) => {
-    const applied = toPairs(source).map((pair) => ({ ...pair, id: nextId.current++ }));
+    const applied = toPairs(source).map((pair) => ({
+      ...pair,
+      id: nextId.current++
+    }));
     return applied.length ? applied : [{ id: nextId.current++, key: "", value: "" }];
   };
   const [pairs, setPairs] = React.useState<Pair[]>(() => fromValues(values));
@@ -263,6 +306,142 @@ const withDraft = (list: readonly FilterBarFilter[], draft: Draft | null) => {
   return next;
 };
 
+const sameFilter = (field: FilterBarField | undefined, a: FilterBarFilter, b: FilterBarFilter) => {
+  if (a.field !== b.field || (a.operator ?? "") !== (b.operator ?? "")) return false;
+  const order = (values: readonly string[]) =>
+    field?.type === "multi-select" ? [...values].sort() : values;
+  return order(a.values).join("\u0000") === order(b.values).join("\u0000");
+};
+
+type Row = {
+  id: number;
+  field: string | null;
+  operator?: "before" | "after";
+  values: string[];
+};
+type Editing = { rows: Row[]; focus: number | null; from: string };
+
+const EditorRow = ({
+  row,
+  fields,
+  taken,
+  options,
+  onChange,
+  onRemove,
+  onApply
+}: {
+  row: Row;
+  fields: readonly FilterBarField[];
+  taken: readonly string[];
+  options: (field: FilterBarChoiceField) => readonly FilterBarOption[];
+  onChange: (patch: Partial<Row>) => void;
+  onRemove: () => void;
+  onApply: () => void;
+}) => {
+  const field = fields.find((entry) => entry.key === row.field);
+  const set = (values: string[]) => onChange({ values });
+  let control: React.ReactNode = (
+    <Input aria-label="Value" placeholder="Choose a field first" disabled />
+  );
+  if (field?.type === "select" || field?.type === "multi-select") {
+    const shared = {
+      label: field.label,
+      options: options(field),
+      searchable: field.searchable,
+      onSearch: field.onSearch,
+      loading: field.loading
+    };
+    control =
+      field.type === "select" ? (
+        <MultiSelect
+          {...shared}
+          multiple={false}
+          value={row.values[0] ?? null}
+          onChange={(next) => set(next ? [next] : [])}
+        />
+      ) : (
+        <MultiSelect {...shared} value={row.values} onChange={set} />
+      );
+  } else if (field?.type === "date")
+    control = (
+      <div className={styles.editorDate}>
+        <ToggleGroup
+          type="single"
+          aria-label={`${field.label} comparison`}
+          value={row.operator ?? "before"}
+          onValueChange={(next) => {
+            if (next === "before" || next === "after") onChange({ operator: next });
+          }}
+        >
+          <ToggleGroupItem value="before">Before</ToggleGroupItem>
+          <ToggleGroupItem value="after">After</ToggleGroupItem>
+        </ToggleGroup>
+        <DatePicker
+          aria-label={field.label}
+          value={parseDate(row.values[0])}
+          onValueChange={(date) => set(date ? [isoDate(date)] : [])}
+        />
+      </div>
+    );
+  else if (field?.type === "date-range") {
+    const from = parseDate(row.values[0]);
+    const to = parseDate(row.values[1]);
+    control = (
+      <DateRangePicker
+        aria-label={field.label}
+        value={from && to ? { from, to } : undefined}
+        onValueChange={(next) =>
+          set(next?.from && next.to ? [isoDate(next.from), isoDate(next.to)] : [])
+        }
+        presets={field.presets}
+        numberOfMonths={field.numberOfMonths}
+      />
+    );
+  } else if (field?.type === "text")
+    control = (
+      <Input
+        aria-label={field.label}
+        placeholder={field.placeholder}
+        value={row.values[0] ?? ""}
+        onChange={(event) => set(event.target.value ? [event.target.value] : [])}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) onApply();
+        }}
+      />
+    );
+  else if (field?.type === "key-value")
+    control = <KeyValuePairs field={field} values={row.values} onChange={set} onDone={onApply} />;
+
+  return (
+    <li className={styles.editorRow} data-editor-row={row.id}>
+      <div className={styles.editorField}>
+        <Select
+          aria-label="Field"
+          placeholder="Field"
+          options={fields
+            .filter((entry) => entry.key === row.field || !taken.includes(entry.key))
+            .map((entry) => ({ value: entry.key, label: entry.label }))}
+          value={row.field ?? ""}
+          onValueChange={(next) => {
+            const picked = fields.find((entry) => entry.key === next);
+            onChange({
+              field: next,
+              operator: picked?.type === "date" ? "before" : undefined,
+              values: []
+            });
+          }}
+        />
+      </div>
+      <div className={styles.editorValue} data-slot="filter-editor-value">
+        {control}
+      </div>
+      <Button variant="ghost" icon="x" iconOnly onClick={onRemove}>
+        {field ? `Remove ${field.label} filter` : "Remove filter"}
+      </Button>
+    </li>
+  );
+};
+
 export const FilterBar = ({
   label,
   fields = [],
@@ -275,7 +454,13 @@ export const FilterBar = ({
   searchPlaceholder,
   slashShortcut = true,
   width,
-  actions
+  actions,
+  view,
+  editor = "chips",
+  baseline,
+  onRevert,
+  saveAction,
+  query
 }: FilterBarProps) => {
   const [uncontrolled, setUncontrolled] = React.useState<readonly FilterBarFilter[]>([]);
   const value = valueProp ?? uncontrolled;
@@ -317,7 +502,10 @@ export const FilterBar = ({
   const choose = (field: FilterBarChoiceField, values: string[]) => {
     if (field.onSearch)
       remember([
-        { key: field.key, visible: field.options.filter((option) => values.includes(option.value)) }
+        {
+          key: field.key,
+          visible: field.options.filter((option) => values.includes(option.value))
+        }
       ]);
     update(field.key, { values });
   };
@@ -325,11 +513,18 @@ export const FilterBar = ({
   const [focusTarget, setFocusTarget] = React.useState<string | null>(null);
   const picked = React.useRef<string | null>(null);
   const addButton = React.useRef<HTMLButtonElement>(null);
+  const bandAdd = React.useRef<HTMLButtonElement>(null);
+  const opener = React.useRef<HTMLElement | null>(null);
+  const nextRow = React.useRef(0);
+  const [editing, setEditing] = React.useState<Editing | null>(null);
   const triggers = React.useRef(new Map<string, HTMLButtonElement>());
 
   React.useEffect(() => {
     if (!focusTarget) return;
-    (focusTarget === "add" ? addButton.current : triggers.current.get(focusTarget))?.focus();
+    (focusTarget === "add"
+      ? (bandAdd.current ?? addButton.current)
+      : triggers.current.get(focusTarget)
+    )?.focus();
     setFocusTarget(null);
   }, [focusTarget]);
 
@@ -387,6 +582,96 @@ export const FilterBar = ({
     if (!applied) remove(key);
     else if (draftRef.current?.filter.field === key) setDraft(null);
   };
+  const blankRow = (): Row => ({
+    id: nextRow.current++,
+    field: null,
+    values: []
+  });
+  const openEditor = (
+    target: HTMLElement,
+    from: string,
+    focusField: string | null,
+    addRow: boolean
+  ) => {
+    opener.current = target;
+    const rows: Row[] = latest.current.map((filter) => ({
+      id: nextRow.current++,
+      field: filter.field,
+      operator: filter.operator,
+      values: [...filter.values]
+    }));
+    if (addRow || !rows.length) rows.push(blankRow());
+    const focus = addRow
+      ? rows[rows.length - 1].id
+      : (rows.find((row) => row.field === focusField)?.id ?? null);
+    setEditing({ rows, focus, from });
+  };
+  const editRow = (id: number, patch: Partial<Row>) =>
+    setEditing(
+      (current) =>
+        current && {
+          ...current,
+          rows: current.rows.map((row) => (row.id === id ? { ...row, ...patch } : row))
+        }
+    );
+  const apply = () => {
+    if (!editing) return;
+    commit(
+      editing.rows.flatMap((row) =>
+        row.field && row.values.length
+          ? [{ field: row.field, operator: row.operator, values: row.values }]
+          : []
+      )
+    );
+    setEditing(null);
+  };
+  const choiceOptions = (field: FilterBarChoiceField) => {
+    const known = remembered.get(field.key) ?? [];
+    return [
+      ...field.options,
+      ...known.filter((item) => !field.options.some((option) => option.value === item.value))
+    ];
+  };
+  const fieldMenu = (trigger: React.ReactNode) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        onCloseAutoFocus={(event) => {
+          if (!picked.current) return;
+          event.preventDefault();
+          setOpen(picked.current);
+          picked.current = null;
+        }}
+      >
+        <DropdownMenuLabel>Filter by</DropdownMenuLabel>
+        {fields.map((field) => {
+          const applied = shown.some((filter) => filter.field === field.key);
+          return (
+            <DropdownMenuItem
+              key={field.key}
+              disabled={applied}
+              description={applied ? "Already applied" : undefined}
+              onSelect={() => add(field)}
+            >
+              {field.label}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+  const fieldOf = (key: string) => fields.find((field) => field.key === key);
+  const edited =
+    baseline !== undefined &&
+    (baseline.length !== value.length ||
+      value.some(
+        (filter) => !baseline.some((saved) => sameFilter(fieldOf(filter.field), saved, filter))
+      ));
+  const batched = editor === "batched";
+  const filtering = fields.length > 0 && !query;
+  const allUsed = shown.length >= fields.length;
+
   const searchControl =
     search ??
     (onSearchChange || searchValue !== undefined ? (
@@ -406,224 +691,204 @@ export const FilterBar = ({
       />
     ) : null);
 
-  return (
-    <div className={styles.bar} data-slot="filter-bar" role="search" aria-label={label}>
-      <div className={styles.top}>
-        {searchControl && (
-          <div className={styles.search} data-width={width}>
-            {searchControl}
-          </div>
+  const chip = (filter: FilterBarFilter) => {
+    const field = fieldOf(filter.field);
+    if (!field) return null;
+    const text = describeFilter(field, filter, remembered.get(field.key));
+    const media =
+      field.type === "select" || field.type === "multi-select"
+        ? [...field.options, ...(remembered.get(field.key) ?? [])].find(
+            (option) => option.value === filter.values[0]
+          )?.media
+        : undefined;
+    const changed =
+      baseline !== undefined &&
+      filter.values.length > 0 &&
+      !baseline.some((saved) => sameFilter(field, saved, filter));
+    const content = (
+      <>
+        <span className={styles.field}>{`${field.label} ${text.verb}`}</span>
+        {Boolean(media) && (
+          <span data-slot="filter-media" className={cn(styles.media, "cipher-lead-line")}>
+            {media}
+          </span>
         )}
-        {fields.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button ref={addButton} variant="outline" icon="plus">
-                Add filter
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              onCloseAutoFocus={(event) => {
-                if (!picked.current) return;
-                event.preventDefault();
-                setOpen(picked.current);
-                picked.current = null;
-              }}
+        <span className={styles.value}>
+          <span className={styles.label}>{"first" in text ? text.first : text.value}</span>
+          {"more" in text && <span className={styles.more}>{text.more}</span>}
+        </span>
+      </>
+    );
+    const name = `${field.label} ${text.verb} ${text.value}${changed ? ", edited" : ""}`;
+    const register = (node: HTMLButtonElement | null) => {
+      if (node) triggers.current.set(field.key, node);
+      else triggers.current.delete(field.key);
+    };
+    let picker: React.ReactNode;
+    if (batched)
+      picker = (
+        <Button
+          ref={register}
+          variant="outline"
+          aria-label={name}
+          aria-haspopup="dialog"
+          aria-expanded={editing?.from === field.key}
+          onClick={(event) => openEditor(event.currentTarget, field.key, field.key, false)}
+        >
+          {content}
+        </Button>
+      );
+    else {
+      const trigger = (
+        <Button ref={register} variant="outline" iconRight="chev-down" aria-label={name}>
+          {content}
+        </Button>
+      );
+      const isOpen = open === field.key;
+      const openChange = (next: boolean) => changeOpen(field.key, next);
+      if (field.type === "select")
+        picker = (
+          <MultiSelect
+            multiple={false}
+            label={field.label}
+            options={field.options}
+            searchable={field.searchable}
+            onSearch={field.onSearch}
+            loading={field.loading}
+            value={filter.values[0] ?? null}
+            onChange={(next) => choose(field, next ? [next] : [])}
+            open={isOpen}
+            onOpenChange={openChange}
+            trigger={trigger}
+          />
+        );
+      else if (field.type === "multi-select")
+        picker = (
+          <MultiSelect
+            label={field.label}
+            options={field.options}
+            searchable={field.searchable}
+            onSearch={field.onSearch}
+            loading={field.loading}
+            value={filter.values}
+            onChange={(next) => choose(field, next)}
+            open={isOpen}
+            onOpenChange={openChange}
+            trigger={trigger}
+          />
+        );
+      else if (field.type === "date-range") {
+        const from = parseDate(filter.values[0]);
+        const to = parseDate(filter.values[1]);
+        picker = (
+          <Popover open={isOpen} onOpenChange={openChange}>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            <DateRangePickerContent
+              aria-label={`${field.label} filter`}
+              value={from && to ? { from, to } : undefined}
+              onValueChange={(next) =>
+                update(field.key, {
+                  values: next?.from && next.to ? [isoDate(next.from), isoDate(next.to)] : []
+                })
+              }
+              onClose={() => openChange(false)}
+              defaultMonth={field.defaultMonth}
+              presets={field.presets}
+              numberOfMonths={field.numberOfMonths}
+            />
+          </Popover>
+        );
+      } else
+        picker = (
+          <Popover open={isOpen} onOpenChange={openChange}>
+            <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+            <PopoverContent
+              align="start"
+              data-width={
+                field.type === "date" ? "content" : field.type === "key-value" ? "sm" : undefined
+              }
+              aria-label={`${field.label} filter`}
             >
-              <DropdownMenuLabel>Filter by</DropdownMenuLabel>
-              {fields.map((field) => {
-                const applied = shown.some((filter) => filter.field === field.key);
-                return (
-                  <DropdownMenuItem
-                    key={field.key}
-                    disabled={applied}
-                    description={applied ? "Already applied" : undefined}
-                    onSelect={() => add(field)}
+              {field.type === "date" && (
+                <div className={styles.date}>
+                  <ToggleGroup
+                    type="single"
+                    size="sm"
+                    aria-label={`${field.label} comparison`}
+                    value={filter.operator ?? "before"}
+                    onValueChange={(next) => {
+                      if (next === "before" || next === "after")
+                        update(field.key, { operator: next });
+                    }}
                   >
-                    {field.label}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        {actions && <div className={styles.actions}>{actions}</div>}
-      </div>
-      {shown.length > 0 && (
-        <div className={styles.applied}>
-          <ul className={styles.chips} aria-label="Applied filters">
-            {shown.map((filter) => {
-              const field = fields.find((entry) => entry.key === filter.field);
-              if (!field) return null;
-              const text = describeFilter(field, filter, remembered.get(field.key));
-              const media =
-                field.type === "select" || field.type === "multi-select"
-                  ? [...field.options, ...(remembered.get(field.key) ?? [])].find(
-                      (option) => option.value === filter.values[0]
-                    )?.media
-                  : undefined;
-              const trigger = (
-                <Button
-                  ref={(node) => {
-                    if (node) triggers.current.set(field.key, node);
-                    else triggers.current.delete(field.key);
+                    <ToggleGroupItem value="before">Before</ToggleGroupItem>
+                    <ToggleGroupItem value="after">After</ToggleGroupItem>
+                  </ToggleGroup>
+                  <Calendar
+                    mode="single"
+                    aria-label={field.label}
+                    defaultMonth={parseDate(filter.values[0]) ?? field.defaultMonth}
+                    selected={parseDate(filter.values[0])}
+                    onSelect={(date) => update(field.key, { values: date ? [isoDate(date)] : [] })}
+                  />
+                </div>
+              )}
+              {field.type === "text" && (
+                <Input
+                  aria-label={field.label}
+                  placeholder={field.placeholder}
+                  value={filter.values[0] ?? ""}
+                  onChange={(event) =>
+                    update(field.key, {
+                      values: event.target.value ? [event.target.value] : []
+                    })
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") openChange(false);
                   }}
-                  variant="outline"
-                  iconRight="chev-down"
-                  aria-label={`${field.label} ${text.verb} ${text.value}`}
-                >
-                  <span className={styles.field}>{`${field.label} ${text.verb}`}</span>
-                  {Boolean(media) && (
-                    <span data-slot="filter-media" className={cn(styles.media, "cipher-lead-line")}>
-                      {media}
-                    </span>
-                  )}
-                  <span className={styles.value}>
-                    <span className={styles.label}>
-                      {"first" in text ? text.first : text.value}
-                    </span>
-                    {"more" in text && <span className={styles.more}>{text.more}</span>}
-                  </span>
-                </Button>
-              );
-              const isOpen = open === field.key;
-              const openChange = (next: boolean) => changeOpen(field.key, next);
-              let picker: React.ReactNode;
-              if (field.type === "select")
-                picker = (
-                  <MultiSelect
-                    multiple={false}
-                    label={field.label}
-                    options={field.options}
-                    searchable={field.searchable}
-                    onSearch={field.onSearch}
-                    loading={field.loading}
-                    value={filter.values[0] ?? null}
-                    onChange={(next) => choose(field, next ? [next] : [])}
-                    open={isOpen}
-                    onOpenChange={openChange}
-                    trigger={trigger}
-                  />
-                );
-              else if (field.type === "multi-select")
-                picker = (
-                  <MultiSelect
-                    label={field.label}
-                    options={field.options}
-                    searchable={field.searchable}
-                    onSearch={field.onSearch}
-                    loading={field.loading}
-                    value={filter.values}
-                    onChange={(next) => choose(field, next)}
-                    open={isOpen}
-                    onOpenChange={openChange}
-                    trigger={trigger}
-                  />
-                );
-              else if (field.type === "date-range") {
-                const from = parseDate(filter.values[0]);
-                const to = parseDate(filter.values[1]);
-                picker = (
-                  <Popover open={isOpen} onOpenChange={openChange}>
-                    <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-                    <DateRangePickerContent
-                      aria-label={`${field.label} filter`}
-                      value={from && to ? { from, to } : undefined}
-                      onValueChange={(next) =>
-                        update(field.key, {
-                          values:
-                            next?.from && next.to ? [isoDate(next.from), isoDate(next.to)] : []
-                        })
-                      }
-                      onClose={() => openChange(false)}
-                      defaultMonth={field.defaultMonth}
-                      presets={field.presets}
-                      numberOfMonths={field.numberOfMonths}
-                    />
-                  </Popover>
-                );
-              } else
-                picker = (
-                  <Popover open={isOpen} onOpenChange={openChange}>
-                    <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-                    <PopoverContent
-                      align="start"
-                      data-width={
-                        field.type === "date"
-                          ? "content"
-                          : field.type === "key-value"
-                            ? "sm"
-                            : undefined
-                      }
-                      aria-label={`${field.label} filter`}
-                    >
-                      {field.type === "date" && (
-                        <div className={styles.date}>
-                          <ToggleGroup
-                            type="single"
-                            size="sm"
-                            aria-label={`${field.label} comparison`}
-                            value={filter.operator ?? "before"}
-                            onValueChange={(next) => {
-                              if (next === "before" || next === "after")
-                                update(field.key, { operator: next });
-                            }}
-                          >
-                            <ToggleGroupItem value="before">Before</ToggleGroupItem>
-                            <ToggleGroupItem value="after">After</ToggleGroupItem>
-                          </ToggleGroup>
-                          <Calendar
-                            mode="single"
-                            aria-label={field.label}
-                            defaultMonth={parseDate(filter.values[0]) ?? field.defaultMonth}
-                            selected={parseDate(filter.values[0])}
-                            onSelect={(date) =>
-                              update(field.key, { values: date ? [isoDate(date)] : [] })
-                            }
-                          />
-                        </div>
-                      )}
-                      {field.type === "text" && (
-                        <Input
-                          aria-label={field.label}
-                          placeholder={field.placeholder}
-                          value={filter.values[0] ?? ""}
-                          onChange={(event) =>
-                            update(field.key, {
-                              values: event.target.value ? [event.target.value] : []
-                            })
-                          }
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") openChange(false);
-                          }}
-                        />
-                      )}
-                      {field.type === "key-value" && (
-                        <KeyValuePairs
-                          field={field}
-                          values={filter.values}
-                          onChange={(values) => update(field.key, { values })}
-                          onDone={() => openChange(false)}
-                        />
-                      )}
-                    </PopoverContent>
-                  </Popover>
-                );
-              return (
-                <li key={field.key}>
-                  <ButtonGroup label={`${field.label} filter`}>
-                    {picker}
-                    <Button
-                      variant="outline"
-                      icon="x"
-                      iconOnly
-                      onClick={() => remove(field.key)}
-                    >{`Remove ${field.label} filter`}</Button>
-                  </ButtonGroup>
-                </li>
-              );
-            })}
-          </ul>
+                />
+              )}
+              {field.type === "key-value" && (
+                <KeyValuePairs
+                  field={field}
+                  values={filter.values}
+                  onChange={(values) => update(field.key, { values })}
+                  onDone={() => openChange(false)}
+                />
+              )}
+            </PopoverContent>
+          </Popover>
+        );
+    }
+    return (
+      <li key={field.key} className={styles.chip} data-changed={changed || undefined}>
+        <ButtonGroup label={`${field.label} filter`}>
+          {picker}
+          <Button
+            variant="outline"
+            icon="x"
+            iconOnly
+            onClick={() => remove(field.key)}
+          >{`Remove ${field.label} filter`}</Button>
+        </ButtonGroup>
+      </li>
+    );
+  };
+
+  const bandEnd =
+    baseline !== undefined
+      ? edited && (
+          <>
+            {onRevert && (
+              <Button variant="ghost" onClick={onRevert}>
+                Revert
+              </Button>
+            )}
+            {saveAction}
+          </>
+        )
+      : shown.length > 0 &&
+        !query && (
           <Button
             variant="link"
             onClick={() => {
@@ -635,8 +900,155 @@ export const FilterBar = ({
           >
             Clear filters
           </Button>
+        );
+  const banded = Boolean(query) || shown.length > 0 || edited;
+
+  const bar = (
+    <div className={styles.bar} data-slot="filter-bar" role="search" aria-label={label}>
+      <div className={styles.top}>
+        {view && <div className={styles.view}>{view}</div>}
+        {searchControl && (
+          <div className={styles.search} data-width={width}>
+            {searchControl}
+          </div>
+        )}
+        {filtering &&
+          (batched ? (
+            <Button
+              ref={addButton}
+              variant="outline"
+              icon="funnel"
+              iconOnly
+              aria-haspopup="dialog"
+              aria-expanded={editing?.from === "row"}
+              onClick={(event) => openEditor(event.currentTarget, "row", null, false)}
+            >
+              Filters
+            </Button>
+          ) : (
+            fieldMenu(
+              <Button ref={addButton} variant="outline" icon="funnel" iconOnly>
+                Add filter
+              </Button>
+            )
+          ))}
+        {actions && <div className={styles.actions}>{actions}</div>}
+      </div>
+      {banded && (
+        <div className={styles.band} data-slot="filter-band">
+          <div className={styles.bandInner}>
+            {query ? (
+              <div className={styles.query}>{query}</div>
+            ) : (
+              <div className={styles.bandMain}>
+                {shown.length > 0 && (
+                  <ul className={styles.chips} aria-label="Applied filters">
+                    {shown.map(chip)}
+                  </ul>
+                )}
+                {filtering &&
+                  (batched ? (
+                    <Button
+                      ref={bandAdd}
+                      variant="ghost"
+                      icon="plus"
+                      iconOnly
+                      disabled={allUsed}
+                      className={styles.bandAdd}
+                      aria-haspopup="dialog"
+                      aria-expanded={editing?.from === "band"}
+                      onClick={(event) => openEditor(event.currentTarget, "band", null, true)}
+                    >
+                      Add another filter
+                    </Button>
+                  ) : (
+                    fieldMenu(
+                      <Button
+                        ref={bandAdd}
+                        variant="ghost"
+                        icon="plus"
+                        iconOnly
+                        disabled={allUsed}
+                        className={styles.bandAdd}
+                      >
+                        Add another filter
+                      </Button>
+                    )
+                  ))}
+              </div>
+            )}
+            {bandEnd && <div className={styles.bandEnd}>{bandEnd}</div>}
+          </div>
         </div>
       )}
     </div>
+  );
+  if (!batched) return bar;
+
+  const taken = editing?.rows.flatMap((row) => (row.field ? [row.field] : [])) ?? [];
+  return (
+    <Popover open={editing !== null} onOpenChange={(next) => !next && setEditing(null)}>
+      <PopoverAnchor asChild>{bar}</PopoverAnchor>
+      <PopoverContent
+        align="start"
+        data-width="md"
+        aria-label={`Edit ${label.toLowerCase()}`}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          const panel = event.currentTarget as HTMLElement;
+          const row = panel.querySelector(`[data-editor-row="${editing?.focus}"]`);
+          const target =
+            row?.querySelector<HTMLElement>(
+              '[data-slot="filter-editor-value"] :is(button, input):not(:disabled)'
+            ) ??
+            row?.querySelector<HTMLElement>("button") ??
+            panel.querySelector<HTMLElement>("button");
+          (target ?? panel).focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const back = opener.current?.isConnected ? opener.current : addButton.current;
+          back?.focus();
+        }}
+      >
+        {editing && (
+          <div className={styles.editor}>
+            <ul className={styles.editorRows} aria-label="Filters">
+              {editing.rows.map((row) => (
+                <EditorRow
+                  key={row.id}
+                  row={row}
+                  fields={fields}
+                  taken={taken}
+                  options={choiceOptions}
+                  onChange={(patch) => editRow(row.id, patch)}
+                  onRemove={() =>
+                    setEditing({
+                      ...editing,
+                      rows: editing.rows.filter((entry) => entry.id !== row.id)
+                    })
+                  }
+                  onApply={apply}
+                />
+              ))}
+            </ul>
+            <PopoverFooter className={styles.editorFooter}>
+              <Button
+                variant="ghost"
+                icon="plus"
+                disabled={taken.length >= fields.length}
+                onClick={() => {
+                  const row = blankRow();
+                  setEditing({ ...editing, rows: [...editing.rows, row], focus: row.id });
+                }}
+              >
+                Add filter
+              </Button>
+              <Button onClick={apply}>Apply</Button>
+            </PopoverFooter>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 };
