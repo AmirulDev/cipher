@@ -1,0 +1,42 @@
+.timeInput {
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.slot {
+  display: inline-grid;
+  flex: 0 0 auto;
+  align-self: stretch;
+}
+.slot > * {
+  grid-area: 1 / 1;
+}
+.sizer {
+  align-self: center;
+  padding-inline: var(--cipher-space-2);
+  visibility: hidden;
+  white-space: pre;
+}
+.slot > .segment {
+  width: 0;
+  min-width: 100%;
+  padding-inline: var(--cipher-space-2);
+  text-align: center;
+  caret-color: transparent;
+}
+.segment[data-placeholder] {
+  color: var(--cipher-muted);
+}
+.segment::selection {
+  background: transparent;
+}
+.segment:focus:not(:disabled, [readonly]) {
+  background: var(--cipher-selected-surface);
+  color: var(--cipher-selected-ink);
+}
+.separator {
+  flex: 0 0 auto;
+  align-self: center;
+}
+.separator[data-period] {
+  width: var(--cipher-space-4);
+}

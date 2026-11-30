@@ -6,9 +6,9 @@ import { FieldControlContext, useFieldControlAttributes } from "../lib/field-con
 import { cn, titleIfClamped } from "../lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
-import { Input } from "./input";
 import { Label } from "./label";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { TimeInput } from "./time-input";
 
 import controlStyles from "./controls.module.css";
 import styles from "./date-picker.module.css";
@@ -230,15 +230,16 @@ function DateRangePanel({
             <div data-slot="date-range-picker-times" className={styles.times}>
               {(["from", "to"] as const).map((end) => (
                 <div key={end} className={styles.time}>
-                  <Label htmlFor={`${timeId}-${end}`}>
+                  <Label id={`${timeId}-${end}-label`} htmlFor={`${timeId}-${end}`}>
                     {end === "from" ? "Start time" : "End time"}
                   </Label>
-                  <Input
+                  <TimeInput
                     id={`${timeId}-${end}`}
-                    type="time"
+                    aria-labelledby={`${timeId}-${end}-label`}
+                    locale={locale?.code}
                     value={times[end]}
                     invalid={timeError?.end === end}
-                    onChange={(event) => changeTime(end, event.target.value)}
+                    onChange={(time) => changeTime(end, time)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && apply && isComplete(draft) && canApply)
                         commit(draft);
