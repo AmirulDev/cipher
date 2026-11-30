@@ -1034,6 +1034,10 @@
         "module": "field/search-matches"
       },
       {
+        "title": "Errors that clear on a pick",
+        "module": "field/pick-errors"
+      },
+      {
         "title": "Label help",
         "module": "field/help"
       },
