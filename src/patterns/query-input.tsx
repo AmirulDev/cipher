@@ -226,7 +226,7 @@ export function QueryInput({
         const message = key && warnings?.[key];
         return message ? [{ ...token, key, message }] : [];
       });
-  const warningMessages = [...new Map(warned.map((token) => [token.key, token.message])).values()];
+  const warningMessages = [...new Set(warned.map((token) => token.message))];
   let mirror: React.ReactNode = text || <span className={styles.placeholder}>{placeholder}</span>;
   if (error)
     mirror = (

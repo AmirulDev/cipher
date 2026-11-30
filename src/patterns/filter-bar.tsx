@@ -126,19 +126,27 @@ const ChipTrigger = ({
   ...props
 }: React.ComponentProps<typeof Button> & { warning?: string }) => {
   const id = React.useId();
-  if (!warning) return <Button ref={ref} {...props} />;
+  const [open, setOpen] = React.useState(false);
   return (
-    <Tooltip content={warning}>
+    <Tooltip
+      content={warning || props["aria-label"]}
+      open={Boolean(warning) && open}
+      onOpenChange={setOpen}
+    >
       <Button
         ref={ref}
         {...props}
-        icon="alert"
-        aria-describedby={[props["aria-describedby"], id].filter(Boolean).join(" ")}
+        icon={warning ? "alert" : undefined}
+        aria-describedby={
+          [props["aria-describedby"], warning && id].filter(Boolean).join(" ") || undefined
+        }
       >
         {props.children}
-        <span id={id} hidden>
-          {warning}
-        </span>
+        {warning && (
+          <span id={id} hidden>
+            {warning}
+          </span>
+        )}
       </Button>
     </Tooltip>
   );
