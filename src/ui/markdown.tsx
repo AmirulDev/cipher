@@ -60,6 +60,13 @@ const parse = (source: string) =>
 
 const safeHref = (href: string) => !/^\s*(javascript|vbscript|data|file):/i.test(href);
 const externalHref = (href: string) => /^https?:\/\//i.test(href);
+const decodeFragment = (fragment: string) => {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+};
 const textOf = (node: Node): string => node.value ?? (node.children ?? []).map(textOf).join("");
 const slug = (text: string) =>
   text
@@ -97,7 +104,7 @@ function renderLink(href: string, children: React.ReactNode, key: number, contex
       </Link>
     );
   if (!safeHref(href)) return <React.Fragment key={key}>{children}</React.Fragment>;
-  const target = href.startsWith("#") && context.fragments.get(decodeURIComponent(href.slice(1)));
+  const target = href.startsWith("#") && context.fragments.get(decodeFragment(href.slice(1)));
   if (target)
     return (
       <Link
