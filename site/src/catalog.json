@@ -1596,6 +1596,26 @@
     ]
   },
   {
+    "id": "markdown",
+    "title": "Markdown",
+    "summary": "Render a README or skill file: CommonMark with GFM tables and task lists, no raw HTML.",
+    "group": "Data display",
+    "examples": [
+      {
+        "title": "Short README",
+        "module": "markdown/readme"
+      },
+      {
+        "title": "Skill file with relative links opened in place",
+        "module": "markdown/skill"
+      },
+      {
+        "title": "Wide table, deep nesting and long unbroken lines",
+        "module": "markdown/stressed"
+      }
+    ]
+  },
+  {
     "id": "middle-truncate",
     "title": "Middle truncate",
     "summary": "Keep both ends of a long identifier within its available width.",
