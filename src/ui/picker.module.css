@@ -88,8 +88,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--cipher-space-4);
-  border: 1px solid var(--cipher-line-soft, var(--border));
-  background: var(--cipher-tint);
+  border: var(--cipher-size-control-border) solid var(--cipher-line);
+  background: var(--cipher-chip);
   color: var(--cipher-ink);
   padding: 2px 6px;
   min-width: 0;

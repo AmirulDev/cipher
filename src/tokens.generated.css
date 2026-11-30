@@ -295,6 +295,7 @@
   --cipher-selected-mix: 30%;
   --cipher-hover: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-hover-mix), transparent);
   --cipher-press: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-press-mix), transparent);
+  --cipher-chip: color-mix(in oklab, var(--cipher-mix-ink) 8%, transparent);
   --cipher-control-surface: transparent;
   --cipher-control-surface-hover: transparent;
   --cipher-control-disabled-surface: color-mix(in oklab, var(--cipher-control) 50%, transparent);
@@ -554,6 +555,7 @@
   --cipher-selected-mix: 33%;
   --cipher-hover: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-hover-mix), transparent);
   --cipher-press: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-press-mix), transparent);
+  --cipher-chip: color-mix(in oklab, var(--cipher-mix-ink) 12%, transparent);
   --cipher-control-surface: color-mix(in oklab, var(--cipher-control) 30%, transparent);
   --cipher-control-surface-hover: color-mix(in oklab, var(--cipher-control) 50%, transparent);
   --cipher-control-disabled-surface: color-mix(in oklab, var(--cipher-control) 80%, transparent);

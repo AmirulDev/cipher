@@ -12,6 +12,16 @@ export default function Example() {
   ]);
   const [refusal, setRefusal] = useState<string>();
   const [labels, setLabels] = useState<string[]>([]);
+  const [hosts, setHosts] = useState([
+    "api.payments.acme.test",
+    "*.internal.eu-west-1.acme.test",
+    "hooks.stripe.com",
+    "billing-reconciliation-worker.prod.us-east-2.acme.test",
+    "*.svc.cluster.local",
+    "ledger.acme.test",
+    "status.acme.test",
+    "edge-gateway.staging.ap-southeast-2.acme.test"
+  ]);
   return (
     <div className="grid w-full min-w-0 grid-cols-1 items-start gap-x-6 gap-y-8">
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
@@ -47,6 +57,22 @@ export default function Example() {
           </Field>
         </div>
         <figcaption className="text-muted-foreground text-xs">{"Empty"}</figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
+          <Field label="Host patterns">
+            <TagsInput
+              label="Host patterns"
+              mono
+              value={hosts}
+              onChange={setHosts}
+              placeholder="api.example.com"
+            />
+          </Field>
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"Many long values wrapping"}
+        </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
