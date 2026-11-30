@@ -1,4 +1,9 @@
+import { useState } from "react";
+import { type DateRange } from "react-day-picker";
+
 import { Combobox } from "@infisical/cipher/ui/combobox";
+import { DatePicker } from "@infisical/cipher/ui/date-picker";
+import { DateRangePicker } from "@infisical/cipher/ui/date-range-picker";
 import { Field, FieldErrors, FieldGroup } from "@infisical/cipher/ui/field";
 import { MultiSelect } from "@infisical/cipher/ui/multi-select";
 import { Select } from "@infisical/cipher/ui/select";
@@ -7,10 +12,14 @@ const errors = {
   users: "Select at least one user.",
   environment: "Pick an environment.",
   groups:
-    "Select at least one group. Groups synced from your identity provider can't be added here until the next sync finishes."
+    "Select at least one group. Groups synced from your identity provider can't be added here until the next sync finishes.",
+  expires: "Pick an expiry date.",
+  accessWindow: "Pick an access window."
 };
 
 export default function Example() {
+  const [expires, setExpires] = useState<Date>();
+  const [accessWindow, setAccessWindow] = useState<DateRange>();
   return (
     <FieldErrors errors={errors}>
       <FieldGroup>
@@ -50,6 +59,12 @@ export default function Example() {
               { value: "security", label: "Security" }
             ]}
           />
+        </Field>
+        <Field label="Expires" name="expires">
+          <DatePicker value={expires} onValueChange={setExpires} />
+        </Field>
+        <Field label="Access window" name="accessWindow">
+          <DateRangePicker value={accessWindow} onValueChange={setAccessWindow} />
         </Field>
       </FieldGroup>
     </FieldErrors>
