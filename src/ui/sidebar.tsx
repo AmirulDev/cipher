@@ -836,7 +836,7 @@ const SidebarView = ({
               </button>
             </Tooltip>
           ) : (
-            <DropdownMenu modal={false}>
+            <DropdownMenu>
               <Tooltip content={helpLabel} side={tooltipSide}>
                 <DropdownMenuTrigger asChild>
                   <button type="button" className={styles.tool} aria-label={helpLabel}>
