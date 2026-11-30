@@ -342,10 +342,19 @@ export const MultiStep = ({
     setOpen(next);
   };
   const refocus = React.useRef(false);
+  const land = React.useRef(false);
   React.useEffect(() => {
-    if (busy || !refocus.current) return;
+    if (busy || (!refocus.current && !land.current)) return;
+    const step = activeStep();
+    const invalid = step?.querySelector<HTMLElement>("[aria-invalid=true]");
+    (
+      (refocus.current && invalid) ||
+      (land.current
+        ? step?.querySelector<HTMLElement>(formControlSelector)
+        : undefined)
+    )?.focus();
     refocus.current = false;
-    activeStep()?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    land.current = false;
   });
   const blocks = (result: MultiStepResult) => {
     if (result === false) {
@@ -421,6 +430,7 @@ export const MultiStep = ({
     }
     setError(undefined);
     setBusy(true);
+    land.current = true;
     try {
       for (let index = current; index < target; index += 1) {
         const stop = steps[index];
@@ -441,11 +451,13 @@ export const MultiStep = ({
         const failed = Object.values(fields).some(Boolean);
         if (result !== false && !failed && !message) continue;
         if (failed) routed.current.set(index, fields);
+        land.current = false;
         move(index);
         if (result === false) refocus.current = true;
         setError(message);
         return;
       }
+      land.current = false;
       move(target);
     } catch (failure) {
       toast.error(
