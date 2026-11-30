@@ -1088,6 +1088,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   color: inherit;
   font: inherit;
   text-align: start;
+  cursor: pointer;
 }
 .stepLabel:hover {
   color: var(--cipher-ink);
@@ -1117,6 +1118,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   padding: 0;
   border: 0;
   background: none;
+  cursor: pointer;
 }
 .stepHit:hover {
   background: color-mix(in srgb, var(--cipher-ink) 6%, transparent);
