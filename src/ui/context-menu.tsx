@@ -19,24 +19,49 @@ import menu from "./menu.module.css";
  */
 const PressedSinceOpenContext = React.createContext<React.RefObject<boolean> | null>(null);
 
+const TriggerNodeContext = React.createContext<React.RefObject<HTMLSpanElement | null> | null>(
+  null
+);
+
+/** Like a native context menu, an open menu closes when the window or a scroller holding its trigger scrolls, since it is anchored to the pointer and would otherwise drift from what was right-clicked. Scrolling the menu itself, or anything else, keeps it open. */
 function ContextMenu({
   modal,
+  open: openProp,
   onOpenChange,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   const pressedSinceOpen = React.useRef(false);
-  const [insideModal, trackOpen] = useInheritedModal(props.open, undefined);
+  const triggerNode = React.useRef<HTMLSpanElement | null>(null);
+  const [localOpen, setLocalOpen] = React.useState(false);
+  const open = openProp ?? localOpen;
+  const [insideModal, trackOpen] = useInheritedModal(openProp, undefined);
+  const changeOpen = (next: boolean) => {
+    setLocalOpen(next);
+    trackOpen(next);
+    onOpenChange?.(next);
+  };
+  const closeOnScroll = React.useEffectEvent((event: Event) => {
+    if (event.target instanceof Node && event.target.contains(triggerNode.current)) {
+      changeOpen(false);
+    }
+  });
+  React.useEffect(() => {
+    if (!open) return;
+    const onScroll = (event: Event) => closeOnScroll(event);
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, [open]);
   return (
     <PressedSinceOpenContext value={pressedSinceOpen}>
-      <ContextMenuPrimitive.Root
-        data-slot="context-menu"
-        {...props}
-        modal={modal ?? insideModal}
-        onOpenChange={(open) => {
-          trackOpen(open);
-          onOpenChange?.(open);
-        }}
-      />
+      <TriggerNodeContext value={triggerNode}>
+        <ContextMenuPrimitive.Root
+          data-slot="context-menu"
+          {...props}
+          open={open}
+          modal={modal ?? insideModal}
+          onOpenChange={changeOpen}
+        />
+      </TriggerNodeContext>
     </PressedSinceOpenContext>
   );
 }
@@ -50,9 +75,19 @@ function ContextMenuTrigger({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
   const pressedSinceOpen = React.useContext(PressedSinceOpenContext);
+  const triggerNode = React.useContext(TriggerNodeContext);
+  const setRefs = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      if (triggerNode) triggerNode.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+      return undefined;
+    },
+    [ref, triggerNode]
+  );
   return (
     <ContextMenuPrimitive.Trigger
-      ref={ref}
+      ref={setRefs}
       data-slot="context-menu-trigger"
       className={cn("select-none", className)}
       disabled={disabled}
