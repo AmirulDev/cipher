@@ -95,6 +95,18 @@
   width: var(--cipher-space-20);
   height: var(--cipher-space-20);
 }
+.badges {
+  display: contents;
+}
+.badges > * {
+  margin-inline-start: var(--cipher-space-4);
+}
+.badges > :not([data-collapse]) {
+  flex-shrink: 0;
+}
+.badges[data-dropped] {
+  display: none;
+}
 
 .segment {
   --crumb-press: var(--cipher-press);
@@ -254,7 +266,8 @@ button.segment {
   min-inline-size: 0;
   inline-size: var(--cipher-crumb-root-size, fit-content);
   transition-property: background-color, color, inline-size;
-  transition-duration: var(--cipher-duration-fast), var(--cipher-duration-fast), var(--cipher-duration-slow);
+  transition-duration:
+    var(--cipher-duration-fast), var(--cipher-duration-fast), var(--cipher-duration-slow);
   transition-timing-function: var(--cipher-ease-standard);
 }
 @media (prefers-reduced-motion: reduce) {

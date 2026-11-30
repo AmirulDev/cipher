@@ -272,6 +272,10 @@
       {
         "title": "Folder path",
         "module": "breadcrumb/folder-path"
+      },
+      {
+        "title": "Badges after a crumb",
+        "module": "breadcrumb/badges"
       }
     ]
   },
