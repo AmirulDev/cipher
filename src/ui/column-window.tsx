@@ -67,15 +67,17 @@ export function useColumnWindow({
     };
     measure();
     const observer = new ResizeObserver(measure);
-    const observeChildren = () =>
-      Array.from(container.children).forEach((child) => observer.observe(child));
+    const observeContent = () =>
+      [...Array.from(container.children), ...container.querySelectorAll("table")].forEach(
+        (element) => observer.observe(element)
+      );
     observer.observe(container);
-    observeChildren();
+    observeContent();
     const children = new MutationObserver(() => {
-      observeChildren();
+      observeContent();
       measure();
     });
-    children.observe(container, { childList: true });
+    children.observe(container, { childList: true, subtree: true });
     return () => {
       observer.disconnect();
       children.disconnect();
