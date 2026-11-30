@@ -231,6 +231,8 @@
   --cipher-kind-dynamic-secret: #a24d17;
   --cipher-kind-folder: var(--cipher-folder);
   --cipher-kind-rotation: var(--cipher-info);
+  --cipher-kind-honey-token: #98397e;
+  --cipher-kind-proxy: #5e4da1;
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
@@ -488,6 +490,8 @@
   --cipher-kind-dynamic-secret: #eb9a68;
   --cipher-kind-folder: var(--cipher-folder);
   --cipher-kind-rotation: var(--cipher-info);
+  --cipher-kind-honey-token: #e79bce;
+  --cipher-kind-proxy: #b6aeee;
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
