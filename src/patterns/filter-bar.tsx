@@ -326,6 +326,7 @@ const EditorRow = ({
   fields,
   taken,
   options,
+  onPick,
   onChange,
   onRemove,
   onApply
@@ -334,6 +335,7 @@ const EditorRow = ({
   fields: readonly FilterBarField[];
   taken: readonly string[];
   options: (field: FilterBarChoiceField) => readonly FilterBarOption[];
+  onPick: (field: FilterBarChoiceField, values: string[]) => void;
   onChange: (patch: Partial<Row>) => void;
   onRemove: () => void;
   onApply: () => void;
@@ -357,10 +359,20 @@ const EditorRow = ({
           {...shared}
           multiple={false}
           value={row.values[0] ?? null}
-          onChange={(next) => set(next ? [next] : [])}
+          onChange={(next) => {
+            onPick(field, next ? [next] : []);
+            set(next ? [next] : []);
+          }}
         />
       ) : (
-        <MultiSelect {...shared} value={row.values} onChange={set} />
+        <MultiSelect
+          {...shared}
+          value={row.values}
+          onChange={(next) => {
+            onPick(field, next);
+            set(next);
+          }}
+        />
       );
   } else if (field?.type === "date")
     control = (
@@ -378,6 +390,7 @@ const EditorRow = ({
         </ToggleGroup>
         <DatePicker
           aria-label={field.label}
+          defaultMonth={field.defaultMonth}
           value={parseDate(row.values[0])}
           onValueChange={(date) => set(date ? [isoDate(date)] : [])}
         />
@@ -395,6 +408,7 @@ const EditorRow = ({
         }
         presets={field.presets}
         numberOfMonths={field.numberOfMonths}
+        defaultMonth={field.defaultMonth}
       />
     );
   } else if (field?.type === "text")
@@ -517,6 +531,18 @@ export const FilterBar = ({
   const opener = React.useRef<HTMLElement | null>(null);
   const nextRow = React.useRef(0);
   const [editing, setEditing] = React.useState<Editing | null>(null);
+  const refocus = React.useRef<number | "add" | null>(null);
+  const editorRows = React.useRef<HTMLUListElement>(null);
+  const editorAdd = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    const target = refocus.current;
+    if (target === null) return;
+    refocus.current = null;
+    (target === "add"
+      ? editorAdd.current
+      : editorRows.current?.querySelector<HTMLElement>(`[data-editor-row="${target}"] button`)
+    )?.focus();
+  }, [editing]);
   const triggers = React.useRef(new Map<string, HTMLButtonElement>());
 
   React.useEffect(() => {
@@ -1013,7 +1039,7 @@ export const FilterBar = ({
       >
         {editing && (
           <div className={styles.editor}>
-            <ul className={styles.editorRows} aria-label="Filters">
+            <ul ref={editorRows} className={styles.editorRows} aria-label="Filters">
               {editing.rows.map((row) => (
                 <EditorRow
                   key={row.id}
@@ -1021,24 +1047,35 @@ export const FilterBar = ({
                   fields={fields}
                   taken={taken}
                   options={choiceOptions}
+                  onPick={(field, values) => {
+                    if (field.onSearch)
+                      remember([
+                        {
+                          key: field.key,
+                          visible: field.options.filter((option) => values.includes(option.value))
+                        }
+                      ]);
+                  }}
                   onChange={(patch) => editRow(row.id, patch)}
-                  onRemove={() =>
-                    setEditing({
-                      ...editing,
-                      rows: editing.rows.filter((entry) => entry.id !== row.id)
-                    })
-                  }
+                  onRemove={() => {
+                    const index = editing.rows.indexOf(row);
+                    const rows = editing.rows.filter((entry) => entry.id !== row.id);
+                    refocus.current = (rows[index] ?? rows[index - 1])?.id ?? "add";
+                    setEditing({ ...editing, rows });
+                  }}
                   onApply={apply}
                 />
               ))}
             </ul>
             <PopoverFooter className={styles.editorFooter}>
               <Button
+                ref={editorAdd}
                 variant="ghost"
                 icon="plus"
                 disabled={taken.length >= fields.length}
                 onClick={() => {
                   const row = blankRow();
+                  refocus.current = row.id;
                   setEditing({ ...editing, rows: [...editing.rows, row], focus: row.id });
                 }}
               >

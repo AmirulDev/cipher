@@ -8,7 +8,7 @@ import styles from "./query-input.module.css";
 export type QueryError = { start: number; end: number; message: string };
 
 const quote = (value: string) =>
-  /^[^\s,"\\]+$/.test(value) ? value : `"${value.replace(/["\\]/g, "\\$&")}"`;
+  /^[^\s,="\\]+$/.test(value) ? value : `"${value.replace(/["\\]/g, "\\$&")}"`;
 
 const unquote = (value: string) =>
   value.startsWith('"') && value.endsWith('"') && value.length > 1
@@ -38,21 +38,29 @@ const splitOutside = (text: string, separator: string) => {
 const tokens = (text: string) => {
   const found: { text: string; start: number; end: number }[] = [];
   let start = -1;
-  let quoted = false;
+  let quoted = -1;
   for (let i = 0; i <= text.length; i++) {
     const character = text[i];
-    if (character === "\\" && quoted) {
+    if (character === "\\" && quoted >= 0 && i + 1 < text.length) {
       i++;
       continue;
     }
-    if (character === '"') quoted = !quoted;
-    const space = character === undefined || (/\s/.test(character) && !quoted);
+    if (character === '"') quoted = quoted >= 0 ? -1 : i;
+    if (character === undefined && quoted >= 0)
+      return { found, unclosed: { start: quoted, end: text.length } };
+    const space = character === undefined || (/\s/.test(character) && quoted < 0);
     if (space && start >= 0) {
       found.push({ text: text.slice(start, i), start, end: i });
       start = -1;
     } else if (!space && start < 0) start = i;
   }
-  return found;
+  return { found, unclosed: null };
+};
+
+const calendarDate = (value: string) => {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 };
 
 const listed = (values: readonly string[]) =>
@@ -71,8 +79,9 @@ export const formatQuery = (fields: readonly FilterBarField[], value: readonly F
         text = `${filter.operator === "after" ? ">" : "<"}${filter.values[0]}`;
       else if (field.type === "date-range") text = filter.values.slice(0, 2).join("..");
       else if (field.type === "key-value")
-        text = Array.from({ length: Math.floor(filter.values.length / 2) }, (_, index) =>
-          quote(`${filter.values[index * 2]}=${filter.values[index * 2 + 1]}`)
+        text = Array.from(
+          { length: Math.floor(filter.values.length / 2) },
+          (_, index) => `${quote(filter.values[index * 2])}=${quote(filter.values[index * 2 + 1])}`
         ).join(",");
       else text = filter.values.map(quote).join(",");
       return [`${field.key}:${text}`];
@@ -86,7 +95,10 @@ export const parseQuery = (
 ): { value: FilterBarFilter[] } | { error: QueryError } => {
   const value: FilterBarFilter[] = [];
   const names = fields.map((field) => field.key);
-  for (const token of tokens(text)) {
+  const { found, unclosed } = tokens(text);
+  if (unclosed)
+    return { error: { ...unclosed, message: "Close the quote, or escape it with a backslash." } };
+  for (const token of found) {
     const fail = (message: string) => ({
       error: { start: token.start, end: token.end, message }
     });
@@ -140,6 +152,7 @@ export const parseQuery = (
       const match = /^([<>])(\d{4}-\d{2}-\d{2})$/.exec(raw);
       if (!match)
         return failValue(`Write ${field.key} as <2026-01-31 for before or >2026-01-31 for after.`);
+      if (!calendarDate(match[2])) return failValue(`${match[2]} isn't a date.`);
       value.push({
         field: field.key,
         operator: match[1] === ">" ? "after" : "before",
@@ -148,15 +161,18 @@ export const parseQuery = (
     } else if (field.type === "date-range") {
       const match = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/.exec(raw);
       if (!match) return failValue(`Write ${field.key} as 2026-01-01..2026-01-31.`);
+      const invalid = [match[1], match[2]].find((date) => !calendarDate(date));
+      if (invalid) return failValue(`${invalid} isn't a date.`);
       const [from, to] = [match[1], match[2]].sort();
       value.push({ field: field.key, values: [from, to] });
     } else if (field.type === "key-value") {
       const values: string[] = [];
-      for (const [index, part] of parts.entries()) {
-        const equals = part.indexOf("=");
-        if (equals <= 0 || equals === part.length - 1)
+      for (const [index, part] of rawParts.entries()) {
+        const [key, ...rest] = splitOutside(part, "=");
+        const pair = [unquote(key), unquote(rest.join("="))];
+        if (!rest.length || !pair[0] || !pair[1])
           return failPart(index, `Write ${field.key} as key=value, with commas between pairs.`);
-        values.push(part.slice(0, equals), part.slice(equals + 1));
+        values.push(...pair);
       }
       if (field.max !== undefined && values.length / 2 > field.max)
         return failValue(`${field.key} takes at most ${field.max} pairs.`);
