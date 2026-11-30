@@ -127,11 +127,12 @@ const ChipTrigger = ({
 }: React.ComponentProps<typeof Button> & { warning?: string }) => {
   const id = React.useId();
   const [open, setOpen] = React.useState(false);
+  if (open && !warning) setOpen(false);
   return (
     <Tooltip
       content={warning || props["aria-label"]}
-      open={Boolean(warning) && open}
-      onOpenChange={setOpen}
+      open={open}
+      onOpenChange={(next) => setOpen(next && Boolean(warning))}
     >
       <Button
         ref={ref}
