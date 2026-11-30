@@ -76,13 +76,16 @@ export const ProgressSteps = ({
   steps,
   current,
   label,
-  showHeading = true
+  showHeading = true,
+  onStepClick
 }: {
   steps: readonly string[];
   current: number;
   label: string;
   /** false drops the label and Step n of N row when the host already shows both, as MultiStep's overlay footer does. */
   showHeading?: boolean;
+  /** Turns every step but the current one into a button. When the labels collapse to the current step's name, the bars take the clicks instead. */
+  onStepClick?: (index: number) => void;
 }) => {
   const step = Math.min(current + 1, steps.length);
   const names = steps.join("\n");
@@ -108,6 +111,27 @@ export const ProgressSteps = ({
       document.fonts?.removeEventListener("loadingdone", check);
     };
   }, [names, current]);
+  const hits = Boolean(onStepClick) && compact;
+  const bars = (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={steps.length}
+      aria-valuenow={Math.max(0, Math.min(current, steps.length))}
+      aria-valuetext={`Step ${step} of ${steps.length}${steps[current] ? `, ${steps[current]}` : ""}`}
+      className={styles.stepBars}
+    >
+      {steps.map((name, index) => (
+        <span
+          key={`${index}-${name}`}
+          className={styles.stepBar}
+          data-current={index === current || undefined}
+          data-complete={index < current || undefined}
+        />
+      ))}
+    </div>
+  );
   return (
     <div
       data-slot="progress-steps"
@@ -124,32 +148,47 @@ export const ProgressSteps = ({
           </span>
         </div>
       )}
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={steps.length}
-        aria-valuenow={Math.max(0, Math.min(current, steps.length))}
-        aria-valuetext={`Step ${step} of ${steps.length}${steps[current] ? `, ${steps[current]}` : ""}`}
-        className={styles.stepBars}
-      >
-        {steps.map((name, index) => (
-          <span
-            key={`${index}-${name}`}
-            className={styles.stepBar}
-            data-current={index === current || undefined}
-            data-complete={index < current || undefined}
-          />
-        ))}
-      </div>
-      <ol ref={list} className={styles.stepLabels}>
+      {hits ? (
+        <div className={styles.stepTrack}>
+          {bars}
+          <div className={styles.stepHits}>
+            {steps.map((name, index) =>
+              index === current ? (
+                <span key={`${index}-${name}`} aria-current="step" aria-label={name} />
+              ) : (
+                <button
+                  key={`${index}-${name}`}
+                  type="button"
+                  aria-label={name}
+                  className={styles.stepHit}
+                  onClick={() => onStepClick?.(index)}
+                />
+              )
+            )}
+          </div>
+        </div>
+      ) : (
+        bars
+      )}
+      <ol ref={list} aria-hidden={hits || undefined} className={styles.stepLabels}>
         {steps.map((name, index) => (
           <li
             key={`${index}-${name}`}
             data-current={index === current || undefined}
             aria-current={index === current ? "step" : undefined}
           >
-            {name}
+            {onStepClick && index !== current ? (
+              <button
+                type="button"
+                tabIndex={hits ? -1 : undefined}
+                className={styles.stepLabel}
+                onClick={() => onStepClick(index)}
+              >
+                {name}
+              </button>
+            ) : (
+              name
+            )}
           </li>
         ))}
       </ol>

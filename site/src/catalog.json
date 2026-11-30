@@ -1728,6 +1728,10 @@
       {
         "title": "Aside layout: a destination picker without a footer, then the steps",
         "module": "multi-step/aside-picker"
+      },
+      {
+        "title": "Navigable: jump to any step in an edit flow, stopping at a step that fails",
+        "module": "multi-step/navigable"
       }
     ]
   },

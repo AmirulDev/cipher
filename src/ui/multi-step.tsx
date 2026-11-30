@@ -90,16 +90,18 @@ export type StepsProps = {
   current: number;
   label?: string;
   showHeading?: boolean;
-} & (
-  | { orientation?: "horizontal"; onStepClick?: never }
-  | { orientation: "vertical"; onStepClick?: (index: number) => void }
-);
+  orientation?: "horizontal" | "vertical";
+  /** Called with a step's index when its label is pressed. The vertical rail offers earlier steps; with navigable, both orientations offer every step but the current one. */
+  onStepClick?: (index: number) => void;
+  navigable?: boolean;
+};
 
 export const Steps = ({
   steps,
   current,
   orientation = "horizontal",
   onStepClick,
+  navigable,
   label = "Steps",
   showHeading,
 }: StepsProps) => {
@@ -110,6 +112,7 @@ export const Steps = ({
         current={current}
         label={label}
         showHeading={showHeading}
+        onStepClick={navigable ? onStepClick : undefined}
       />
     );
   return (
@@ -137,7 +140,8 @@ export const Steps = ({
             data-state={state}
             aria-current={state === "current" ? "step" : undefined}
           >
-            {onStepClick && index < current ? (
+            {onStepClick &&
+            (navigable ? index !== current : index < current) ? (
               <button
                 type="button"
                 className={styles.stepButton}
@@ -161,6 +165,8 @@ export type MultiStepProps = {
   variant?: "dialog" | "sheet" | "page" | "view";
   /** aside lays a dialog or sheet out as the steps rail, the step body and each step's aside. It follows the width of the dialog or sheet, not the viewport: the aside becomes a popover first, then the rail becomes the meter above the body. The sheet defaults to size xl and the dialog widens to the same width. */
   layout?: "stack" | "aside";
+  /** Makes every step label in the meter and the rail a button. Going forward validates each step on the way in order and stops at the first that fails, as Continue does; going back skips validation. Without it only the rail offers earlier steps. */
+  navigable?: boolean;
   size?: React.ComponentProps<typeof SheetContent>["size"];
   title?: React.ReactNode;
   /** Right after the dialog or sheet title, such as its DocumentationLink. In a view, set badges on the SheetView. */
@@ -202,6 +208,7 @@ export const MultiStep = ({
   steps,
   variant = "dialog",
   layout = "stack",
+  navigable = false,
   size,
   title,
   badges,
@@ -396,6 +403,50 @@ export const MultiStep = ({
         reset();
         setOpen(false);
       }
+    } catch (failure) {
+      toast.error(
+        failure instanceof Error
+          ? failure.message
+          : "Something went wrong. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const jump = async (target: number) => {
+    if (busy || target === current) return;
+    if (target < current) {
+      move(target);
+      return;
+    }
+    setError(undefined);
+    setBusy(true);
+    try {
+      for (let index = current; index < target; index += 1) {
+        const stop = steps[index];
+        if (!stop) return;
+        if (stop.disabledReason) {
+          if (index !== current) move(index);
+          return;
+        }
+        const result = await stop.validate?.();
+        if (index === current) {
+          if (blocks(result)) return;
+          continue;
+        }
+        const fields =
+          (result && typeof result === "object" && result.fields) || noErrors;
+        const message =
+          result && typeof result === "object" ? result.message : undefined;
+        const failed = Object.values(fields).some(Boolean);
+        if (result !== false && !failed && !message) continue;
+        if (failed) routed.current.set(index, fields);
+        move(index);
+        if (result === false) refocus.current = true;
+        setError(message);
+        return;
+      }
+      move(target);
     } catch (failure) {
       toast.error(
         failure instanceof Error
@@ -606,11 +657,18 @@ export const MultiStep = ({
                   steps={steps}
                   current={current}
                   orientation="vertical"
-                  onStepClick={busy ? undefined : move}
+                  onStepClick={busy ? undefined : navigable ? jump : move}
+                  navigable={navigable}
                 />
               </div>
               <div className={styles.bar}>
-                <Steps steps={steps} current={current} label={label} />
+                <Steps
+                  steps={steps}
+                  current={current}
+                  label={label}
+                  onStepClick={busy ? undefined : jump}
+                  navigable={navigable}
+                />
               </div>
             </>
           )}
@@ -622,7 +680,14 @@ export const MultiStep = ({
       </div>
     );
   const meter = single ? null : (
-    <Steps steps={steps} current={current} label={label} showHeading={false} />
+    <Steps
+      steps={steps}
+      current={current}
+      label={label}
+      showHeading={false}
+      onStepClick={busy ? undefined : jump}
+      navigable={navigable}
+    />
   );
   const asided = steps.some((candidate) => candidate.aside);
   const body = aside ? (
@@ -638,7 +703,8 @@ export const MultiStep = ({
             current={current}
             label={label}
             orientation="vertical"
-            onStepClick={busy ? undefined : move}
+            onStepClick={busy ? undefined : navigable ? jump : move}
+            navigable={navigable}
           />
         </div>
       )}
