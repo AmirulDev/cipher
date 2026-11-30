@@ -1686,6 +1686,10 @@
         "module": "multi-step/destructive"
       },
       {
+        "title": "Accent final action in a product hue",
+        "module": "multi-step/accent-complete"
+      },
+      {
         "title": "Save errors, routed to the step that holds the field",
         "module": "multi-step/save-errors"
       },

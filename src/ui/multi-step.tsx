@@ -70,8 +70,8 @@ export interface MultiStepStep {
   nextLabel?: string;
   /** Blocks Continue (or the final action on the last step) and says why, as Button's disabledReason does: it stays focusable and shows the reason in a tooltip. */
   disabledReason?: string;
-  /** The final action's look when this is the last step: destructive for an irreversible submit, such as a break-glass request. */
-  completeVariant?: "primary" | "destructive";
+  /** The final action's look when this is the last step: destructive for an irreversible submit, such as a break-glass request. Overrides the flow's completeVariant. */
+  completeVariant?: "primary" | "destructive" | "accent";
   completeIcon?: IconName;
   /** false drops the footer on this step, Cancel, Back and the primary button with it, for a step whose own control calls next, such as a picker. The dialog or sheet still closes from its close button and Escape, and a validate message has nowhere to show, so report problems on fields or with a toast. */
   footer?: false;
@@ -176,6 +176,8 @@ export type MultiStepProps = {
   trigger?: React.ReactElement;
   onComplete?: () => MultiStepResult | Promise<MultiStepResult>;
   completeLabel?: string;
+  /** The final action's look for the whole flow: accent for a dialog or sheet opened from a product route, so it commits in the product's hue. A step's completeVariant overrides it. Continue and Back keep their look. */
+  completeVariant?: "primary" | "destructive" | "accent";
   cancelLabel?: string;
   /** Start of the footer, before the step status: a secondary action such as Delete on an edit sheet. Disable it while the flow is pending if it must not run during a save. */
   footerStart?: React.ReactNode;
@@ -214,6 +216,7 @@ export const MultiStep = ({
   trigger,
   onComplete,
   completeLabel = "Finish",
+  completeVariant = "primary",
   cancelLabel = "Cancel",
   footerStart,
   onCancel,
@@ -579,7 +582,7 @@ export const MultiStep = ({
         <Button
           type="submit"
           form={formId}
-          variant={last ? (entry.completeVariant ?? "primary") : "primary"}
+          variant={last ? (entry.completeVariant ?? completeVariant) : "primary"}
           icon={last ? entry.completeIcon : undefined}
           size="sm"
           loading={busy}
