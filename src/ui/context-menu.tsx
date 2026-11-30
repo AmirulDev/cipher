@@ -25,7 +25,7 @@ function ContextMenu({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   const pressedSinceOpen = React.useRef(false);
-  const [insideModal, trackOpen] = useInheritedModal(undefined, undefined);
+  const [insideModal, trackOpen] = useInheritedModal(props.open, undefined);
   return (
     <PressedSinceOpenContext value={pressedSinceOpen}>
       <ContextMenuPrimitive.Root
