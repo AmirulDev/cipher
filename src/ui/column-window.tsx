@@ -29,7 +29,7 @@ export interface ColumnWindow {
   total: number;
   /** Some columns are out of view, so the table pages them and ColumnPager shows. */
   paged: boolean;
-  /** The page in view still overflows the container, so the table keeps native sideways scrolling and takes no swipes. */
+  /** The page in view still overflows a container that scrolls sideways, so the table keeps native scrolling and takes no swipes. */
   overflowing: boolean;
   canPrevious: boolean;
   canNext: boolean;
@@ -63,7 +63,8 @@ export function useColumnWindow({
     if (!container) return undefined;
     const measure = () => {
       setWidth(container.clientWidth);
-      setOverflowing(container.scrollWidth > container.clientWidth + 1);
+      const scrolls = ["auto", "scroll"].includes(getComputedStyle(container).overflowX);
+      setOverflowing(scrolls && container.scrollWidth > container.clientWidth + 1);
     };
     measure();
     const observer = new ResizeObserver(measure);
