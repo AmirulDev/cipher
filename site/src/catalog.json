@@ -1118,6 +1118,10 @@
         "module": "filter-bar/query"
       },
       {
+        "title": "Query suggestions: field keys, then the field's values",
+        "module": "filter-bar/query-suggestions"
+      },
+      {
         "title": "Date range field",
         "module": "filter-bar/date-range"
       },

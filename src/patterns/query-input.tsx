@@ -1,8 +1,14 @@
 import * as React from "react";
 
+import { ListHighlight } from "../lib/list-highlight";
+import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
+import { useMenuInset } from "../ui/menu-inset";
+import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover";
 import type { FilterBarField, FilterBarFilter } from "./filter-bar";
 
+import menu from "../ui/menu.module.css";
+import picker from "../ui/picker.module.css";
 import styles from "./query-input.module.css";
 
 export type QueryError = { start: number; end: number; message: string };
@@ -46,8 +52,10 @@ const tokens = (text: string) => {
       continue;
     }
     if (character === '"') quoted = quoted >= 0 ? -1 : i;
-    if (character === undefined && quoted >= 0)
+    if (character === undefined && quoted >= 0) {
+      found.push({ text: text.slice(start), start, end: text.length });
       return { found, unclosed: { start: quoted, end: text.length } };
+    }
     const space = character === undefined || (/\s/.test(character) && quoted < 0);
     if (space && start >= 0) {
       found.push({ text: text.slice(start, i), start, end: i });
@@ -182,28 +190,192 @@ export const parseQuery = (
   return { value };
 };
 
+type Suggestion = {
+  id: string;
+  label: string;
+  meta?: string;
+  media?: React.ReactNode;
+  mono?: boolean;
+  text: string;
+  caret: number;
+  dismiss?: boolean;
+};
+
+const squash = (label: string) => label.toLowerCase().replace(/\s+/g, "");
+
+const findField = (fields: readonly FilterBarField[], name: string) =>
+  fields.find((field) => field.key.toLowerCase() === name || squash(field.label) === name);
+
+const suggest = (fields: readonly FilterBarField[], text: string, caret: number) => {
+  const { found } = tokens(text);
+  const token = found.find((entry) => entry.start <= caret && caret <= entry.end) ?? {
+    text: "",
+    start: caret,
+    end: caret
+  };
+  const head = text.slice(token.start, caret);
+  const colon = head.indexOf(":");
+  const replace = (start: number, end: number, insert: string, after = "") => ({
+    text: text.slice(0, start) + insert + after + text.slice(end),
+    caret: start + insert.length + after.length
+  });
+  if (colon < 0) {
+    const used = found
+      .filter((entry) => entry !== token && entry.text.includes(":"))
+      .map((entry) =>
+        findField(fields, entry.text.slice(0, entry.text.indexOf(":")).toLowerCase())
+      );
+    const typed = head.toLowerCase();
+    const tokenColon = token.text.indexOf(":");
+    const end = tokenColon < 0 ? token.end : token.start + tokenColon + 1;
+    return {
+      label: "Fields",
+      field: undefined,
+      query: head,
+      items: fields
+        .filter(
+          (field) =>
+            !used.includes(field) &&
+            (field.key.toLowerCase().startsWith(typed) || squash(field.label).startsWith(typed))
+        )
+        .map((field): Suggestion => ({
+          id: field.key,
+          label: field.key,
+          meta: squash(field.label) === field.key.toLowerCase() ? undefined : field.label,
+          mono: true,
+          ...replace(token.start, end, `${field.key}:`)
+        }))
+    };
+  }
+  const field = findField(fields, head.slice(0, colon).toLowerCase());
+  if (field?.type !== "select" && field?.type !== "multi-select") return null;
+  const valueStart = token.start + colon + 1;
+  const raw = text.slice(valueStart, token.end);
+  const pieces = field.type === "multi-select" ? splitOutside(raw, ",") : [raw];
+  let pieceStart = valueStart;
+  let index = 0;
+  while (index < pieces.length - 1 && pieceStart + pieces[index].length < caret)
+    pieceStart += pieces[index++].length + 1;
+  const pieceEnd = pieceStart + pieces[index].length;
+  const query = text
+    .slice(pieceStart, caret)
+    .replace(/^"/, "")
+    .replace(/\\(["\\])/g, "$1");
+  const typed = query.toLowerCase();
+  const taken = pieces
+    .filter((_, other) => other !== index)
+    .map((piece) => unquote(piece).toLowerCase());
+  const atEnd = !/\s/.test(text[pieceEnd] ?? "");
+  const options = field.options.filter(
+    (option) =>
+      !taken.includes(option.value.toLowerCase()) &&
+      option.value.toLowerCase() !== typed &&
+      (field.onSearch ||
+        option.label.toLowerCase().includes(typed) ||
+        option.value.toLowerCase().includes(typed))
+  );
+  return {
+    field,
+    query,
+    label: field.label,
+    items: options.map((option): Suggestion => ({
+      id: option.value,
+      label: option.label,
+      media: option.media,
+      ...(field.type === "select" && pieceEnd === text.length
+        ? replace(pieceStart, pieceEnd, quote(option.value), atEnd ? " " : "")
+        : { ...replace(pieceStart, pieceEnd, quote(option.value)), dismiss: true })
+    }))
+  };
+};
+
 export type QueryInputProps = {
   /** The accessible name of the query field. */
   label: string;
+  /** Suggested while typing: field keys at the start of a term, then after key: the options of select and multi-select fields. A field with onSearch gets each partial value (and "" when the suggestions move to another field) and lists its options as they arrive, unfiltered, with Searching… while loading is set and nothing has arrived. */
   fields: readonly FilterBarField[];
   value: readonly FilterBarFilter[];
   /** Called once per Enter or Apply with the parsed filters, never while typing. */
   onChange: (value: FilterBarFilter[]) => void;
   placeholder?: string;
+  ref?: React.Ref<HTMLTextAreaElement>;
 };
 
-export function QueryInput({ label, fields, value, onChange, placeholder }: QueryInputProps) {
+export function QueryInput({ label, fields, value, onChange, placeholder, ref }: QueryInputProps) {
   const applied = formatQuery(fields, value);
   const [text, setText] = React.useState(applied);
   const [synced, setSynced] = React.useState(applied);
   const [error, setError] = React.useState<QueryError | null>(null);
+  const [caret, setCaret] = React.useState<number | null>(null);
+  const [dismissed, setDismissed] = React.useState(false);
+  const [active, setActive] = React.useState(-1);
   if (applied !== synced) {
     setSynced(applied);
     setText(applied);
     setError(null);
   }
   const errorId = React.useId();
+  const listId = React.useId();
+  const optionId = (index: number) => `${listId}-${index}`;
+  const textarea = React.useRef<HTMLTextAreaElement | null>(null);
+  const attach = React.useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      textarea.current = node;
+      if (typeof ref === "function") return ref(node);
+      if (ref) ref.current = node;
+    },
+    [ref]
+  );
+  const anchor = React.useRef<HTMLDivElement>(null);
+  const list = React.useRef<HTMLDivElement>(null);
+  const listInset = useMenuInset(list);
+  const pendingCaret = React.useRef<number | null>(null);
   const dirty = text.trim() !== applied;
+  const suggestions = caret === null ? null : suggest(fields, text, caret);
+  const items = suggestions?.items ?? [];
+  const choice = suggestions?.field;
+  const searching = Boolean(choice?.loading && !items.length);
+  const open = Boolean(suggestions) && !dismissed && (items.length > 0 || searching);
+  const current = open && active < items.length ? active : -1;
+  const search =
+    choice?.onSearch && suggestions ? { key: choice.key, query: suggestions.query } : null;
+
+  const reported = React.useRef<{ key: string; query: string } | null>(null);
+  const report = React.useEffectEvent((next: { key: string; query: string } | null) => {
+    const last = reported.current;
+    const onSearch = (key: string) => {
+      const field = fields.find((entry) => entry.key === key);
+      return field && "onSearch" in field ? field.onSearch : undefined;
+    };
+    if (last && last.key !== next?.key && last.query) onSearch(last.key)?.("");
+    if (next && (last?.key === next.key ? last.query !== next.query : next.query))
+      onSearch(next.key)?.(next.query);
+    reported.current = next;
+  });
+  React.useEffect(() => {
+    report(search);
+  }, [search?.key, search?.query]);
+
+  React.useLayoutEffect(() => {
+    if (pendingCaret.current === null || !textarea.current) return;
+    textarea.current.setSelectionRange(pendingCaret.current, pendingCaret.current);
+    pendingCaret.current = null;
+  });
+  React.useEffect(() => {
+    if (current >= 0)
+      document.getElementById(optionId(current))?.scrollIntoView({ block: "nearest" });
+  });
+
+  const readCaret = (element: HTMLTextAreaElement) =>
+    setCaret(element.selectionStart === element.selectionEnd ? element.selectionStart : null);
+  const choose = (suggestion: Suggestion) => {
+    setText(suggestion.text);
+    setError(null);
+    setCaret(suggestion.caret);
+    setActive(-1);
+    setDismissed(Boolean(suggestion.dismiss));
+    pendingCaret.current = suggestion.caret;
+  };
   const submit = () => {
     const result = parseQuery(fields, text);
     if ("error" in result) {
@@ -213,61 +385,158 @@ export function QueryInput({ label, fields, value, onChange, placeholder }: Quer
     setError(null);
     const next = formatQuery(fields, result.value);
     setText(next);
+    setDismissed(true);
     if (next !== applied) onChange(result.value);
   };
 
   return (
-    <div className={styles.root} data-slot="query-input">
-      <div className={styles.box} data-invalid={error ? "" : undefined}>
-        <div className={styles.mirror} aria-hidden>
-          {error ? (
-            <>
-              {text.slice(0, error.start)}
-              <span className={styles.bad}>{text.slice(error.start, error.end)}</span>
-              {text.slice(error.end)}
-            </>
-          ) : (
-            text || <span className={styles.placeholder}>{placeholder}</span>
-          )}
-          {"\u200b"}
-        </div>
-        <textarea
-          className={styles.text}
-          rows={1}
-          aria-label={label}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
-          placeholder={placeholder}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoComplete="off"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value.replace(/\r?\n/g, " "));
-            setError(null);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              submit();
-            } else if (event.key === "Escape" && dirty) {
-              event.preventDefault();
-              setText(applied);
-              setError(null);
-            }
-          }}
-        />
-        {dirty && (
-          <Button variant="ghost" size="xs" className={styles.apply} onClick={submit}>
-            Apply
-          </Button>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setDismissed(true);
+      }}
+    >
+      <div className={styles.root} data-slot="query-input">
+        <PopoverAnchor asChild>
+          <div ref={anchor} className={styles.box} data-invalid={error ? "" : undefined}>
+            <div className={styles.mirror} aria-hidden>
+              {error ? (
+                <>
+                  {text.slice(0, error.start)}
+                  <span className={styles.bad}>{text.slice(error.start, error.end)}</span>
+                  {text.slice(error.end)}
+                </>
+              ) : (
+                text || <span className={styles.placeholder}>{placeholder}</span>
+              )}
+              {"\u200b"}
+            </div>
+            <textarea
+              ref={attach}
+              className={styles.text}
+              rows={1}
+              role="combobox"
+              aria-label={label}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls={open ? listId : undefined}
+              aria-activedescendant={current >= 0 ? optionId(current) : undefined}
+              placeholder={placeholder}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoComplete="off"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value.replace(/\r?\n/g, " "));
+                setError(null);
+                setDismissed(false);
+                setActive(-1);
+                readCaret(event.target);
+              }}
+              onSelect={(event) => readCaret(event.currentTarget)}
+              onFocus={(event) => readCaret(event.currentTarget)}
+              onBlur={() => {
+                setCaret(null);
+                setDismissed(false);
+                setActive(-1);
+              }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
+                const count = items.length;
+                if (open && count && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+                  event.preventDefault();
+                  setActive(
+                    event.key === "ArrowDown"
+                      ? (current + 1) % count
+                      : current <= 0
+                        ? count - 1
+                        : current - 1
+                  );
+                } else if (!open && dismissed && event.key === "ArrowDown" && count) {
+                  event.preventDefault();
+                  setDismissed(false);
+                } else if ((event.key === "Enter" || event.key === "Tab") && current >= 0) {
+                  event.preventDefault();
+                  choose(items[current]);
+                } else if (event.key === "Enter") {
+                  event.preventDefault();
+                  submit();
+                } else if (event.key === "Escape" && open) {
+                  event.preventDefault();
+                  setDismissed(true);
+                } else if (event.key === "Escape" && dirty) {
+                  event.preventDefault();
+                  setText(applied);
+                  setError(null);
+                }
+              }}
+            />
+            {dirty && (
+              <Button variant="ghost" size="xs" className={styles.apply} onClick={submit}>
+                Apply
+              </Button>
+            )}
+          </div>
+        </PopoverAnchor>
+        {error && (
+          <p id={errorId} className={styles.error}>
+            {error.message}
+          </p>
         )}
       </div>
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error.message}
-        </p>
-      )}
-    </div>
+      <PopoverContent
+        align="start"
+        surface="menu"
+        className={picker.pathList}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+        onEscapeKeyDown={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (anchor.current?.contains(event.target as Node)) event.preventDefault();
+        }}
+      >
+        <div
+          ref={listInset}
+          id={listId}
+          role="listbox"
+          aria-label={suggestions?.label}
+          data-scroll-fade="y"
+          className={cn(menu.list, menu.inset)}
+        >
+          {items.map((item, index) => (
+            <div
+              key={item.id}
+              id={optionId(index)}
+              role="option"
+              tabIndex={-1}
+              aria-selected={index === current}
+              data-active={index === current || undefined}
+              className={cn(menu.row, picker.option)}
+              onPointerMove={() => setActive(index)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => choose(item)}
+            >
+              {Boolean(item.media) && (
+                <span data-slot="option-media" className={picker.optionMedia}>
+                  {item.media}
+                </span>
+              )}
+              <span className={cn(picker.optionLabel, item.mono && picker.optionGlob)}>
+                {item.label}
+              </span>
+              {item.meta && <span className={picker.optionMeta}>{item.meta}</span>}
+            </div>
+          ))}
+          {searching && (
+            <p role="status" className={menu.empty}>
+              Searching…
+            </p>
+          )}
+          <ListHighlight />
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
