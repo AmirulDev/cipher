@@ -29,6 +29,8 @@ export interface ColumnWindow {
   total: number;
   /** Some columns are out of view, so the table pages them and ColumnPager shows. */
   paged: boolean;
+  /** The page in view still overflows the container, so the table keeps native sideways scrolling and takes no swipes. */
+  overflowing: boolean;
   canPrevious: boolean;
   canNext: boolean;
   previous: () => void;
@@ -53,16 +55,31 @@ export function useColumnWindow({
 }: ColumnWindowOptions): ColumnWindow {
   const [container, setContainer] = React.useState<HTMLElement | null>(null);
   const [width, setWidth] = React.useState<number | null>(null);
+  const [overflowing, setOverflowing] = React.useState(false);
   const [suspended, suspend] = React.useState(false);
   const [requestedStart, setStart] = React.useState(0);
 
   React.useLayoutEffect(() => {
     if (!container) return undefined;
-    const measure = () => setWidth(container.clientWidth);
+    const measure = () => {
+      setWidth(container.clientWidth);
+      setOverflowing(container.scrollWidth > container.clientWidth + 1);
+    };
     measure();
     const observer = new ResizeObserver(measure);
+    const observeChildren = () =>
+      Array.from(container.children).forEach((child) => observer.observe(child));
     observer.observe(container);
-    return () => observer.disconnect();
+    observeChildren();
+    const children = new MutationObserver(() => {
+      observeChildren();
+      measure();
+    });
+    children.observe(container, { childList: true });
+    return () => {
+      observer.disconnect();
+      children.disconnect();
+    };
   }, [container]);
 
   const fits =
@@ -81,7 +98,7 @@ export function useColumnWindow({
   );
 
   React.useEffect(() => {
-    if (!container || !paged) return undefined;
+    if (!container || !paged || overflowing) return undefined;
     let origin: { x: number; y: number; id: number } | null = null;
     const down = (event: PointerEvent) => {
       const owner = (event.target as Element | null)?.closest("[data-column-window]");
@@ -111,7 +128,7 @@ export function useColumnWindow({
       container.removeEventListener("pointerup", up);
       container.removeEventListener("pointercancel", cancel);
     };
-  }, [container, paged, next, previous]);
+  }, [container, paged, overflowing, next, previous]);
 
   const slice = React.useCallback(
     <Item,>(items: readonly Item[]) => (paged ? items.slice(start, start + size) : [...items]),
@@ -124,6 +141,7 @@ export function useColumnWindow({
       size,
       total,
       paged,
+      overflowing,
       canPrevious,
       canNext,
       previous,
@@ -132,7 +150,7 @@ export function useColumnWindow({
       containerRef: setContainer,
       suspend
     }),
-    [start, size, total, paged, canPrevious, canNext, previous, next, slice]
+    [start, size, total, paged, overflowing, canPrevious, canNext, previous, next, slice]
   );
 }
 
@@ -141,6 +159,7 @@ export const columnWindowAttributes = (columnWindow: ColumnWindow | undefined) =
   columnWindow?.paged
     ? {
         "data-column-window": "",
+        "data-window-scroll": columnWindow.overflowing || undefined,
         "data-window-before": columnWindow.canPrevious || undefined,
         "data-window-after": columnWindow.canNext || undefined
       }

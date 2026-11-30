@@ -2320,8 +2320,8 @@ td.tableSelectionCell {
   position: relative;
 }
 
-/* A column window takes horizontal swipes to page its columns, so the browser keeps only vertical panning. */
-[data-column-window] {
+/* A column window takes horizontal swipes to page its columns, so the browser keeps only vertical panning, unless the page in view still overflows and has to scroll. */
+[data-column-window]:not([data-window-scroll]) {
   touch-action: pan-y pinch-zoom;
 }
 .columnPager {

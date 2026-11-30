@@ -61,10 +61,16 @@ function Table({
 }) {
   const windowRef = columnWindow?.containerRef;
   const attachContainer = React.useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: HTMLDivElement) => {
       windowRef?.(node);
-      if (typeof containerRef === "function") containerRef(node);
-      else if (containerRef) containerRef.current = node;
+      const cleanup = typeof containerRef === "function" ? containerRef(node) : undefined;
+      if (containerRef && typeof containerRef !== "function") containerRef.current = node;
+      return () => {
+        windowRef?.(null);
+        if (typeof cleanup === "function") cleanup();
+        else if (typeof containerRef === "function") containerRef(null);
+        else if (containerRef) containerRef.current = null;
+      };
     },
     [containerRef, windowRef]
   );
