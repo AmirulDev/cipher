@@ -14,6 +14,7 @@ const HOLDS = "[data-holds-current]";
 const EXPANDED = '[aria-haspopup]:is([aria-expanded="true"], [data-state="open"])';
 const DANGER = '[data-danger], [data-variant="destructive"]';
 const KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"];
+const SETTLE_MS = 120;
 
 type Thumb = {
   x: number;
@@ -97,6 +98,8 @@ export function ListHighlight() {
     let inside = false;
     let yielded = false;
     let frame = 0;
+    let settle = 0;
+    const placed = new Map<string, { target: HTMLElement; index: number; danger: boolean }>();
     const own = (element: Element | null) =>
       element instanceof HTMLElement && element.closest("[data-list-highlight]") === list
         ? element
@@ -109,33 +112,76 @@ export function ListHighlight() {
       (
         [...list.querySelectorAll(LIST_HIGHLIGHT_ITEM)].map(own).filter(Boolean) as HTMLElement[]
       ).filter((item) => !shut(item));
-    const first = (selector: string) => items().find((item) => item.matches(selector)) ?? null;
     const measureOne = (
+      kind: "hover" | "selection",
       target: HTMLElement | null,
-      set: React.Dispatch<React.SetStateAction<Thumb>>
+      all: HTMLElement[],
+      set: React.Dispatch<React.SetStateAction<Thumb>>,
+      sync: boolean
     ) => {
       if (!target || !target.isConnected) {
+        placed.delete(kind);
         set((current) => (current.visible ? { ...current, visible: false, jump: false } : current));
         return;
       }
       const { x, y } = offsetIn(target, list);
-      const all = items();
-      set((current) => ({
-        x,
-        y,
-        width: target.offsetWidth,
-        height: target.offsetHeight,
-        radius: getComputedStyle(target).borderRadius,
-        danger: target.matches(DANGER),
-        target: all.indexOf(target),
-        visible: true,
-        placed: true,
-        jump: !current.placed || !current.visible,
-        first: !current.placed
-      }));
+      const width = target.offsetWidth;
+      const height = target.offsetHeight;
+      const radius = getComputedStyle(target).borderRadius;
+      const danger = target.matches(DANGER);
+      const index = all.indexOf(target);
+      const last = placed.get(kind);
+      const node = self.current?.querySelector<HTMLElement>(`[data-thumb="${kind}"]`);
+      placed.set(kind, { target, index, danger });
+      if (
+        !sync &&
+        node &&
+        last?.target === target &&
+        last.index === index &&
+        last.danger === danger
+      ) {
+        Object.assign(node.style, {
+          left: `${x}px`,
+          top: `${y}px`,
+          width: `${width}px`,
+          height: `${height}px`,
+          borderRadius: radius
+        });
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => measure(true), SETTLE_MS);
+        return;
+      }
+      set((current) =>
+        current.visible &&
+        !current.first &&
+        current.x === x &&
+        current.y === y &&
+        current.width === width &&
+        current.height === height &&
+        current.radius === radius &&
+        current.danger === danger &&
+        current.target === index
+          ? current
+          : {
+              x,
+              y,
+              width,
+              height,
+              radius,
+              danger,
+              target: index,
+              visible: true,
+              placed: true,
+              jump: !current.placed || !current.visible,
+              first: !current.placed
+            }
+      );
     };
-    const measure = () => {
+    const measure = (sync = false) => {
+      cancelAnimationFrame(frame);
       frame = 0;
+      const all = items();
+      const first = (selector: string) => all.find((item) => item.matches(selector)) ?? null;
       const current = first(CURRENT) ?? first(HOLDS);
       const expanded = first(EXPANDED);
       let hoverTarget: HTMLElement | null = expanded && !blocked(expanded) ? expanded : null;
@@ -143,11 +189,11 @@ export function ListHighlight() {
       else if (!hoverTarget && inside && hovered?.isConnected && !shut(hovered))
         hoverTarget = hovered;
       if (!yielded) hoverTarget ??= first(SHOWN_ACTIVE);
-      measureOne(hoverTarget, setHover);
-      measureOne(hoverTarget ? null : current, setSelection);
+      measureOne("hover", hoverTarget, all, setHover, sync);
+      measureOne("selection", hoverTarget ? null : current, all, setSelection, sync);
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      if (!frame) frame = requestAnimationFrame(() => measure());
     };
     const over = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -207,7 +253,8 @@ export function ListHighlight() {
     list.addEventListener("animationend", schedule);
     list.addEventListener("transitionend", schedule);
     document.addEventListener("keydown", key, true);
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+    const resize =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure());
     const sized = () => [
       list,
       ...items(),
@@ -240,6 +287,7 @@ export function ListHighlight() {
     measure();
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
       zone.removeEventListener("pointerover", over);
       zone.removeEventListener("pointerleave", leave);
       zone.removeEventListener("focusin", focusIn);
