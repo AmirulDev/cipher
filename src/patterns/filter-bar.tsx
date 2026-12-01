@@ -916,7 +916,7 @@ export const FilterBar = ({
       : shown.length > 0 &&
         !query && (
           <Button
-            variant="link"
+            variant="ghost"
             onClick={() => {
               setDraft(null);
               setOpen(null);
