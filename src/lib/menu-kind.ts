@@ -15,7 +15,8 @@ export const MenuKindContext = React.createContext<"dropdown" | "context">("drop
  * opening one never restyles the whole document, but inside such a layer a non-modal menu would let one
  * outside click dismiss the menu and the layer under it, and the lock is already held there, so the
  * menu stays modal at little cost. Inside a Cipher Dialog, Sheet or AlertDialog it stays non-modal and
- * the layer holds it modal instead (holdMenuInModal).
+ * the layer holds it modal instead (holdMenuInModal), except inside a popover in that layer: the
+ * popover portals outside the layer, so the hold could not cover it and the menu stays Radix-modal.
  */
 const isInsideModalLayer = () =>
   typeof document !== "undefined" && document.body.style.pointerEvents === "none";
