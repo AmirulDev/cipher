@@ -236,6 +236,10 @@
       {
         "title": "Media before the label",
         "module": "badge/media"
+      },
+      {
+        "title": "Link",
+        "module": "badge/link"
       }
     ]
   },
