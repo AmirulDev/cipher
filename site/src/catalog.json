@@ -236,6 +236,10 @@
       {
         "title": "Media before the label",
         "module": "badge/media"
+      },
+      {
+        "title": "Link",
+        "module": "badge/link"
       }
     ]
   },
@@ -928,6 +932,10 @@
       {
         "title": "Interpolated labels",
         "module": "dropdown-menu/interpolated"
+      },
+      {
+        "title": "Row actions",
+        "module": "dropdown-menu/row-actions"
       }
     ]
   },
