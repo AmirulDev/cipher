@@ -24,8 +24,12 @@ const parse = (value: string): Parts => {
 const format = ({ hour, minute }: Parts) =>
   hour === undefined || minute === undefined ? "" : `${pad(hour)}:${pad(minute)}`;
 
-const localeTime = (locale: string | undefined) => {
-  const formatter = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
+const localeTime = (locale: string | undefined, hourCycle: 12 | 24 | undefined) => {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: hourCycle && (hourCycle === 12 ? "h12" : "h23")
+  });
   const parts = (hour: number) => formatter.formatToParts(new Date(2000, 0, 1, hour));
   const dayPeriod = (hour: number) =>
     parts(hour).find((part) => part.type === "dayPeriod")?.value ?? (hour < 12 ? "AM" : "PM");
@@ -84,8 +88,8 @@ export function TimeInput({
     "aria-describedby": describedBy,
     "aria-invalid": ariaInvalid
   });
-  const clock = React.useMemo(() => localeTime(locale), [locale]);
-  const twelve = hourCycle ? hourCycle === 12 : clock.twelve;
+  const clock = React.useMemo(() => localeTime(locale, hourCycle), [locale, hourCycle]);
+  const { twelve } = clock;
   const [parts, setParts] = React.useState(() => parse(value));
   const [synced, setSynced] = React.useState(value);
   if (value !== synced) {
@@ -151,6 +155,7 @@ export function TimeInput({
     if (text.length === 2 || amount * 10 > max) focus(step(segment));
   };
   const clear = (segment: Segment) => {
+    typed.current = { text: "" };
     if (segment === "period") return;
     commit({ ...parts, [segment]: undefined });
   };
