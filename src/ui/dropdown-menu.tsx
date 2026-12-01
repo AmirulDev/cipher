@@ -10,6 +10,7 @@ import { Button } from "./button";
 import { Icon } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
+import { useReason } from "./tooltip";
 
 import menu from "./menu.module.css";
 
@@ -123,8 +124,10 @@ function DropdownMenuItem({
   variant = "default",
   description,
   disabledReason,
+  disabledHint,
   onSelect,
   onClick,
+  onAuxClick,
   children,
   ref,
   ...props
@@ -132,17 +135,20 @@ function DropdownMenuItem({
   inset?: boolean;
   variant?: "default" | "destructive";
   description?: React.ReactNode;
-  /** Blocks the item and says why: it stays reachable by keyboard, shows the reason in place of the description, exposes it as the accessible description and never runs onSelect. */
+  /** Blocks the item and says why: it stays reachable by pointer and keyboard, shows the reason in a tooltip on hover, keyboard focus and tap, exposes it as the accessible description and never runs onSelect. The row keeps its description, or shows disabledHint in its place. */
   disabledReason?: string;
+  /** A short line shown in place of the description while disabledReason applies, such as "Needs a connection". The full reason stays in the tooltip. */
+  disabledHint?: React.ReactNode;
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.Item>> }) {
   const Primitive = useMenuPrimitive();
   const reason = disabledReason || undefined;
-  const rowDescription = reason ? <span aria-hidden>{reason}</span> : description;
+  const reasonTooltip = useReason(reason);
+  const rowDescription = reason ? (disabledHint ?? description) : description;
   const slotted =
     props.asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
       ? children
       : null;
-  return (
+  return reasonTooltip.wrap(
     <Primitive.Item
       ref={ref}
       data-slot="dropdown-menu-item"
@@ -152,10 +158,14 @@ function DropdownMenuItem({
       className={cn(menu.row, className)}
       {...props}
       aria-disabled={reason ? true : props["aria-disabled"]}
-      aria-description={reason ?? props["aria-description"]}
+      aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
       onClick={(event) => {
         if (reason) event.preventDefault();
         onClick?.(event);
+      }}
+      onAuxClick={(event) => {
+        if (reason) event.preventDefault();
+        onAuxClick?.(event);
       }}
       onSelect={(event) => {
         if (reason) {
@@ -165,13 +175,19 @@ function DropdownMenuItem({
         onSelect?.(event);
       }}
     >
-      {slotted
-        ? React.cloneElement(
-            slotted,
-            undefined,
-            menuRowContent(slotted.props.children, rowDescription)
-          )
-        : menuRowContent(children, rowDescription)}
+      {slotted ? (
+        React.cloneElement(
+          slotted,
+          undefined,
+          menuRowContent(slotted.props.children, rowDescription),
+          reasonTooltip.description
+        )
+      ) : (
+        <>
+          {menuRowContent(children, rowDescription)}
+          {reasonTooltip.description}
+        </>
+      )}
     </Primitive.Item>
   );
 }

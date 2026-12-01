@@ -6,6 +6,7 @@ import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } fro
 import { ListHighlight } from "../lib/list-highlight";
 import { MenuKindContext, useInheritedModal } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
+import { DropdownMenuItem } from "./dropdown-menu";
 import { Icon } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
@@ -192,30 +193,11 @@ function ContextMenuContent({
 }
 ContextMenuContent.displayName = "ContextMenuContent";
 
-function ContextMenuItem({
-  className,
-  inset,
-  variant = "default",
-  children,
-  description,
-  ref,
-  ...props
-}: React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Item> & {
-  description?: React.ReactNode;
-  inset?: boolean;
-  variant?: "default" | "destructive";
-} & { ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Item>> }) {
+function ContextMenuItem(props: React.ComponentProps<typeof DropdownMenuItem>) {
   return (
-    <ContextMenuPrimitive.Item
-      ref={ref}
-      data-slot="context-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      className={cn(menu.row, className)}
-      {...props}
-    >
-      {menuRowContent(children, description)}
-    </ContextMenuPrimitive.Item>
+    <MenuKindContext value="context">
+      <DropdownMenuItem data-slot="context-menu-item" {...props} />
+    </MenuKindContext>
   );
 }
 ContextMenuItem.displayName = "ContextMenuItem";

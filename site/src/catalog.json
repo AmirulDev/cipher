@@ -914,6 +914,10 @@
         "module": "dropdown-menu/disabled-reason"
       },
       {
+        "title": "Disabled with a hint",
+        "module": "dropdown-menu/disabled-hint"
+      },
+      {
         "title": "Overflowing content",
         "module": "dropdown-menu/overflow"
       },
