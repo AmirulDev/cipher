@@ -956,6 +956,10 @@
       {
         "title": "View picker with radio rows and actions",
         "module": "dropdown-menu/view-picker"
+      },
+      {
+        "title": "Submenus",
+        "module": "dropdown-menu/submenus"
       }
     ]
   },
