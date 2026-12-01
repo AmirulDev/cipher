@@ -33,6 +33,9 @@ if (typeof document !== "undefined") {
       const now = performance.now();
       const typeahead =
         event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
         (event.key !== " " || now - lastTypeaheadAt < 1000) &&
         event.target instanceof Element &&
         event.target.closest('[role="menu"]') !== null;
