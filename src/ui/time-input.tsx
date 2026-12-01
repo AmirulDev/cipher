@@ -11,6 +11,8 @@ import styles from "./time-input.module.css";
 type Segment = "hour" | "minute" | "period";
 type Parts = { hour?: number; minute?: number; pm: boolean };
 
+const pastedTime = /^\s*(\d{1,2})[:.h]?(\d{2})\s*(?:([ap])\.?m?\.?)?\s*$/i;
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 const parse = (value: string): Parts => {
@@ -192,7 +194,7 @@ export function TimeInput({
       onPaste={(event) => {
         props.onPaste?.(event);
         if (locked) return;
-        const match = /^\s*(\d{1,2})[:.h]?(\d{2})\s*(?:([ap])\.?m?\.?)?\s*$/i.exec(event.clipboardData.getData("text"));
+        const match = pastedTime.exec(event.clipboardData.getData("text"));
         if (!match) return;
         event.preventDefault();
         const hour = Number(match[1]);
