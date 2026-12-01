@@ -324,7 +324,10 @@ export function MultiSelect({
   };
   const keydown = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (event.key === "Escape") setReasonShown("");
+    if (event.key === "Escape" && reasonShown) {
+      setReasonShown("");
+      changeOpen(false);
+    }
     if (
       event.target instanceof Element &&
       event.target.closest('[data-slot="multi-select-footer"]')
