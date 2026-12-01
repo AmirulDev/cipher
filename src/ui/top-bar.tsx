@@ -423,7 +423,7 @@ const AccountMenu = ({ account }: { account: TopBarAccount }) => {
   const items = account.items ?? [];
   const endItems = account.endItems ?? [];
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"

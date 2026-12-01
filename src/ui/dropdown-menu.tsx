@@ -4,7 +4,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { useMenuPrimitive } from "../lib/menu-kind";
+import { useInheritedModal, useMenuPrimitive } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Icon } from "./icon";
@@ -13,8 +13,23 @@ import { useMenuInset } from "./menu-inset";
 
 import menu from "./menu.module.css";
 
-function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+function DropdownMenu({
+  modal,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const [insideModal, trackOpen] = useInheritedModal(props.open, props.defaultOpen);
+  return (
+    <DropdownMenuPrimitive.Root
+      data-slot="dropdown-menu"
+      {...props}
+      modal={modal ?? insideModal}
+      onOpenChange={(open) => {
+        trackOpen(open);
+        onOpenChange?.(open);
+      }}
+    />
+  );
 }
 
 function DropdownMenuPortal({
