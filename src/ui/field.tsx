@@ -10,7 +10,12 @@ import { Separator } from "./separator";
 import { Tooltip } from "./tooltip";
 
 import { useDescendantFlags } from "../lib/descendant-flags";
-import { FieldControlContext, type FieldErrorMap, FieldErrorsContext } from "../lib/field-context";
+import {
+  FieldControlContext,
+  FieldEditProvider,
+  type FieldErrorMap,
+  FieldErrorsContext
+} from "../lib/field-context";
 import { skipAutoFocus } from "../lib/initial-focus";
 import { cn } from "../lib/utils";
 import { Icon } from "./icon";
@@ -63,7 +68,7 @@ function FieldSet({
     <fieldset
       ref={setRef}
       data-slot="field-set"
-      className={cn("flex flex-col gap-4 data-[has-choice-group]:gap-3", className)}
+      className={cn("flex min-w-0 flex-col gap-4 data-[has-choice-group]:gap-3", className)}
       aria-labelledby={legend ? `${id}-legend` : undefined}
       aria-describedby={
         [describedBy, hasDescription ? `${id}-description` : undefined].filter(Boolean).join(" ") ||
@@ -221,62 +226,64 @@ function Field({
   );
   return (
     <FieldControlContext value={controlAttributes}>
-      <div
-        ref={fieldRef}
-        role={label ? undefined : "group"}
-        data-slot="field"
-        data-orientation={orientation}
-        data-width={wide ? "wide" : undefined}
-        data-invalid={Boolean(error) || undefined}
-        data-note-row={(!label && hasNote) || undefined}
-        className={cn(fieldVariants({ orientation }), helperStyles.field, className)}
-        onInputCapture={(event) => {
-          onInputCapture?.(event);
-          clearFormError();
-        }}
-        onChangeCapture={(event) => {
-          onChangeCapture?.(event);
-          clearFormError();
-        }}
-        {...props}
-      >
-        {label ? (
-          group ? (
-            <fieldset className={helperStyles.fieldset} aria-labelledby={labelId}>
-              <legend className={helperStyles.legendRow}>
-                <span id={labelId}>
-                  {label}
-                  {optional && " (optional)"}
-                </span>
-                {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
-              </legend>
-              <div className={helperStyles.fieldControl}>{control}</div>
-              {note}
-            </fieldset>
-          ) : (
-            <>
-              <div className={helperStyles.fieldLabels}>
-                <div className={helperStyles.fieldLabelRow}>
-                  <FieldLabel id={labelId} htmlFor={controlId}>
+      <FieldEditProvider value={clearFormError}>
+        <div
+          ref={fieldRef}
+          role={label ? undefined : "group"}
+          data-slot="field"
+          data-orientation={orientation}
+          data-width={wide ? "wide" : undefined}
+          data-invalid={Boolean(error) || undefined}
+          data-note-row={(!label && hasNote) || undefined}
+          className={cn(fieldVariants({ orientation }), helperStyles.field, className)}
+          onInputCapture={(event) => {
+            onInputCapture?.(event);
+            clearFormError();
+          }}
+          onChangeCapture={(event) => {
+            onChangeCapture?.(event);
+            clearFormError();
+          }}
+          {...props}
+        >
+          {label ? (
+            group ? (
+              <fieldset className={helperStyles.fieldset} aria-labelledby={labelId}>
+                <legend className={helperStyles.legendRow}>
+                  <span id={labelId}>
                     {label}
                     {optional && " (optional)"}
-                  </FieldLabel>
+                  </span>
                   {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
-                </div>
-              </div>
-              <div className={helperStyles.fieldControl}>
-                {control}
+                </legend>
+                <div className={helperStyles.fieldControl}>{control}</div>
                 {note}
-              </div>
+              </fieldset>
+            ) : (
+              <>
+                <div className={helperStyles.fieldLabels}>
+                  <div className={helperStyles.fieldLabelRow}>
+                    <FieldLabel id={labelId} htmlFor={controlId}>
+                      {label}
+                      {optional && " (optional)"}
+                    </FieldLabel>
+                    {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
+                  </div>
+                </div>
+                <div className={helperStyles.fieldControl}>
+                  {control}
+                  {note}
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              {control}
+              {note}
             </>
-          )
-        ) : (
-          <>
-            {control}
-            {note}
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      </FieldEditProvider>
     </FieldControlContext>
   );
 }

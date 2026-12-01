@@ -4,17 +4,32 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { useMenuPrimitive } from "../lib/menu-kind";
+import { useInheritedModal, useMenuPrimitive } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { Icon } from "./icon";
+import { Icon, type IconSource } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
 
 import menu from "./menu.module.css";
 
-function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
+function DropdownMenu({
+  modal,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const [insideModal, trackOpen] = useInheritedModal(props.open, props.defaultOpen);
+  return (
+    <DropdownMenuPrimitive.Root
+      data-slot="dropdown-menu"
+      {...props}
+      modal={modal ?? insideModal}
+      onOpenChange={(open) => {
+        trackOpen(open);
+        onOpenChange?.(open);
+      }}
+    />
+  );
 }
 
 function DropdownMenuPortal({
@@ -102,14 +117,42 @@ function DropdownMenuGroup({
 }
 DropdownMenuGroup.displayName = "DropdownMenuGroup";
 
+type DropdownMenuItemAction = {
+  /** The accessible name. Name the row too when the action alone is ambiguous ("Delete Expiring in 30 days"). */
+  label: string;
+  icon: IconSource;
+  variant?: "default" | "destructive";
+  /** Runs on click, Enter or Space. The menu then closes unless the handler calls event.preventDefault(). */
+  onSelect: (event: React.MouseEvent<HTMLButtonElement>) => void;
+};
+
+const moveFromAction = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+  const button = event.currentTarget;
+  const row = button.parentElement?.previousElementSibling as HTMLElement | null;
+  if (event.key === " ") event.stopPropagation();
+  if (event.key === "ArrowLeft")
+    ((button.previousElementSibling as HTMLElement | null) ?? row)?.focus();
+  else if (event.key === "ArrowRight") (button.nextElementSibling as HTMLElement | null)?.focus();
+  else if (["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
+    row?.focus();
+    row?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: event.key, bubbles: true, cancelable: true })
+    );
+  } else return;
+  event.preventDefault();
+};
+
 function DropdownMenuItem({
   className,
   inset,
   variant = "default",
   description,
   disabledReason,
+  actions,
   onSelect,
   onClick,
+  onKeyDown,
+  onPointerLeave,
   children,
   ref,
   ...props
@@ -119,15 +162,19 @@ function DropdownMenuItem({
   description?: React.ReactNode;
   /** Blocks the item and says why: it stays reachable by keyboard, shows the reason in place of the description, exposes it as the accessible description and never runs onSelect. */
   disabledReason?: string;
+  /** Icon buttons at the end of the row, outside its select target, such as Share and Delete on a saved view. They show while the row is hovered or active, and always on touch screens. Right arrow moves from the row to them and Left arrow back; using one runs its onSelect, never the row's, and closes the menu. */
+  actions?: DropdownMenuItemAction[];
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.Item>> }) {
   const Primitive = useMenuPrimitive();
+  const closing = React.useRef(false);
+  const [actionFocused, setActionFocused] = React.useState(false);
   const reason = disabledReason || undefined;
   const rowDescription = reason ? <span aria-hidden>{reason}</span> : description;
   const slotted =
     props.asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
       ? children
       : null;
-  return (
+  const item = (
     <Primitive.Item
       ref={ref}
       data-slot="dropdown-menu-item"
@@ -136,18 +183,39 @@ function DropdownMenuItem({
       data-disabled-reason={reason ? "" : undefined}
       className={cn(menu.row, className)}
       {...props}
+      {...(actionFocused && { "data-highlighted": "" })}
       aria-disabled={reason ? true : props["aria-disabled"]}
       aria-description={reason ?? props["aria-description"]}
       onClick={(event) => {
+        if (closing.current) return;
         if (reason) event.preventDefault();
         onClick?.(event);
       }}
       onSelect={(event) => {
+        if (closing.current) return;
         if (reason) {
           event.preventDefault();
           return;
         }
         onSelect?.(event);
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (!actions?.length || event.defaultPrevented || event.target !== event.currentTarget)
+          return;
+        if (event.key !== "ArrowRight") return;
+        event.preventDefault();
+        (event.currentTarget.nextElementSibling?.firstElementChild as HTMLElement | null)?.focus();
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        const into = event.relatedTarget;
+        if (
+          actions?.length &&
+          into instanceof Node &&
+          event.currentTarget.nextElementSibling?.contains(into)
+        )
+          event.preventDefault();
       }}
     >
       {slotted
@@ -158,6 +226,60 @@ function DropdownMenuItem({
           )
         : menuRowContent(children, rowDescription)}
     </Primitive.Item>
+  );
+  if (!actions?.length) return item;
+  return (
+    <div
+      role="none"
+      data-slot="dropdown-menu-item-row"
+      className={menu.actionRow}
+      style={{ "--cipher-menu-action-count": actions.length } as React.CSSProperties}
+    >
+      {item}
+      <div
+        role="none"
+        data-slot="dropdown-menu-item-actions"
+        className={menu.actions}
+        onFocus={() => setActionFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setActionFocused(false);
+        }}
+        onPointerLeave={(event) => {
+          const row = event.currentTarget.previousElementSibling;
+          const into = event.relatedTarget;
+          if (event.pointerType !== "mouse" || event.currentTarget.contains(document.activeElement))
+            return;
+          if (into instanceof Node && row?.contains(into)) return;
+          event.currentTarget.closest<HTMLElement>("[data-radix-menu-content]")?.focus();
+        }}
+      >
+        {actions.map((action) => (
+          <Button
+            key={action.label}
+            variant={action.variant === "destructive" ? "danger-ghost" : "ghost"}
+            size="icon-xs"
+            icon={action.icon}
+            iconOnly
+            tabIndex={-1}
+            onKeyDown={moveFromAction}
+            onClick={(event) => {
+              action.onSelect(event);
+              if (event.defaultPrevented) return;
+              const row = event.currentTarget.parentElement?.previousElementSibling;
+              const view = event.currentTarget.ownerDocument.defaultView;
+              const stayOnPage = (click: Event) => click.preventDefault();
+              view?.addEventListener("click", stayOnPage);
+              closing.current = true;
+              (row as HTMLElement | null)?.click();
+              closing.current = false;
+              view?.removeEventListener("click", stayOnPage);
+            }}
+          >
+            {action.label}
+          </Button>
+        ))}
+      </div>
+    </div>
   );
 }
 DropdownMenuItem.displayName = "DropdownMenuItem";
@@ -390,6 +512,7 @@ export {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  type DropdownMenuItemAction,
   DropdownMenuLabel,
   DropdownMenuPortal,
   DropdownMenuRadioGroup,

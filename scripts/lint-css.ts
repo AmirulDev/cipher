@@ -111,6 +111,91 @@ for (const file of cssFiles(join(root, "src"))) {
   }
 }
 
+const topLevel = (selector: string, at: (char: string) => boolean) => {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const char = selector[i];
+    if (char === "(" || char === "[") depth++;
+    else if (char === ")" || char === "]") depth--;
+    else if (depth === 0 && at(char)) {
+      parts.push(selector.slice(start, i), char);
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start));
+  return parts;
+};
+const selectorList = (list: string) =>
+  topLevel(list, (char) => char === ",").filter((part) => part !== ",");
+const functionArgs = (compound: string) =>
+  [...compound.matchAll(/:([\w-]+)\(/g)]
+    .filter((match) => {
+      const before = compound.slice(0, match.index);
+      return before.split("(").length === before.split(")").length;
+    })
+    .map((match) => {
+      let depth = 0;
+      const open = match.index + match[0].length - 1;
+      let i = open;
+      for (; i < compound.length; i++) {
+        if (compound[i] === "(") depth++;
+        else if (compound[i] === ")" && --depth === 0) break;
+      }
+      return {
+        name: match[1],
+        args: compound.slice(open + 1, i),
+        rest: compound.slice(0, match.index) + compound.slice(i + 1)
+      };
+    });
+const combinator = (char: string) => /[\s>+~]/.test(char);
+const keyed = (compound: string): boolean => {
+  const outer = compound.replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, "()");
+  if (/^[A-Za-z&]|[.#[]/.test(outer.trim())) return true;
+  return functionArgs(compound).some(
+    ({ name, args }) =>
+      ["is", "where", "global", "matches"].includes(name) &&
+      selectorList(args).every((arg) => keyed(topLevel(arg.trim(), combinator).at(-1) ?? ""))
+  );
+};
+const universalSiblings = (complex: string, subjectKeyed = false): string[] => {
+  const parts = topLevel(complex.trim(), combinator);
+  const tokens: string[] = [];
+  for (const part of parts) {
+    if (/^[\s>+~]$/.test(part)) {
+      const last = tokens.at(-1);
+      if (last !== undefined && /^[\s>+~]$/.test(last)) {
+        if (/\s/.test(last)) tokens[tokens.length - 1] = part;
+      } else tokens.push(part);
+    } else if (part) tokens.push(part);
+  }
+  const found: string[] = [];
+  tokens.forEach((token, index) => {
+    if (token !== "+" && token !== "~") return;
+    const left = tokens[index - 1];
+    const right = tokens[index + 1] ?? "";
+    const rightKeyed = keyed(right) || (index + 1 === tokens.length - 1 && subjectKeyed);
+    if ((left !== undefined && !keyed(left)) || !rightKeyed) found.push(complex.trim());
+  });
+  for (const token of tokens)
+    for (const { name, args, rest } of functionArgs(token)) {
+      if (name === "has" || name.startsWith("nth-")) continue;
+      const inherits = ["is", "where", "matches"].includes(name) && keyed(rest);
+      for (const arg of selectorList(args)) found.push(...universalSiblings(arg, inherits));
+    }
+  return found;
+};
+for (const file of cssFiles(join(root, "src"))) {
+  for (const rule of rules(readFileSync(file, "utf8"))) {
+    const found = selectorList(rule.selector).flatMap((complex) => universalSiblings(complex));
+    for (const complex of new Set(found))
+      problems.push(
+        `${relative(root, file)}:${rule.line} ${complex} puts a universal compound beside a sibling combinator, so inserting any element (a portal or focus guard into body) restyles the next sibling's whole subtree. Give both sides of + and ~ a class, attribute or type, or use :not(:first-child), :nth-child() or gap.`
+      );
+  }
+}
+
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);

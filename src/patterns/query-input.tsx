@@ -3,6 +3,7 @@ import * as React from "react";
 import { ListHighlight } from "../lib/list-highlight";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
+import { Icon } from "../ui/icon";
 import { useMenuInset } from "../ui/menu-inset";
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover";
 import type { FilterBarField, FilterBarFilter, FilterBarOption } from "./filter-bar";
@@ -71,6 +72,12 @@ const calendarDate = (value: string) => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 };
 
+const fieldNamed = (fields: readonly FilterBarField[], name: string) =>
+  fields.find(
+    (entry) =>
+      entry.key.toLowerCase() === name || entry.label.toLowerCase().replace(/\s+/g, "") === name
+  );
+
 const listed = (values: readonly string[]) =>
   values.length > 6
     ? `${values.slice(0, 6).join(", ")} and ${values.length - 6} more`
@@ -117,10 +124,7 @@ export const parseQuery = (
     const failValue = (message: string) => ({
       error: { start: token.start + colon + 1, end: token.end, message }
     });
-    const field = fields.find(
-      (entry) =>
-        entry.key.toLowerCase() === name || entry.label.toLowerCase().replace(/\s+/g, "") === name
-    );
+    const field = fieldNamed(fields, name);
     if (!field)
       return fail(
         `There's no field called ${token.text.slice(0, colon)}. Fields: ${listed(names)}.`
@@ -203,9 +207,6 @@ type Suggestion = {
 
 const squash = (label: string) => label.toLowerCase().replace(/\s+/g, "");
 
-const findField = (fields: readonly FilterBarField[], name: string) =>
-  fields.find((field) => field.key.toLowerCase() === name || squash(field.label) === name);
-
 const suggest = (fields: readonly FilterBarField[], text: string, caret: number) => {
   const { found } = tokens(text);
   const token = found.find((entry) => entry.start <= caret && caret <= entry.end) ?? {
@@ -223,7 +224,7 @@ const suggest = (fields: readonly FilterBarField[], text: string, caret: number)
     const used = found
       .filter((entry) => entry !== token && entry.text.includes(":"))
       .map((entry) =>
-        findField(fields, entry.text.slice(0, entry.text.indexOf(":")).toLowerCase())
+        fieldNamed(fields, entry.text.slice(0, entry.text.indexOf(":")).toLowerCase())
       );
     const typed = head.toLowerCase();
     const tokenColon = token.text.indexOf(":");
@@ -247,7 +248,7 @@ const suggest = (fields: readonly FilterBarField[], text: string, caret: number)
         }))
     };
   }
-  const field = findField(fields, head.slice(0, colon).toLowerCase());
+  const field = fieldNamed(fields, head.slice(0, colon).toLowerCase());
   if (field?.type !== "select" && field?.type !== "multi-select") return null;
   const valueStart = token.start + colon + 1;
   const raw = text.slice(valueStart, token.end);
@@ -303,10 +304,20 @@ export type QueryInputProps = {
   /** Called once per Enter or Apply with the parsed filters, never while typing. */
   onChange: (value: FilterBarFilter[]) => void;
   placeholder?: string;
+  /** A message per field key for a filter that applies but needs attention, such as the warnings passed to FilterBar. Its terms get a warn underline and the messages show below the field. */
+  warnings?: Readonly<Partial<Record<string, string>>>;
   ref?: React.Ref<HTMLTextAreaElement>;
 };
 
-export function QueryInput({ label, fields, value, onChange, placeholder, ref }: QueryInputProps) {
+export function QueryInput({
+  label,
+  fields,
+  value,
+  onChange,
+  placeholder,
+  warnings,
+  ref
+}: QueryInputProps) {
   const applied = formatQuery(fields, value);
   const [text, setText] = React.useState(applied);
   const [synced, setSynced] = React.useState(applied);
@@ -320,6 +331,34 @@ export function QueryInput({ label, fields, value, onChange, placeholder, ref }:
     setError(null);
   }
   const errorId = React.useId();
+  const warningId = React.useId();
+  const warned = error
+    ? []
+    : tokens(text).found.flatMap((token) => {
+        const colon = token.text.indexOf(":");
+        const key =
+          colon > 0 ? fieldNamed(fields, token.text.slice(0, colon).toLowerCase())?.key : undefined;
+        const message = key && warnings?.[key];
+        return message ? [{ ...token, key, message }] : [];
+      });
+  const warningMessages = [...new Set(warned.map((token) => token.message))];
+  let mirror: React.ReactNode = text || <span className={styles.placeholder}>{placeholder}</span>;
+  if (error)
+    mirror = (
+      <>
+        {text.slice(0, error.start)}
+        <span className={styles.bad}>{text.slice(error.start, error.end)}</span>
+        {text.slice(error.end)}
+      </>
+    );
+  else if (warned.length)
+    mirror = warned.map((token, index) => (
+      <React.Fragment key={token.start}>
+        {text.slice(index ? warned[index - 1].end : 0, token.start)}
+        <span className={styles.warn}>{token.text}</span>
+        {index === warned.length - 1 && text.slice(token.end)}
+      </React.Fragment>
+    ));
   const listId = React.useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const textarea = React.useRef<HTMLTextAreaElement | null>(null);
@@ -409,15 +448,7 @@ export function QueryInput({ label, fields, value, onChange, placeholder, ref }:
         <PopoverAnchor asChild>
           <div ref={anchor} className={styles.box} data-invalid={error ? "" : undefined}>
             <div className={styles.mirror} aria-hidden>
-              {error ? (
-                <>
-                  {text.slice(0, error.start)}
-                  <span className={styles.bad}>{text.slice(error.start, error.end)}</span>
-                  {text.slice(error.end)}
-                </>
-              ) : (
-                text || <span className={styles.placeholder}>{placeholder}</span>
-              )}
+              {mirror}
               {"\u200b"}
             </div>
             <textarea
@@ -427,7 +458,7 @@ export function QueryInput({ label, fields, value, onChange, placeholder, ref }:
               role="combobox"
               aria-label={label}
               aria-invalid={error ? true : undefined}
-              aria-describedby={error ? errorId : undefined}
+              aria-describedby={error ? errorId : warningMessages.length ? warningId : undefined}
               aria-autocomplete="list"
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
@@ -493,6 +524,16 @@ export function QueryInput({ label, fields, value, onChange, placeholder, ref }:
           <p id={errorId} className={styles.error}>
             {error.message}
           </p>
+        )}
+        {warningMessages.length > 0 && (
+          <ul id={warningId} className={styles.warnings}>
+            {warningMessages.map((message) => (
+              <li key={message}>
+                <Icon name="alert" className="cipher-lead-line" />
+                {message}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
       <PopoverContent

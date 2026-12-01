@@ -71,6 +71,11 @@
   text-decoration-skip-ink: none;
   text-underline-offset: var(--cipher-space-2);
 }
+.warn {
+  text-decoration: underline wavy var(--cipher-warn);
+  text-decoration-skip-ink: none;
+  text-underline-offset: var(--cipher-space-2);
+}
 .apply {
   margin-block: calc((var(--cipher-type-body-line-height) - var(--cipher-size-control-xs)) / 2);
 }
@@ -79,4 +84,21 @@
   color: var(--cipher-bad);
   font-size: var(--cipher-type-small-font-size);
   line-height: var(--cipher-type-small-line-height);
+}
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cipher-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cipher-warn);
+  font-size: var(--cipher-type-small-font-size);
+  line-height: var(--cipher-type-small-line-height);
+  --cipher-lead-line: var(--cipher-type-small-line-height);
+}
+.warnings > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cipher-space-6);
 }

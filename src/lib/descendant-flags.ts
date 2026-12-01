@@ -55,12 +55,14 @@ export function useDescendantFlags<T extends Element>(
     if (marks)
       Object.entries(marks).forEach(([name, selector]) => {
         const hits = new Set(node.querySelectorAll(selector));
-        node.querySelectorAll(`[${name}]`).forEach((element) => {
-          if (!hits.has(element)) element.removeAttribute(name);
-        });
+        node
+          .querySelectorAll(subtree ? `[${name}]` : `:scope > [${name}]`)
+          .forEach((element) => {
+            if (!hits.has(element)) element.removeAttribute(name);
+          });
         hits.forEach((element) => setFlag(element, name, true));
       });
-  }, [node, flags, marks]);
+  }, [node, flags, marks, subtree]);
   React.useLayoutEffect(sync);
   React.useLayoutEffect(() => {
     if (!node) return undefined;
