@@ -57,10 +57,16 @@ export function useSubPlacement<T extends HTMLElement>(
         });
       };
       measure();
+      let frame = 0;
+      const remeasure = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+      };
       const view = element.ownerDocument.defaultView;
-      view?.addEventListener("resize", measure);
+      view?.addEventListener("resize", remeasure);
       return () => {
-        view?.removeEventListener("resize", measure);
+        view?.removeEventListener("resize", remeasure);
+        cancelAnimationFrame(frame);
         setStacked(null);
         if (typeof detach === "function") detach();
         else assignRef(forwardedRef, null);
