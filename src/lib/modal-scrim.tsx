@@ -88,7 +88,9 @@ function ScrimNode({ ref, style, ...props }: React.ComponentProps<"div">) {
   React.useLayoutEffect(() => {
     lockPage();
     const scrim = node.current;
-    const block = (event: WheelEvent) => event.preventDefault();
+    const block = (event: WheelEvent) => {
+      if (!event.ctrlKey) event.preventDefault();
+    };
     scrim?.addEventListener("wheel", block, { passive: false });
     return () => {
       scrim?.removeEventListener("wheel", block);
