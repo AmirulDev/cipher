@@ -4,32 +4,43 @@ import { Button } from "@infisical/cipher/ui/button";
 import { Field } from "@infisical/cipher/ui/field";
 import { Input } from "@infisical/cipher/ui/input";
 import { MultiStep, type MultiStepStep } from "@infisical/cipher/ui/multi-step";
+import { toast } from "@infisical/cipher/ui/sonner";
 
-type State = "new" | "connected" | "saved";
-
-const completeLabels: Record<State, string> = {
-  new: "Create variable",
-  connected: "Save",
-  saved: "Done"
-};
-
-const useVariableStep = (initialKey: string, state: State, closeLabel: string): MultiStepStep[] => {
+const useVariableSteps = (
+  initialKey: string,
+  scopes: string,
+  cancel: MultiStepStep["cancel"],
+  save?: () => Promise<void>
+): MultiStepStep[] => {
   const [key, setKey] = useState(initialKey);
   return [
     {
       title: "Variable",
-      heading: state === "new" ? "Create OAuth variable" : "OAuth variable",
-      cancel: state === "saved" ? false : state === "connected" ? { label: closeLabel } : undefined,
-      validate: () =>
-        state === "saved" || key.trim() ? true : { fields: { key: "Enter a key." } },
+      heading: "Create OAuth variable",
+      nextLabel: "Create and sign in",
+      validate: async () => {
+        if (!key.trim()) return { fields: { key: "Enter a key." } };
+        await save?.();
+        return true;
+      },
       content: (
         <Field label="Key" name="key">
-          <Input
-            value={key}
-            readOnly={state === "saved"}
-            onChange={(event) => setKey(event.target.value)}
-          />
+          <Input value={key} onChange={(event) => setKey(event.target.value)} />
         </Field>
+      )
+    },
+    {
+      title: "Signed in",
+      cancel,
+      content: (
+        <>
+          <Field label="Key">
+            <Input value={key} readOnly />
+          </Field>
+          <Field label="Scopes">
+            <Input value={scopes} readOnly />
+          </Field>
+        </>
       )
     }
   ];
@@ -37,68 +48,64 @@ const useVariableStep = (initialKey: string, state: State, closeLabel: string): 
 
 const VariablePage = ({
   variableKey,
-  state,
-  closeLabel = "Close"
+  scopes = "repo read:org",
+  step = 1,
+  cancel
 }: {
   variableKey: string;
-  state: State;
-  closeLabel?: string;
+  scopes?: string;
+  step?: number;
+  cancel?: MultiStepStep["cancel"];
 }) => (
   <MultiStep
     variant="page"
-    steps={useVariableStep(variableKey, state, closeLabel)}
-    completeLabel={completeLabels[state]}
+    defaultStep={step}
+    steps={useVariableSteps(variableKey, scopes, cancel)}
+    completeLabel="Done"
   />
 );
 
-const VariableDialog = () => {
-  const [saved, setSaved] = useState(false);
-  return (
-    <MultiStep
-      variant="dialog"
-      title="Create OAuth variable"
-      steps={useVariableStep("GITHUB_OAUTH", saved ? "saved" : "new", "Close")}
-      completeLabel={completeLabels[saved ? "saved" : "new"]}
-      trigger={<Button variant="outline">Create OAuth variable</Button>}
-      onOpenChange={(open) => {
-        if (!open) setSaved(false);
-      }}
-      onComplete={async () => {
-        if (saved) return true;
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        setSaved(true);
-        return false;
-      }}
-    />
-  );
-};
+const VariableSheet = () => (
+  <MultiStep
+    variant="sheet"
+    title="Create OAuth variable"
+    trigger={<Button variant="outline">Create OAuth variable</Button>}
+    steps={useVariableSteps("GITHUB_OAUTH", "repo read:org", false, async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      toast("Variable created.");
+    })}
+    completeLabel="Done"
+  />
+);
 
 export default function Example() {
   return (
     <div className="grid w-full min-w-0 grid-cols-1 items-start gap-x-6 gap-y-8">
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-start gap-3">
-          <VariableDialog />
+          <VariableSheet />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"Dialog: Cancel before the save, Done alone after it"}
+          {"Sheet: the save lands on the final step, which shows only Done"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
-          <VariablePage variableKey="" state="new" />
+          <VariablePage variableKey="GITHUB_OAUTH" />
         </div>
-        <figcaption className="text-muted-foreground text-xs">{"Default Cancel"}</figcaption>
+        <figcaption className="text-muted-foreground text-xs">{"Default: Back"}</figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
-          <VariablePage variableKey="GITHUB_OAUTH" state="connected" />
+          <VariablePage variableKey="GITHUB_OAUTH" cancel={{ label: "Close" }} />
         </div>
-        <figcaption className="text-muted-foreground text-xs">{"cancel={{ label: \"Close\" }}"}</figcaption>
+        <figcaption className="text-muted-foreground text-xs">
+          {"cancel={{ label: \"Close\" }}: closes instead of going back"}
+        </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
-          <VariablePage variableKey="GITHUB_OAUTH" state="saved" />
+          <VariablePage variableKey="GITHUB_OAUTH" cancel={false} />
         </div>
         <figcaption className="text-muted-foreground text-xs">{"cancel={false}"}</figcaption>
       </figure>
@@ -106,12 +113,12 @@ export default function Example() {
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
           <VariablePage
             variableKey="PAYMENTS_LEDGER_GOOGLE_WORKSPACE_OAUTH_SERVICE_ACCOUNT_DELEGATED_ADMIN_US_EAST_1"
-            state="connected"
-            closeLabel="Close without reconnecting the account"
+            scopes="https://www.googleapis.com/auth/admin.directory.user.readonly https://www.googleapis.com/auth/admin.directory.group.readonly"
+            cancel={{ label: "Close without reconnecting the account" }}
           />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"Long key and a long Cancel label"}
+          {"Long key, scopes and Close label"}
         </figcaption>
       </figure>
     </div>
