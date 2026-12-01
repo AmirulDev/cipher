@@ -40,6 +40,87 @@ type PinKind = "start" | "end" | "viewport";
 type PinCounts = Record<PinKind, number>;
 
 const TablePinContext = React.createContext<((kind: PinKind, delta: number) => void) | null>(null);
+const SCROLL_REST_FRAMES = 8;
+
+/**
+ * While the table or a scroll area around it scrolls, data-scrolling raises a transparent shield over
+ * the table, so rows passing under a resting pointer take no hover and no hit tests. Each hover change
+ * repaints the layer holding every body row, a cost that grows with the row count. The shield lowers
+ * after a run of frames without a scroll, counted in frames so a slow frame can't drop it mid-scroll,
+ * or at once when the pointer moves. A press on the shield is replayed on the element under it, with
+ * pointer capture so the click lands there too, and moves focus as a native press would.
+ */
+function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
+  React.useEffect(() => {
+    const node = container.current;
+    if (!node) return undefined;
+    let frame = 0;
+    let quiet = 0;
+    const lower = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      node.removeAttribute("data-scrolling");
+    };
+    const tick = () => {
+      quiet += 1;
+      if (quiet < SCROLL_REST_FRAMES) frame = requestAnimationFrame(tick);
+      else lower();
+    };
+    const scroll = (event: Event) => {
+      const target = event.target;
+      if (target !== document && !(target instanceof Node && target.contains(node))) return;
+      quiet = 0;
+      if (frame || !node.matches(":hover") || node.querySelector(`.${styles.cellEditor}`)) return;
+      node.setAttribute("data-scrolling", "");
+      frame = requestAnimationFrame(tick);
+    };
+    const move = (event: PointerEvent) => {
+      if (frame && (event.movementX || event.movementY)) lower();
+    };
+    const press = (event: PointerEvent) => {
+      if (!frame) return;
+      lower();
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      if (!target || target === event.target || !node.contains(target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const control = target.closest<HTMLElement>(interactiveControl);
+      target.setPointerCapture(event.pointerId);
+      target.addEventListener(
+        "pointerup",
+        (up) => {
+          lower();
+          const { clientX, clientY } = up as PointerEvent;
+          const over = document.elementFromPoint(clientX, clientY);
+          if (!target.isConnected || (over && (control ?? target).contains(over))) return;
+          const cancel = (click: Event) => {
+            click.preventDefault();
+            click.stopPropagation();
+          };
+          window.addEventListener("click", cancel, { capture: true, once: true });
+          setTimeout(() => window.removeEventListener("click", cancel, { capture: true }));
+        },
+        { once: true }
+      );
+      const pointer = new PointerEvent("pointerdown", event);
+      const mouse = new MouseEvent("mousedown", event);
+      if (!target.dispatchEvent(pointer) || !target.dispatchEvent(mouse)) return;
+      control?.focus({ preventScroll: true });
+      if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) || control.selectionStart === null) return;
+      const caret = document.caretPositionFromPoint?.(event.clientX, event.clientY);
+      if (caret?.offsetNode === control) control.setSelectionRange(caret.offset, caret.offset);
+    };
+    document.addEventListener("scroll", scroll, { capture: true, passive: true });
+    node.addEventListener("pointermove", move);
+    node.addEventListener("pointerdown", press);
+    return () => {
+      node.removeEventListener("pointerdown", press);
+      document.removeEventListener("scroll", scroll, { capture: true });
+      node.removeEventListener("pointermove", move);
+      lower();
+    };
+  }, [container]);
+}
 const BodyFocusContext = React.createContext<PresenceReport | null>(null);
 const RowFocusContext = React.createContext<PresenceReport | null>(null);
 
@@ -60,12 +141,15 @@ function Table({
   columnWindow?: ColumnWindow;
 }) {
   const windowRef = columnWindow?.containerRef;
+  const node = React.useRef<HTMLDivElement | null>(null);
   const attachContainer = React.useCallback(
-    (node: HTMLDivElement) => {
-      windowRef?.(node);
-      const cleanup = typeof containerRef === "function" ? containerRef(node) : undefined;
-      if (containerRef && typeof containerRef !== "function") containerRef.current = node;
+    (element: HTMLDivElement) => {
+      node.current = element;
+      windowRef?.(element);
+      const cleanup = typeof containerRef === "function" ? containerRef(element) : undefined;
+      if (containerRef && typeof containerRef !== "function") containerRef.current = element;
       return () => {
+        node.current = null;
         windowRef?.(null);
         if (typeof cleanup === "function") cleanup();
         else if (typeof containerRef === "function") containerRef(null);
@@ -74,6 +158,7 @@ function Table({
     },
     [containerRef, windowRef]
   );
+  useScrollShield(node);
   const [pins, setPins] = React.useState<PinCounts>({ start: 0, end: 0, viewport: 0 });
   const reportPin = React.useCallback(
     (kind: PinKind, delta: number) =>

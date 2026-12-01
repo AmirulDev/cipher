@@ -2095,6 +2095,14 @@ td.tableSelectionCell {
 .nativeTableContainer {
   overflow-x: auto;
 }
+@media (hover: hover) {
+  .nativeTableContainer[data-scrolling] > .nativeTable::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+  }
+}
 
 .secret[data-multiline] .machine {
   white-space: pre-wrap;
