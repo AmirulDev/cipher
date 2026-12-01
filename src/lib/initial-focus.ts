@@ -25,7 +25,8 @@ export function focusFirstControl(event: Event, prefer?: string) {
   event.preventDefault();
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
-      if (!root.isConnected || root.contains(document.activeElement)) return;
+      if (!root.isConnected || root.dataset.state === "closed" || root.contains(document.activeElement))
+        return;
       const preferred = prefer ? root.querySelector<HTMLElement>(prefer) : null;
       const find = (container: HTMLElement, selector: string) =>
         Array.from(container.querySelectorAll<HTMLElement>(selector)).find(candidate);
