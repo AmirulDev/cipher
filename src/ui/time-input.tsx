@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { assignRef, useDescendantFlags } from "../lib/descendant-flags";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { cn } from "../lib/utils";
 import { type FieldWidth, fieldBoxFlags, fieldBoxWatch } from "./input";
 
@@ -88,6 +88,7 @@ export function TimeInput({
     "aria-describedby": describedBy,
     "aria-invalid": ariaInvalid
   });
+  const fieldEdit = useFieldEdit();
   const clock = React.useMemo(() => localeTime(locale, hourCycle), [locale, hourCycle]);
   const { twelve } = clock;
   const [parts, setParts] = React.useState(() => parse(value));
@@ -111,6 +112,7 @@ export function TimeInput({
 
   const commit = (next: Parts) => {
     setParts(next);
+    fieldEdit();
     const text = format(next);
     if (text === synced) return;
     setSynced(text);
@@ -196,6 +198,7 @@ export function TimeInput({
         const hour = Number(match[1]);
         const minute = Number(match[2]);
         if (hour > 23 || minute > 59) return;
+        typed.current = { text: "" };
         const pm = match[3] ? match[3].toLowerCase() === "p" : undefined;
         commit(
           pm === undefined || hour > 12
