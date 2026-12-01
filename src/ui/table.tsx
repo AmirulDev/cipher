@@ -106,6 +106,9 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
       const mouse = new MouseEvent("mousedown", event);
       if (!target.dispatchEvent(pointer) || !target.dispatchEvent(mouse)) return;
       control?.focus({ preventScroll: true });
+      if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) || control.selectionStart === null) return;
+      const caret = document.caretPositionFromPoint?.(event.clientX, event.clientY);
+      if (caret?.offsetNode === control) control.setSelectionRange(caret.offset, caret.offset);
     };
     document.addEventListener("scroll", scroll, { capture: true, passive: true });
     node.addEventListener("pointermove", move);
