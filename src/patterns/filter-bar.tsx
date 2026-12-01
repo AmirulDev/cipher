@@ -116,6 +116,8 @@ export type FilterBarProps = {
   saveAction?: React.ReactNode;
   /** Takes the chips' place in the band, such as a QueryInput, and keeps the band shown. The add filter controls hide while it is set. */
   query?: React.ReactNode;
+  /** For editor batched: called with the editor's filters each time a row changes, before Apply, and with null when the editor closes. Rows without a field or values are left out. Use it to build fields from the draft, such as the options of one field that depend on another field's pick. */
+  onDraftChange?: (draft: FilterBarFilter[] | null) => void;
   /** A message per field key for a filter that applies but needs attention, such as one the server ignores until another filter is set. Its chip takes the warn tone with a warning glyph and shows the message in a tooltip and as its description, and its row in the batched editor shows the message. Pass the same warnings to a QueryInput in query. */
   warnings?: Readonly<Partial<Record<string, string>>>;
 };
@@ -357,6 +359,12 @@ type Row = {
   values: string[];
 };
 type Editing = { rows: Row[]; focus: number | null; from: string };
+const rowFilters = (rows: readonly Row[]): FilterBarFilter[] =>
+  rows.flatMap((row) =>
+    row.field && row.values.length
+      ? [{ field: row.field, operator: row.operator, values: row.values }]
+      : []
+  );
 
 const EditorRow = ({
   row,
@@ -520,6 +528,7 @@ export const FilterBar = ({
   onRevert,
   saveAction,
   query,
+  onDraftChange,
   warnings
 }: FilterBarProps) => {
   const [uncontrolled, setUncontrolled] = React.useState<readonly FilterBarFilter[]>([]);
@@ -576,7 +585,13 @@ export const FilterBar = ({
   const bandAdd = React.useRef<HTMLButtonElement>(null);
   const opener = React.useRef<HTMLElement | null>(null);
   const nextRow = React.useRef(0);
-  const [editing, setEditing] = React.useState<Editing | null>(null);
+  const [editing, setEditingState] = React.useState<Editing | null>(null);
+  const editingRef = React.useRef(editing);
+  const setEditing = (next: Editing | null) => {
+    editingRef.current = next;
+    setEditingState(next);
+    onDraftChange?.(next && rowFilters(next.rows));
+  };
   const refocus = React.useRef<number | "add" | null>(null);
   const editorRows = React.useRef<HTMLUListElement>(null);
   const editorAdd = React.useRef<HTMLButtonElement>(null);
@@ -678,23 +693,17 @@ export const FilterBar = ({
       : (rows.find((row) => row.field === focusField)?.id ?? null);
     setEditing({ rows, focus, from });
   };
-  const editRow = (id: number, patch: Partial<Row>) =>
-    setEditing(
-      (current) =>
-        current && {
-          ...current,
-          rows: current.rows.map((row) => (row.id === id ? { ...row, ...patch } : row))
-        }
-    );
+  const editRow = (id: number, patch: Partial<Row>) => {
+    const current = editingRef.current;
+    if (!current) return;
+    setEditing({
+      ...current,
+      rows: current.rows.map((row) => (row.id === id ? { ...row, ...patch } : row))
+    });
+  };
   const apply = () => {
     if (!editing) return;
-    commit(
-      editing.rows.flatMap((row) =>
-        row.field && row.values.length
-          ? [{ field: row.field, operator: row.operator, values: row.values }]
-          : []
-      )
-    );
+    commit(rowFilters(editing.rows));
     setEditing(null);
   };
   const choiceOptions = (field: FilterBarChoiceField) => {

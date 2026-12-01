@@ -1134,6 +1134,10 @@
         "module": "filter-bar/batched"
       },
       {
+        "title": "Batched editor with a field that depends on another's draft",
+        "module": "filter-bar/dependent-fields"
+      },
+      {
         "title": "Builder and query modes",
         "module": "filter-bar/query"
       },
