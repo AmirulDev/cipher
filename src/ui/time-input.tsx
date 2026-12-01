@@ -192,7 +192,7 @@ export function TimeInput({
       onPaste={(event) => {
         props.onPaste?.(event);
         if (locked) return;
-        const match = /(\d{1,2})[:.h]?(\d{2})\s*([ap])?/i.exec(event.clipboardData.getData("text"));
+        const match = /^\s*(\d{1,2})[:.h]?(\d{2})\s*(?:([ap])\.?m?\.?)?\s*$/i.exec(event.clipboardData.getData("text"));
         if (!match) return;
         event.preventDefault();
         const hour = Number(match[1]);
