@@ -84,6 +84,7 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
       if (!target || target === event.target || !node.contains(target)) return;
       event.preventDefault();
       event.stopPropagation();
+      const control = target.closest<HTMLElement>(interactiveControl);
       target.setPointerCapture(event.pointerId);
       target.addEventListener(
         "pointerup",
@@ -91,7 +92,7 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
           lower();
           const { clientX, clientY } = up as PointerEvent;
           const over = document.elementFromPoint(clientX, clientY);
-          if (!target.isConnected || (over && target.contains(over))) return;
+          if (!target.isConnected || (over && (control ?? target).contains(over))) return;
           const cancel = (click: Event) => {
             click.preventDefault();
             click.stopPropagation();
@@ -104,7 +105,7 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
       const pointer = new PointerEvent("pointerdown", event);
       const mouse = new MouseEvent("mousedown", event);
       if (!target.dispatchEvent(pointer) || !target.dispatchEvent(mouse)) return;
-      target.closest<HTMLElement>(interactiveControl)?.focus({ preventScroll: true });
+      control?.focus({ preventScroll: true });
     };
     document.addEventListener("scroll", scroll, { capture: true, passive: true });
     node.addEventListener("pointermove", move);
