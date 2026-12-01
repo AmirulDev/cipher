@@ -1860,6 +1860,10 @@
       {
         "title": "Media on a narrow header",
         "module": "page-header/media"
+      },
+      {
+        "title": "More action that opens a menu",
+        "module": "page-header/more-action-menu"
       }
     ]
   },

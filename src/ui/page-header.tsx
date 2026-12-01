@@ -7,6 +7,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "./dropdown-menu";
 import { Icon, type IconSource } from "./icon";
@@ -16,12 +19,22 @@ import styles from "./page-header.module.css";
 export type PageHeaderMoreAction = {
   label: string;
   icon?: IconSource;
-  /** Navigates instead of acting in place: renders a link, as a button and as a menu item. */
-  href?: string;
-  onSelect?: () => void;
   variant?: "default" | "destructive";
   disabledReason?: string;
-};
+} & (
+  | {
+      /** Navigates instead of acting in place: renders a link, as a button and as a menu item. */
+      href?: string;
+      onSelect?: () => void;
+      menu?: never;
+    }
+  | {
+      /** Menu items the action opens instead of running onSelect, such as one item per environment. On a wide header the button opens them as a menu; in the More actions menu they are a submenu. */
+      menu: React.ReactNode;
+      href?: never;
+      onSelect?: never;
+    }
+);
 
 /** The org, sub-org or other scope the page belongs to, shown on one line above the title. */
 export type PageHeaderScope = {
@@ -54,6 +67,38 @@ export type PageHeaderProps = Omit<React.ComponentPropsWithoutRef<"header">, "ti
   /** Keeps a long title on one line, ending in an ellipsis with the full title on hover, instead of wrapping. */
   truncateTitle?: boolean;
 };
+
+const opensMenu = (action: PageHeaderMoreAction) =>
+  action.menu !== undefined && !action.disabledReason;
+
+function useTriggeredMenu() {
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    const trigger = triggerRef.current;
+    if (!open || !trigger) return;
+    const observer = new ResizeObserver(() => {
+      if (!trigger.getClientRects().length) setOpen(false);
+    });
+    observer.observe(trigger);
+    return () => observer.disconnect();
+  }, [open]);
+  return { triggerRef, open, setOpen };
+}
+
+function InlineActionMenu({ action }: { action: PageHeaderMoreAction }) {
+  const { triggerRef, open, setOpen } = useTriggeredMenu();
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger ref={triggerRef} asChild>
+        <Button variant="outline" icon={action.icon} iconRight="chev-down">
+          {action.label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">{action.menu}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export function PageHeader({
   title,
@@ -121,17 +166,11 @@ export function PageHeader({
   }, [truncateTitle, hasMedia]);
   const titleToggle = !truncateTitle && titleClamped;
   const more = moreActions && moreActions.length > 0 ? moreActions : null;
-  const moreTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  React.useEffect(() => {
-    const trigger = moreTriggerRef.current;
-    if (!moreOpen || !trigger) return;
-    const observer = new ResizeObserver(() => {
-      if (!trigger.getClientRects().length) setMoreOpen(false);
-    });
-    observer.observe(trigger);
-    return () => observer.disconnect();
-  }, [moreOpen]);
+  const {
+    triggerRef: moreTriggerRef,
+    open: moreOpen,
+    setOpen: setMoreOpen
+  } = useTriggeredMenu();
   return (
     <header
       ref={ref}
@@ -246,18 +285,23 @@ export function PageHeader({
             {more && (
               <>
                 <span data-slot="page-header-more-inline" className={styles.moreInline}>
-                  {more.map((action) => (
-                    <Button
-                      key={action.label}
-                      variant="outline"
-                      icon={action.icon}
-                      disabledReason={action.disabledReason}
-                      asChild={Boolean(action.href)}
-                      onClick={action.href ? undefined : action.onSelect}
-                    >
-                      {action.href ? <a href={action.href}>{action.label}</a> : action.label}
-                    </Button>
-                  ))}
+                  {more.map((action) =>
+                    opensMenu(action) ? (
+                      <InlineActionMenu key={action.label} action={action} />
+                    ) : (
+                      <Button
+                        key={action.label}
+                        variant="outline"
+                        icon={action.icon}
+                        iconRight={action.menu === undefined ? undefined : "chev-down"}
+                        disabledReason={action.disabledReason}
+                        asChild={Boolean(action.href)}
+                        onClick={action.href ? undefined : action.onSelect}
+                      >
+                        {action.href ? <a href={action.href}>{action.label}</a> : action.label}
+                      </Button>
+                    )
+                  )}
                 </span>
                 <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
                   <DropdownMenuTrigger ref={moreTriggerRef} asChild>
@@ -266,17 +310,26 @@ export function PageHeader({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start">
-                    {more.map((action) => (
-                      <DropdownMenuItem
-                        key={action.label}
-                        variant={action.variant}
-                        disabledReason={action.disabledReason}
-                        asChild={Boolean(action.href)}
-                        onSelect={action.href ? undefined : action.onSelect}
-                      >
-                        {action.href ? <a href={action.href}>{action.label}</a> : action.label}
-                      </DropdownMenuItem>
-                    ))}
+                    {more.map((action) =>
+                      opensMenu(action) ? (
+                        <DropdownMenuSub key={action.label}>
+                          <DropdownMenuSubTrigger data-variant={action.variant}>
+                            {action.label}
+                          </DropdownMenuSubTrigger>
+                          <DropdownMenuSubContent>{action.menu}</DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                      ) : (
+                        <DropdownMenuItem
+                          key={action.label}
+                          variant={action.variant}
+                          disabledReason={action.disabledReason}
+                          asChild={Boolean(action.href)}
+                          onSelect={action.href ? undefined : action.onSelect}
+                        >
+                          {action.href ? <a href={action.href}>{action.label}</a> : action.label}
+                        </DropdownMenuItem>
+                      )
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </>
