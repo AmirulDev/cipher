@@ -108,14 +108,20 @@ export interface DataTableToggle<Row> {
   adornment?: (row: Row) => React.ReactNode;
   label?: string;
 }
-export interface DataTableRowAction<Row> {
+export type DataTableRowAction<Row> = {
   label: string | ((row: Row) => string);
   icon: IconSource;
-  onSelect: (row: Row) => void;
   disabledReason?: (row: Row) => string | undefined;
   /** True while the action runs on this row: the button shows its spinner and is blocked, at the same size. */
   loading?: (row: Row) => boolean;
-}
+} & (
+  | { onSelect: (row: Row) => void; menu?: never }
+  | {
+      /** Menu items the action opens instead of running onSelect: a menu from the inline button, a submenu when folded into More or in the row's context menu. */
+      menu: (row: Row) => React.ReactNode;
+      onSelect?: never;
+    }
+);
 export interface DataTableRowActions<Row> {
   /** At most three icon actions, the same set on every row; a blocked one stays visible and disabled with its reason. */
   inline?: UpToThree<DataTableRowAction<Row>>;
@@ -1044,7 +1050,7 @@ export function DataTable<Row>({
       icon: action.icon,
       disabledReason: action.disabledReason?.(row),
       loading: action.loading?.(row),
-      onSelect: () => action.onSelect(row)
+      ...(action.menu ? { menu: action.menu(row) } : { onSelect: () => action.onSelect(row) })
     })) as UpToThree<RowAction> | undefined;
   const renderRow = (
     { row, depth }: { row: Row; depth: number },
