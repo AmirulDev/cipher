@@ -172,7 +172,8 @@ function DropdownMenuItem({
       aria-disabled={reason ? true : props["aria-disabled"]}
       aria-description={reason ?? props["aria-description"]}
       onClick={(event) => {
-        if (reason && !closing.current) event.preventDefault();
+        if (closing.current) return;
+        if (reason) event.preventDefault();
         onClick?.(event);
       }}
       onSelect={(event) => {
@@ -249,11 +250,14 @@ function DropdownMenuItem({
             onClick={(event) => {
               action.onSelect(event);
               if (event.defaultPrevented) return;
+              const row = event.currentTarget.parentElement?.previousElementSibling;
+              const view = event.currentTarget.ownerDocument.defaultView;
+              const stayOnPage = (click: Event) => click.preventDefault();
+              view?.addEventListener("click", stayOnPage);
               closing.current = true;
-              (
-                event.currentTarget.parentElement?.previousElementSibling as HTMLElement | null
-              )?.click();
+              (row as HTMLElement | null)?.click();
               closing.current = false;
+              view?.removeEventListener("click", stayOnPage);
             }}
           >
             {action.label}
