@@ -47,7 +47,8 @@ const SCROLL_REST_FRAMES = 8;
  * the table, so rows passing under a resting pointer take no hover and no hit tests. Each hover change
  * repaints the layer holding every body row, a cost that grows with the row count. The shield lowers
  * after a run of frames without a scroll, counted in frames so a slow frame can't drop it mid-scroll,
- * or at once when the pointer moves.
+ * or at once when the pointer moves. A press on the shield is replayed on the element under it, with
+ * pointer capture so the click lands there too, and moves focus as a native press would.
  */
 function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
   React.useEffect(() => {
@@ -81,9 +82,29 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
       lower();
       const target = document.elementFromPoint(event.clientX, event.clientY);
       if (!target || target === event.target || !node.contains(target)) return;
+      event.preventDefault();
       event.stopPropagation();
       target.setPointerCapture(event.pointerId);
-      target.dispatchEvent(new PointerEvent("pointerdown", event));
+      target.addEventListener(
+        "pointerup",
+        (up) => {
+          lower();
+          const { clientX, clientY } = up as PointerEvent;
+          const over = document.elementFromPoint(clientX, clientY);
+          if (!target.isConnected || (over && target.contains(over))) return;
+          const cancel = (click: Event) => {
+            click.preventDefault();
+            click.stopPropagation();
+          };
+          window.addEventListener("click", cancel, { capture: true, once: true });
+          setTimeout(() => window.removeEventListener("click", cancel, { capture: true }));
+        },
+        { once: true }
+      );
+      const pointer = new PointerEvent("pointerdown", event);
+      const mouse = new MouseEvent("mousedown", event);
+      if (!target.dispatchEvent(pointer) || !target.dispatchEvent(mouse)) return;
+      target.closest<HTMLElement>(interactiveControl)?.focus({ preventScroll: true });
     };
     document.addEventListener("scroll", scroll, { capture: true, passive: true });
     node.addEventListener("pointermove", move);
