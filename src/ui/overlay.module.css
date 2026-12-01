@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   background-color: var(--cipher-scrim);
+  touch-action: pinch-zoom;
 }
 .scrim[data-state="open"] {
   animation: fadeIn var(--cipher-duration-slow) var(--cipher-ease-fade) both;

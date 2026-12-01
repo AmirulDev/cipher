@@ -9,18 +9,34 @@ import { TooltipProvider } from "./tooltip";
 
 import { ActionBarScroller } from "../lib/action-bar-host";
 import { HeaderActions } from "../lib/header-actions";
+import { ModalScrim, ScrimStateContext } from "../lib/modal-scrim";
 import { FrameScope } from "../lib/frame-context";
 import { focusFirstControl } from "../lib/initial-focus";
 import { OverlayPendingContext, useDismissGuard, useOverlayPending } from "../lib/overlay-pending";
 import { renderInForm, splitOverlaySections } from "../lib/overlay-sections";
 import { useToastFooterReserve } from "../lib/toast-footer-reserve";
+import { useControllableState } from "../lib/use-controllable-state";
 import { useOwnedEscape } from "../lib/use-owned-escape";
 import { cn } from "../lib/utils";
 
 import overlay from "./overlay.module.css";
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange
+  });
+  return (
+    <ScrimStateContext value={{ open, modal: props.modal ?? true }}>
+      <DialogPrimitive.Root data-slot="dialog" open={open} onOpenChange={setOpen} {...props} />
+    </ScrimStateContext>
+  );
 }
 
 function DialogTrigger({ ref, ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -55,14 +71,9 @@ function DialogClose({
 }
 DialogClose.displayName = "DialogClose";
 
-function DialogOverlay({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+function DialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <DialogPrimitive.Overlay
-      ref={ref}
+    <ModalScrim
       data-slot="dialog-overlay"
       className={cn("isolate z-50", overlay.scrim, className)}
       {...props}
@@ -112,6 +123,7 @@ function DialogContent({
       <DialogPrimitive.Content
         ref={escape.ref}
         data-slot="dialog-content"
+        data-cipher-layer=""
         data-size={size}
         data-has-close={showCloseButton || undefined}
         data-sections={sections ? "" : undefined}

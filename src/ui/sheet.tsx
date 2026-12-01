@@ -12,11 +12,13 @@ import { TooltipProvider } from "./tooltip";
 
 import { ActionBarHost, ActionBarScroller, useActionBarHost } from "../lib/action-bar-host";
 import { HeaderActions } from "../lib/header-actions";
+import { ModalScrim, ScrimStateContext } from "../lib/modal-scrim";
 import { FrameScope } from "../lib/frame-context";
 import { focusFirstControl, formControlSelector } from "../lib/initial-focus";
 import { OverlayPendingContext, useDismissGuard, useOverlayPending } from "../lib/overlay-pending";
 import { flattenFragments, renderInForm, splitOverlaySections } from "../lib/overlay-sections";
 import { useToastFooterReserve } from "../lib/toast-footer-reserve";
+import { useControllableState } from "../lib/use-controllable-state";
 import { useOwnedEscape } from "../lib/use-owned-escape";
 import { cn } from "../lib/utils";
 
@@ -36,8 +38,22 @@ const SheetHostContext = React.createContext<{
   interceptClose: (event: { preventDefault: () => void }) => void;
 } | null>(null);
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root>) {
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange
+  });
+  return (
+    <ScrimStateContext value={{ open, modal: props.modal ?? true }}>
+      <SheetPrimitive.Root data-slot="sheet" open={open} onOpenChange={setOpen} {...props} />
+    </ScrimStateContext>
+  );
 }
 
 function SheetTrigger({ ref, ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -78,14 +94,9 @@ function SheetPortal({ children, ...props }: React.ComponentProps<typeof SheetPr
   );
 }
 
-function SheetOverlay({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+function SheetOverlay({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <SheetPrimitive.Overlay
-      ref={ref}
+    <ModalScrim
       data-slot="sheet-overlay"
       className={cn("z-50", overlay.scrim, overlay.scrimSlow, className)}
       {...props}
@@ -216,6 +227,7 @@ function SheetContent({
       <SheetPrimitive.Content
         ref={contentRef}
         data-slot="sheet-content"
+        data-cipher-layer=""
         data-has-close={showCloseButton || undefined}
         data-scroll-fade={sections || aside ? undefined : "y"}
         data-sections={sections || aside ? "" : undefined}

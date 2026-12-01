@@ -756,6 +756,21 @@
   letter-spacing: var(--cipher-type-mono-sm-letter-spacing);
 }
 
+/* Page lock while a modal scrim is up (lib/modal-scrim.tsx). The scrim already catches every outside
+   pointer, so the body pointer lock Radix writes is overridden rather than restyling the whole page. */
+html[data-cipher-modal] body {
+  pointer-events: auto !important;
+}
+html[data-cipher-modal] {
+  overflow: hidden;
+}
+html[data-cipher-modal="gutter"] {
+  scrollbar-gutter: stable;
+}
+[data-cipher-layer][data-cipher-menu-open] {
+  pointer-events: none !important;
+}
+
 /* tw-animate otherwise falls back to its own timing. Base layer, so an explicit duration-* or ease-* utility still wins. */
 @layer base {
   .cipher [class*="animate-in"],

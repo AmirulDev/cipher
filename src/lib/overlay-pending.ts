@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { pressClosedMenu } from "./modal-scrim";
+
 export const OverlayPendingContext = React.createContext(false);
 
 export const useOverlayPending = () => React.useContext(OverlayPendingContext);
@@ -23,7 +25,7 @@ export function useDismissGuard<
   const outside =
     <Target extends Event & { target: EventTarget | null }>(handler?: (event: Target) => void) =>
     (event: Target) => {
-      if (pending || isToastTarget(event.target)) {
+      if (pending || isToastTarget(event.target) || pressClosedMenu()) {
         event.preventDefault();
         return;
       }

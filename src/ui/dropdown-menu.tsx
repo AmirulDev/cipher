@@ -1,10 +1,16 @@
 import * as React from "react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
+import { useComposedRefs } from "radix-ui/internal";
 
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { rowActionClose, useInheritedModal, useMenuPrimitive } from "../lib/menu-kind";
+import {
+  MenuInLayerContext,
+  rowActionClose,
+  useInheritedModal,
+  useMenuPrimitive
+} from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
@@ -15,22 +21,33 @@ import { useReason } from "./tooltip";
 
 import menu from "./menu.module.css";
 
+const TriggerNodeContext = React.createContext<React.RefObject<HTMLElement | null> | null>(null);
+
 function DropdownMenu({
   modal,
   onOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  const [insideModal, trackOpen] = useInheritedModal(props.open, props.defaultOpen);
+  const [inheritedModal, trackOpen, inLayer] = useInheritedModal(
+    modal,
+    props.open,
+    props.defaultOpen
+  );
+  const triggerNode = React.useRef<HTMLElement | null>(null);
   return (
-    <DropdownMenuPrimitive.Root
-      data-slot="dropdown-menu"
-      {...props}
-      modal={modal ?? insideModal}
-      onOpenChange={(open) => {
-        trackOpen(open);
-        onOpenChange?.(open);
-      }}
-    />
+    <MenuInLayerContext value={inLayer}>
+      <TriggerNodeContext value={triggerNode}>
+        <DropdownMenuPrimitive.Root
+          data-slot="dropdown-menu"
+          {...props}
+          modal={inheritedModal}
+          onOpenChange={(open) => {
+            trackOpen(open);
+            onOpenChange?.(open);
+          }}
+        />
+      </TriggerNodeContext>
+    </MenuInLayerContext>
   );
 }
 
@@ -53,9 +70,13 @@ function DropdownMenuTrigger({
   ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const triggerNode = React.useContext(TriggerNodeContext);
+  const setRefs = useComposedRefs(ref, (node: HTMLButtonElement | null) => {
+    if (triggerNode) triggerNode.current = node;
+  });
   return asChild ? (
     <DropdownMenuPrimitive.Trigger
-      ref={ref}
+      ref={setRefs}
       asChild
       data-slot="dropdown-menu-trigger"
       className={className}
@@ -64,7 +85,12 @@ function DropdownMenuTrigger({
       {children}
     </DropdownMenuPrimitive.Trigger>
   ) : (
-    <DropdownMenuPrimitive.Trigger ref={ref} asChild data-slot="dropdown-menu-trigger" {...props}>
+    <DropdownMenuPrimitive.Trigger
+      ref={setRefs}
+      asChild
+      data-slot="dropdown-menu-trigger"
+      {...props}
+    >
       <Button type="button" variant="outline" className={className}>
         {children}
       </Button>
@@ -79,10 +105,13 @@ function DropdownMenuContent({
   collisionPadding = overlayCollisionPadding,
   align = "start",
   sideOffset = 4,
+  onCloseAutoFocus,
   ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   const insetRef = useMenuInset<HTMLDivElement>();
+  const inLayer = React.useContext(MenuInLayerContext);
+  const triggerNode = React.useContext(TriggerNodeContext);
   return (
     <DropdownMenuPrimitive.Portal container={usePortalContainer()}>
       <DropdownMenuPrimitive.Content
@@ -94,6 +123,12 @@ function DropdownMenuContent({
         align={align}
         className={cn("z-50", menu.surface, menu.panel, menu.scrollHost, menu.motion, className)}
         {...props}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented || !inLayer) return;
+          event.preventDefault();
+          triggerNode?.current?.focus({ preventScroll: true });
+        }}
       >
         <div
           ref={insetRef}
