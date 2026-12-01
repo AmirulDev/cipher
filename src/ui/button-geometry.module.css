@@ -182,6 +182,19 @@ a.button[href]:not([aria-busy="true"]) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.triggerLabelFit {
+  flex-grow: 0;
+}
+.editedDot {
+  flex: none;
+  width: var(--cipher-size-unread);
+  height: var(--cipher-size-unread);
+  border-radius: 0;
+  background: var(--cipher-accent-fg);
+}
+.triggerLayout .editedDot {
+  margin-inline-end: auto;
+}
 .triggerLayout svg.triggerChevron {
   width: var(--cipher-size-icon);
   height: var(--cipher-size-icon);

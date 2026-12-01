@@ -1,6 +1,7 @@
 import * as React from "react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
+import { useFieldEdit } from "../lib/field-context";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input, type InputProps } from "./input";
@@ -49,6 +50,7 @@ export function ColorPicker({
   ...props
 }: ColorPickerProps) {
   const [open, setOpen] = React.useState(false);
+  const fieldEdit = useFieldEdit();
   const locked = Boolean(disabled || readOnly || disabledReason);
   const preset = presets?.find((entry) => entry.value.toLowerCase() === value.toLowerCase());
   const swatch = (
@@ -94,7 +96,9 @@ export function ColorPicker({
                 value={preset?.value ?? ""}
                 disabled={locked}
                 onValueChange={(next) => {
-                  if (!locked) onChange(next);
+                  if (locked) return;
+                  fieldEdit();
+                  onChange(next);
                 }}
               >
                 {presets.map((entry) => (

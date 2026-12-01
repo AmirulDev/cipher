@@ -1524,6 +1524,16 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
   overflow-wrap: anywhere;
   text-overflow: clip;
 }
+.tableValue[data-wrap="2"],
+.tablePrimary[data-wrap="2"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  padding-block: 0;
+  margin-block: 0;
+}
 .tableScroll td:is([data-wrap], [data-secondary]) {
   padding-block: var(--cipher-space-6);
 }
@@ -1678,6 +1688,9 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 .tableScroll[data-virtual] .tablePrimary {
   display: block;
   align-content: center;
+}
+.tableScroll[data-virtual] :is(.tableValue, .tablePrimary)[data-wrap="2"] {
+  display: -webkit-box;
 }
 
 .nativeTable {
@@ -1938,7 +1951,10 @@ th[data-pin="start"] {
     var(--cipher-drop-edge, 0 0 transparent), var(--cipher-pin-edge, 0 0 transparent),
     var(--cipher-pin-frame, 0 0 transparent);
 }
-:is([data-scroll-start-x] > table, [data-scroll-start-x] > .nativeTableContainer > table)
+:is(
+    :is([data-scroll-start-x], [data-window-before]) > table,
+    :is([data-scroll-start-x], [data-window-before]) > .nativeTableContainer > table
+  )
   > *
   > tr
   > [data-pin="start"][data-pin-edge] {
@@ -1972,18 +1988,27 @@ th[data-pin="start"] {
 :dir(rtl):is(td, th):is(.tableActions, [data-pin="true"])::before {
   mask-image: linear-gradient(to right, black, transparent);
 }
-:is([data-scroll-start-x] > table, [data-scroll-start-x] > .nativeTableContainer > table)
+:is(
+    :is([data-scroll-start-x], [data-window-before]) > table,
+    :is([data-scroll-start-x], [data-window-before]) > .nativeTableContainer > table
+  )
   > *
   > tr
   > [data-pin="start"][data-pin-edge]::before,
-:is([data-scroll-end-x] > table, [data-scroll-end-x] > .nativeTableContainer > table)
+:is(
+    :is([data-scroll-end-x], [data-window-after]) > table,
+    :is([data-scroll-end-x], [data-window-after]) > .nativeTableContainer > table
+  )
   > *
   > tr
   > :is(.tableActions, [data-pin="true"])::before {
   opacity: 1;
 }
 /* The tail draws its divider only while content passes under it, as an inset edge, so a table that fits shows no stray line beside the row actions. */
-:is([data-scroll-end-x] > table, [data-scroll-end-x] > .nativeTableContainer > table)
+:is(
+    :is([data-scroll-end-x], [data-window-after]) > table,
+    :is([data-scroll-end-x], [data-window-after]) > .nativeTableContainer > table
+  )
   > *
   > tr
   > :is(.tableActions, [data-pin="true"]) {
@@ -2293,4 +2318,26 @@ td.tableSelectionCell {
 }
 .tableScroll[data-stacked] tr[data-stack-row] > td[data-cell-link] {
   position: relative;
+}
+
+/* A column window takes horizontal swipes to page its columns, so the browser keeps only vertical panning, unless the page in view still overflows and has to scroll. */
+[data-column-window]:not([data-window-scroll]) {
+  touch-action: pan-y pinch-zoom;
+}
+.columnPager {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cipher-space-2);
+}
+.columnPagerPosition {
+  padding-inline-end: var(--cipher-space-4);
+  white-space: nowrap;
+  color: var(--cipher-muted);
+  font-family: var(--cipher-type-small-font-family);
+  font-size: var(--cipher-type-small-font-size);
+  line-height: var(--cipher-type-small-line-height);
+  font-weight: var(--cipher-type-small-font-weight);
+  letter-spacing: var(--cipher-type-small-letter-spacing);
+  font-variant-numeric: tabular-nums;
 }

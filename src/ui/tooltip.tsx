@@ -750,14 +750,15 @@ function useReason(reason: React.ReactNode) {
     ) : null,
     wrap: (
       element: React.ReactElement<{ onClick?: React.MouseEventHandler<HTMLElement> }>,
-      focusable = false
+      focusable = false,
+      openOnTap = true
     ) =>
       active ? (
         <EnsureTooltipProvider>
           {focusable ? (
             <TooltipText
               asChild
-              openOnTap
+              openOnTap={openOnTap}
               content={reason}
               data-reason-trigger=""
               onClick={forwardToStretchedLink}
@@ -766,7 +767,7 @@ function useReason(reason: React.ReactNode) {
               {React.cloneElement(element, { onClick: skipTapClick(element.props.onClick) })}
             </TooltipText>
           ) : (
-            <Tooltip content={reason} openOnTap>
+            <Tooltip content={reason} openOnTap={openOnTap}>
               {element}
             </Tooltip>
           )}

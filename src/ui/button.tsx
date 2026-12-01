@@ -94,6 +94,7 @@ function Button({
   layout,
   underline,
   applied = false,
+  edited = false,
   children,
   onClickCapture,
   onPointerDownCapture,
@@ -126,13 +127,17 @@ function Button({
     underline?: "always" | "hover";
     /** A square dot on an icon-only trigger whose search or filter is in effect. Put any count in the label or tooltip, not in the button. */
     applied?: boolean;
+    /** A square accent dot after the label while the value on screen differs from what was saved, such as a view picker whose filters changed. It is exposed as the accessible description ("Edited"), so it survives an aria-label. */
+    edited?: boolean;
   } & { ref?: React.Ref<React.ComponentRef<"button">> }) {
   const Comp = asChild ? Slot.Root : "button";
   const loading = loadingProp ?? false;
   const reason = disabledReason || undefined;
   const reasonTooltip = useReason(reason);
+  const editedId = React.useId();
   const describedBy = reasonTooltip.describedBy(
     [
+      edited ? editedId : undefined,
       props["aria-describedby"],
       asChild && React.isValidElement<{ "aria-describedby"?: string }>(children)
         ? children.props["aria-describedby"]
@@ -191,13 +196,25 @@ function Button({
       handler?.(event);
       if (!headerCollapsed) event.preventDefault();
     };
+  const editedMarker = edited ? (
+    <span aria-hidden data-slot="button-edited" className={geometry.editedDot} />
+  ) : null;
+  const editedDescription = edited ? (
+    <span id={editedId} hidden>
+      Edited
+    </span>
+  ) : null;
   const content = (label: React.ReactNode) => {
     const labelGroup = trigger ? (
       <>
         {icon && <Icon icon={icon} size={iconDimension} data-button-icon="" />}
-        <span data-slot="button-label" className={geometry.triggerLabel}>
+        <span
+          data-slot="button-label"
+          className={cn(geometry.triggerLabel, edited && geometry.triggerLabelFit)}
+        >
           {label}
         </span>
+        {editedMarker}
         <Icon
           icon={iconRight ?? "chev-down"}
           data-slot="button-chevron"
@@ -214,6 +231,7 @@ function Button({
           label !== false &&
           label !== "" && <span data-slot="button-text">{label}</span>
         )}
+        {!iconOnly && editedMarker}
         {iconRight && <Icon icon={iconRight} size={iconDimension} />}
       </>
     );
@@ -273,6 +291,7 @@ function Button({
           <span data-press="">{content(children.props.children)}</span>
           {badge}
           {marker}
+          {editedDescription}
           {reasonTooltip.description}
         </>
       )
@@ -281,6 +300,7 @@ function Button({
         <span data-press="">{content(children)}</span>
         {badge}
         {marker}
+        {editedDescription}
         {reasonTooltip.description}
       </>
     );
@@ -293,6 +313,7 @@ function Button({
       data-size={size}
       data-layout={layout}
       data-applied={applied || undefined}
+      data-edited={edited || undefined}
       data-underline={variant === "link" ? (underline ?? "always") : undefined}
       type={asChild ? type : (type ?? "button")}
       {...props}

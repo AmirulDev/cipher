@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
+import { CipherLink, type CipherLinkTarget } from "../lib/link";
 import { RowDescriptionContext } from "../lib/row-description";
 import { cn } from "../lib/utils";
 import { Icon, type IconSource } from "./icon";
@@ -41,6 +42,9 @@ function Badge({
   mono = false,
   collapse = false,
   reason,
+  link,
+  href,
+  external = false,
   children,
   asChild = false,
   ref,
@@ -60,10 +64,17 @@ function Badge({
   mono?: boolean;
   /** Lets the badge give up width under pressure, as in a NameLine or a narrow cell: an icon or dot badge drops to its glyph and a text badge truncates to about 6ch. */
   collapse?: boolean;
-  /** Says why the badge reads as it does, such as the error behind a failed status: it becomes a tab stop, shows the reason in a tooltip and exposes it as the accessible description. */
+  /** Says why the badge reads as it does, such as the error behind a failed status: it becomes a tab stop, shows the reason in a tooltip and exposes it as the accessible description. On a link badge the tooltip opens on hover and focus only, so a tap always follows the link. */
   reason?: React.ReactNode;
+  /** A route through the app's router. The badge becomes a link that underlines its label on hover and focus and ends in a chevron. */
+  link?: CipherLinkTarget;
+  /** A plain anchor, such as a page outside the app. Ends in a chevron, or the external icon with external. */
+  href?: string;
+  /** Opens the link in a new tab and ends the badge in the external icon. */
+  external?: boolean;
 } & { ref?: React.Ref<React.ComponentRef<"span">> }) {
-  const Comp = asChild ? Slot.Root : "span";
+  const linked = !asChild && Boolean(link || href);
+  const Comp: React.ElementType = asChild ? Slot.Root : link ? CipherLink : href ? "a" : "span";
   const reasonTooltip = useReason(reason);
   const describedBy = reasonTooltip.describedBy(
     [
@@ -137,6 +148,13 @@ function Badge({
       )}
     </>
   );
+  const trail = linked && (
+    <Icon
+      name={external ? "external" : "chev-right"}
+      label={external ? "Opens in a new tab" : undefined}
+      className={helperStyles.badgeTrail}
+    />
+  );
   const body =
     asChild &&
     React.isValidElement<{ children?: React.ReactNode; "aria-describedby"?: string }>(children) ? (
@@ -153,18 +171,24 @@ function Badge({
       <>
         {dotNode}
         {text(children)}
+        {trail}
         {reasonTooltip.description}
       </>
     );
 
   return reasonTooltip.wrap(
     <Comp
-      ref={ref}
+      ref={ref as React.Ref<HTMLAnchorElement>}
       data-slot="badge"
       data-tone={tone ?? (variant ? legacyTone[variant] : "outline")}
       data-size={size}
       data-collapse={collapse || undefined}
       className={cn(badgeVariants(), mono && helperStyles.mono, className)}
+      {...(linked && {
+        ...(link ? { link } : { href }),
+        target: external ? "_blank" : undefined,
+        rel: external ? "noopener noreferrer" : undefined
+      })}
       onPointerEnter={(event: React.PointerEvent<HTMLSpanElement>) => {
         onPointerEnter?.(event);
         const badge = event.currentTarget;
@@ -194,7 +218,8 @@ function Badge({
     >
       {body}
     </Comp>,
-    true
+    !linked,
+    !linked
   );
 }
 Badge.displayName = "Badge";

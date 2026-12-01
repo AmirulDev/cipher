@@ -5,7 +5,7 @@ import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } fro
 
 import { assignRef } from "../lib/descendant-flags";
 import { isDev } from "../lib/dev";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { ListHighlight } from "../lib/list-highlight";
 import { cn } from "../lib/utils";
 import { Icon, type IconSource } from "./icon";
@@ -127,6 +127,7 @@ function Select({
   const reason = disabledReason || triggerReason || undefined;
   if (reason && localOpen) setLocalOpen(false);
   const open = !reason && (openProp ?? localOpen);
+  const fieldEdit = useFieldEdit();
   const [localValue, setLocalValue] = React.useState(defaultValue ?? "");
   const blocked = React.useRef(new Set<string>());
   const blockValue = React.useCallback((value: string) => {
@@ -145,6 +146,7 @@ function Select({
       onValueChange={(value) => {
         if (reason || blocked.current.has(value)) return;
         setLocalValue(value);
+        fieldEdit();
         onValueChange?.(value);
         onChange?.(value);
       }}
