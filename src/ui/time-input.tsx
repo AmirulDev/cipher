@@ -11,7 +11,7 @@ import styles from "./time-input.module.css";
 type Segment = "hour" | "minute" | "period";
 type Parts = { hour?: number; minute?: number; pm: boolean };
 
-const pastedTime = /^\s*(\d{1,2})[:.h]?(\d{2})\s*(?:([ap])\.?m?\.?)?\s*$/i;
+const pastedTime = /^\s*(\d{1,2})[:.h]?(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(?:([ap])\.?m?\.?)?\s*$/i;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
