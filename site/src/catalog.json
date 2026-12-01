@@ -1158,6 +1158,10 @@
         "module": "filter-bar/query"
       },
       {
+        "title": "Query suggestions: field keys, then the field's values",
+        "module": "filter-bar/query-suggestions"
+      },
+      {
         "title": "Warnings on filters that need attention",
         "module": "filter-bar/warnings"
       },
