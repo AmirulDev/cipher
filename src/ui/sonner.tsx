@@ -8,7 +8,7 @@ import {
   Toaster as Sonner,
   type ToasterProps,
   type ToastT,
-  useSonner
+  useSonner,
 } from "sonner";
 
 import { cn } from "../lib/utils";
@@ -26,29 +26,45 @@ const ERROR_TOAST_DURATION = 10000;
 const errorTimeouts = new Map<number | string, number>();
 const routed = (data?: ExternalToast): ExternalToast => ({
   ...data,
-  toasterId: data?.toasterId ?? TOASTER_ID
+  toasterId: data?.toasterId ?? TOASTER_ID,
 });
 
 export const toast = Object.assign(
-  (message: Message, data?: ExternalToast) => sonnerToast(message, routed(data)),
+  (message: Message, data?: ExternalToast) =>
+    sonnerToast(message, routed(data)),
   {
-    success: (message: Message, data?: ExternalToast) => sonnerToast.success(message, routed(data)),
+    success: (message: Message, data?: ExternalToast) =>
+      sonnerToast.success(message, routed(data)),
     error: (message: Message, data?: ExternalToast) => {
-      const id = sonnerToast.error(message, routed({ ...data, duration: Infinity }));
-      if (data?.action || data?.cancel || data?.duration === Infinity) errorTimeouts.delete(id);
-      else errorTimeouts.set(id, data?.duration ?? ERROR_TOAST_DURATION);
+      const id = sonnerToast.error(
+        message,
+        routed({ ...data, duration: Infinity }),
+      );
+      if (data?.action || data?.cancel || data?.duration === Infinity)
+        errorTimeouts.delete(id);
+      else errorTimeouts.set(id, data?.duration || ERROR_TOAST_DURATION);
       return id;
     },
-    info: (message: Message, data?: ExternalToast) => sonnerToast.info(message, routed(data)),
-    warning: (message: Message, data?: ExternalToast) => sonnerToast.warning(message, routed(data)),
-    loading: (message: Message, data?: ExternalToast) => sonnerToast.loading(message, routed(data)),
-    message: (message: Message, data?: ExternalToast) => sonnerToast.message(message, routed(data)),
+    info: (message: Message, data?: ExternalToast) =>
+      sonnerToast.info(message, routed(data)),
+    warning: (message: Message, data?: ExternalToast) =>
+      sonnerToast.warning(message, routed(data)),
+    loading: (message: Message, data?: ExternalToast) =>
+      sonnerToast.loading(message, routed(data)),
+    message: (message: Message, data?: ExternalToast) =>
+      sonnerToast.message(message, routed(data)),
     promise: <T,>(
       promise: Parameters<typeof sonnerToast.promise<T>>[0],
-      data?: Parameters<typeof sonnerToast.promise<T>>[1]
-    ) => sonnerToast.promise<T>(promise, { ...data, toasterId: data?.toasterId ?? TOASTER_ID }),
-    custom: (jsx: Parameters<typeof sonnerToast.custom>[0], data?: ExternalToast) =>
-      sonnerToast.custom(jsx, routed(data)),
+      data?: Parameters<typeof sonnerToast.promise<T>>[1],
+    ) =>
+      sonnerToast.promise<T>(promise, {
+        ...data,
+        toasterId: data?.toasterId ?? TOASTER_ID,
+      }),
+    custom: (
+      jsx: Parameters<typeof sonnerToast.custom>[0],
+      data?: ExternalToast,
+    ) => sonnerToast.custom(jsx, routed(data)),
     dismiss: (id?: number | string) => {
       if (id !== undefined) return sonnerToast.dismiss(id);
       sonnerToast
@@ -56,8 +72,8 @@ export const toast = Object.assign(
         .filter((item) => "toasterId" in item && item.toasterId === TOASTER_ID)
         .forEach((item) => sonnerToast.dismiss(item.id));
       return undefined;
-    }
-  }
+    },
+  },
 );
 
 const mountedToasters = new Map<string, readonly object[]>();
@@ -68,7 +84,10 @@ const subscribeToasters = (listener: () => void) => {
     toasterListeners.delete(listener);
   };
 };
-const updateToasters = (id: string, change: (tokens: readonly object[]) => readonly object[]) => {
+const updateToasters = (
+  id: string,
+  change: (tokens: readonly object[]) => readonly object[],
+) => {
   mountedToasters.set(id, change(mountedToasters.get(id) ?? []));
   toasterListeners.forEach((listener) => listener());
 };
@@ -77,12 +96,13 @@ const useOwnsToaster = (id: string) => {
   const [token] = React.useState(() => ({}));
   React.useLayoutEffect(() => {
     updateToasters(id, (tokens) => [...tokens, token]);
-    return () => updateToasters(id, (tokens) => tokens.filter((item) => item !== token));
+    return () =>
+      updateToasters(id, (tokens) => tokens.filter((item) => item !== token));
   }, [id, token]);
   return React.useSyncExternalStore(
     subscribeToasters,
     () => mountedToasters.get(id)?.[0] === token,
-    () => false
+    () => false,
   );
 };
 
@@ -90,18 +110,27 @@ type Announcement = { key: string; text: string };
 const announcementKey = (item: ToastT) =>
   `${item.id}:${item.type ?? "default"}:${spoken(item.title)}`;
 const spoken = (value: unknown): string => {
-  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (typeof value === "string" || typeof value === "number")
+    return String(value);
   if (!React.isValidElement<{ children?: React.ReactNode }>(value)) return "";
-  if (value.type !== React.Fragment && typeof value.type !== "string") return "";
-  return React.Children.toArray(value.props.children).map(spoken).filter(Boolean).join(" ");
+  if (value.type !== React.Fragment && typeof value.type !== "string")
+    return "";
+  return React.Children.toArray(value.props.children)
+    .map(spoken)
+    .filter(Boolean)
+    .join(" ");
 };
 const announce = (fresh: ToastT[]): Announcement | null =>
   fresh.length
     ? {
         key: fresh.map(announcementKey).join("|"),
         text: fresh
-          .map((item) => [spoken(item.title), spoken(item.description)].filter(Boolean).join(" "))
-          .join(" ")
+          .map((item) =>
+            [spoken(item.title), spoken(item.description)]
+              .filter(Boolean)
+              .join(" "),
+          )
+          .join(" "),
       }
     : null;
 
@@ -116,7 +145,9 @@ const ToastAnnouncer = ({ toasterId }: { toasterId: string }) => {
   if (previous !== joined) {
     setPrevious(joined);
     const known = new Set(previous.split("\n"));
-    const fresh = keys.filter(({ key }) => !known.has(key)).map(({ item }) => item);
+    const fresh = keys
+      .filter(({ key }) => !known.has(key))
+      .map(({ item }) => item);
     const errors = announce(fresh.filter((item) => item.type === "error"));
     const others = announce(fresh.filter((item) => item.type !== "error"));
     if (errors) setAssertive(errors);
@@ -142,16 +173,26 @@ const interacting = () =>
 const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
   const ids = useSonner()
     .toasts.filter(
-      (item) => (item.toasterId ?? undefined) === toasterId && errorTimeouts.has(item.id)
+      (item) =>
+        (item.toasterId ?? undefined) === toasterId &&
+        errorTimeouts.has(item.id),
     )
     .map((item) => item.id);
   const key = ids.join("\n");
-  const [paused, setPaused] = React.useState(false);
+  const [paused, setPaused] = React.useState(
+    () => typeof document !== "undefined" && interacting(),
+  );
   React.useEffect(() => {
     const update = () => queueMicrotask(() => setPaused(interacting()));
-    const events = ["pointerover", "pointerout", "focusin", "focusout"] as const;
+    const events = [
+      "pointerover",
+      "pointerout",
+      "focusin",
+      "focusout",
+    ] as const;
     events.forEach((name) => document.addEventListener(name, update));
     document.addEventListener("visibilitychange", update);
+    update();
     return () => {
       events.forEach((name) => document.removeEventListener(name, update));
       document.removeEventListener("visibilitychange", update);
@@ -165,14 +206,15 @@ const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
       window.setTimeout(() => {
         errorTimeouts.delete(id);
         sonnerToast.dismiss(id);
-      }, errorTimeouts.get(id))
+      }, errorTimeouts.get(id)),
     );
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
       const elapsed = Date.now() - started;
       pending.forEach((id) => {
         const left = errorTimeouts.get(id);
-        if (left !== undefined) errorTimeouts.set(id, Math.max(0, left - elapsed));
+        if (left !== undefined)
+          errorTimeouts.set(id, Math.max(0, left - elapsed));
       });
     };
   }, [key, paused]);
@@ -186,12 +228,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const position = props.position ?? "bottom-center";
   React.useLayoutEffect(() => {
     if (!owns || !layer) return undefined;
-    const positions = () => layer.getAttribute("data-toast-position")?.split(" ") ?? [];
-    layer.setAttribute("data-toast-position", [...positions(), position].join(" "));
+    const positions = () =>
+      layer.getAttribute("data-toast-position")?.split(" ") ?? [];
+    layer.setAttribute(
+      "data-toast-position",
+      [...positions(), position].join(" "),
+    );
     return () => {
       const rest = positions();
       rest.splice(rest.indexOf(position), 1);
-      if (rest.length) layer.setAttribute("data-toast-position", rest.join(" "));
+      if (rest.length)
+        layer.setAttribute("data-toast-position", rest.join(" "));
       else layer.removeAttribute("data-toast-position");
     };
   }, [owns, layer, position]);
@@ -215,11 +262,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
           warning: <Icon name="alert" className="size-4" />,
           error: <Icon name="alert-c" className="size-4" />,
           loading: <Spinner />,
-          close: <Icon name="x" />
+          close: <Icon name="x" />,
         }}
         style={
           {
-            "--width": "min(var(--cipher-size-toast), calc(100vw - 2 * var(--cipher-space-16)))"
+            "--width":
+              "min(var(--cipher-size-toast), calc(100vw - 2 * var(--cipher-space-16)))",
           } as React.CSSProperties
         }
         toastOptions={{
@@ -232,8 +280,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
             title: styles.title,
             description: styles.description,
             actionButton: styles.action,
-            closeButton: styles.close
-          }
+            closeButton: styles.close,
+          },
         }}
         {...props}
         position={position}
