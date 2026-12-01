@@ -442,7 +442,9 @@ export function Combobox({
           </span>
         )}
         {selectedOption?.badge === undefined ? (
-          <span>{selectedOption?.label ?? (selected[0] || placeholder)}</span>
+          <span data-slot="combobox-value">
+            {selectedOption?.label ?? (selected[0] || placeholder)}
+          </span>
         ) : (
           <span className={controlStyles.triggerValue}>
             <span

@@ -953,7 +953,7 @@ button.rowTitle::after {
   align-items: center;
   vertical-align: middle;
 }
-.tableToggle + * {
+.tableToggle + :is([data-slot="table-head-button"], [data-slot="table-head-label"]) {
   margin-inline-start: var(--cipher-space-8);
 }
 .tableToggleCell {
@@ -961,9 +961,6 @@ button.rowTitle::after {
   align-items: center;
   gap: var(--cipher-space-4);
   min-height: var(--cipher-size-target-row);
-}
-.tableToggleCell > .tableToggle + * {
-  margin-inline-start: 0;
 }
 .tableToggleAbsent {
   display: flex;

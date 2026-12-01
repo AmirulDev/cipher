@@ -53,7 +53,7 @@ ol.list {
   min-width: 0;
 }
 .list > li + li,
-.list > li > * + * {
+.list > li > :where(:not(:first-child)) {
   margin-top: var(--cipher-space-4);
 }
 .list > li::marker {
