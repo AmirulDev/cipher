@@ -589,6 +589,7 @@ function TooltipContent({
   className,
   collisionPadding = overlayCollisionPadding,
   sideOffset = 0,
+  style,
   children,
   ref,
   ...props
@@ -602,6 +603,7 @@ function TooltipContent({
         collisionBoundary={useCollisionBoundary()}
         sideOffset={sideOffset}
         className={cn("z-50", menu.tooltip, menu.motion, className)}
+        style={{ pointerEvents: "none", ...style }}
         {...props}
       >
         {children}

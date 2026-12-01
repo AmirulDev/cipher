@@ -31,6 +31,7 @@ import { MultiSelect, MultiSelectFooterAction } from "./multi-select";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Spinner } from "./spinner";
 import { Highlight } from "./text";
+import { Tooltip } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -53,6 +54,8 @@ export type ComboboxOption = {
   /** Extra words search matches but never shows, such as a product's other names or an ID. */
   keywords?: readonly string[];
   disabled?: boolean;
+  /** Disables the option and says why: the reason shows in a tooltip on hover, keyboard focus and tap, and is the option's accessible description. With multiple the option stays reachable with the arrow keys; single selection skips it, as it does any disabled option. Options sharing a reason read best under one group named for it. */
+  disabledReason?: string;
 };
 export type ComboboxCreationFormProps = {
   /** Always empty: the dialog opens blank rather than copying the search text into a field. */
@@ -96,6 +99,15 @@ export type ComboboxCreation =
       onSelect: (props: { query: string; complete: (option: ComboboxOption) => void }) => void;
       disabledReason?: string;
     };
+/** cmdk drops onPointerMove and onClick on a disabled item, so a reason tooltip's handlers listen in the capture phase. */
+function ReasonCommandItem({
+  onPointerMove,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof CommandItem>) {
+  return <CommandItem {...props} onPointerMoveCapture={onPointerMove} onClickCapture={onClick} />;
+}
+
 type SharedComboboxProps = {
   options: readonly ComboboxOption[];
   placeholder?: string;
@@ -224,7 +236,10 @@ export function Combobox({
   const findSelected = (value: string) =>
     options.find((option) => option.value === value) ??
     (onSearch ? seen.find((option) => option.value === value) : undefined);
-  const isLocked = (value: string) => disabled || Boolean(findSelected(value)?.disabled);
+  const isLocked = (value: string) => {
+    const option = findSelected(value);
+    return disabled || Boolean(option?.disabled || option?.disabledReason);
+  };
   const remove = (value: string) => {
     const index = selected.indexOf(value);
     refocus.current =
@@ -541,44 +556,63 @@ export function Combobox({
                 <CommandGroup key={group} heading={group || undefined}>
                   {filtered
                     .filter((option) => (option.group ?? "") === group)
-                    .map((option) => (
-                      <CommandItem
-                        key={option.value}
-                        value={option.value}
-                        disabled={option.disabled || disabled}
-                        data-checked={selected.includes(option.value)}
-                        onSelect={() => {
-                          setPicked(option);
-                          apply([option.value]);
-                          changeOpen(false);
-                        }}
-                      >
-                        {option.icon ? (
-                          <Icon icon={option.icon} />
-                        ) : (
-                          option.media && <span data-menu-icon="">{option.media}</span>
-                        )}
-                        {option.description ? (
-                          <span className={menu.text}>
+                    .map((option) => {
+                      const reason = (!option.disabled && option.disabledReason) || undefined;
+                      const reasonId = `${contentId}-reason-${options.indexOf(option)}`;
+                      const item = (
+                        <ReasonCommandItem
+                          key={option.value}
+                          value={option.value}
+                          disabled={option.disabled || Boolean(reason) || disabled}
+                          aria-describedby={reason && reasonId}
+                          data-disabled-reason={reason ? "" : undefined}
+                          className={reason && styles.reasonOption}
+                          data-checked={selected.includes(option.value)}
+                          onSelect={() => {
+                            setPicked(option);
+                            apply([option.value]);
+                            changeOpen(false);
+                          }}
+                        >
+                          {option.icon ? (
+                            <Icon icon={option.icon} />
+                          ) : (
+                            option.media && <span data-menu-icon="">{option.media}</span>
+                          )}
+                          {option.description ? (
+                            <span className={menu.text}>
+                              <span className={menu.title}>
+                                <Highlight text={option.label} query={query} />
+                              </span>
+                              <span
+                                className={menu.description}
+                                onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
+                              >
+                                <Highlight text={option.description} query={query} />
+                              </span>
+                            </span>
+                          ) : (
                             <span className={menu.title}>
                               <Highlight text={option.label} query={query} />
                             </span>
-                            <span
-                              className={menu.description}
-                              onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
-                            >
-                              <Highlight text={option.description} query={query} />
+                          )}
+                          {option.badge}
+                          {option.meta && <span className={menu.meta}>{option.meta}</span>}
+                          {reason && (
+                            <span id={reasonId} hidden>
+                              {reason}
                             </span>
-                          </span>
-                        ) : (
-                          <span className={menu.title}>
-                            <Highlight text={option.label} query={query} />
-                          </span>
-                        )}
-                        {option.badge}
-                        {option.meta && <span className={menu.meta}>{option.meta}</span>}
-                      </CommandItem>
-                    ))}
+                          )}
+                        </ReasonCommandItem>
+                      );
+                      return reason ? (
+                        <Tooltip key={option.value} content={reason} openOnTap>
+                          {item}
+                        </Tooltip>
+                      ) : (
+                        item
+                      );
+                    })}
                 </CommandGroup>
               ))}
               {canCreate && (
