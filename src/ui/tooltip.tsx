@@ -31,6 +31,7 @@ if (typeof document !== "undefined") {
     (event) => {
       const typeahead =
         event.key.length === 1 &&
+        event.key !== " " &&
         event.target instanceof Element &&
         event.target.closest('[role="menu"]') !== null;
       lastNavigationKeyAt =
