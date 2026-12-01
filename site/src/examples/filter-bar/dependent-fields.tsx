@@ -25,15 +25,12 @@ const sources = [
 
 const fieldsFor = (filters: readonly FilterBarFilter[]): FilterBarField[] => {
   const picked = filters.find((filter) => filter.field === "source")?.values[0];
-  const resources = sources
-    .filter((source) => !picked || source.value === picked)
-    .flatMap((source) =>
-      source.resources.map((resource) => ({
-        value: resource,
-        label: resource,
-        group: picked ? undefined : source.label
-      }))
-    );
+  const selected = filters.find((filter) => filter.field === "resource")?.values ?? [];
+  const resources = sources.flatMap((source) =>
+    source.resources
+      .filter((resource) => !picked || source.value === picked || selected.includes(resource))
+      .map((resource) => ({ value: resource, label: resource, group: source.label }))
+  );
   return [
     {
       key: "source",
