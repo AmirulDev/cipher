@@ -952,6 +952,10 @@
       {
         "title": "Row actions",
         "module": "dropdown-menu/row-actions"
+      },
+      {
+        "title": "View picker with radio rows and actions",
+        "module": "dropdown-menu/view-picker"
       }
     ]
   },
