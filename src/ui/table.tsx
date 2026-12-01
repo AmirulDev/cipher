@@ -70,7 +70,7 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
       const target = event.target;
       if (target !== document && !(target instanceof Node && target.contains(node))) return;
       quiet = 0;
-      if (frame || !node.matches(":hover")) return;
+      if (frame || !node.matches(":hover") || node.querySelector(`.${styles.cellEditor}`)) return;
       node.setAttribute("data-scrolling", "");
       frame = requestAnimationFrame(tick);
     };
