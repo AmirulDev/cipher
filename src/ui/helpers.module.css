@@ -429,7 +429,8 @@
   flex-shrink: 1000;
   justify-content: flex-start;
   min-width: calc(
-    min(6ch, 100%) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border)
+    min(6ch, 100%) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
+      var(--cipher-badge-trail, 0px)
   );
 }
 .badge[data-collapse][data-fit] {
@@ -439,18 +440,44 @@
 .badge > :is(svg, .badgeDot) {
   flex: none;
 }
-.badge[data-collapse]:has(> svg, > .badgeDot, > .badgeMedia) {
+.badge[data-collapse]:has(> svg:not(.badgeTrail), > .badgeDot, > .badgeMedia) {
   min-width: calc(
-    var(--cipher-badge-glyph) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border)
+    var(--cipher-badge-glyph) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
+      var(--cipher-badge-trail, 0px)
   );
 }
 .badge[data-collapse]:has(> .badgeMedia) {
   min-width: calc(
-    var(--cipher-badge-media) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border)
+    var(--cipher-badge-media) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
+      var(--cipher-badge-trail, 0px)
   );
 }
-.badge[data-collapse]:has(> .badgeDot):not(:has(> svg, > .badgeMedia)) {
-  min-width: calc(6px + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border));
+.badge[data-collapse]:has(> .badgeDot):not(:has(> svg:not(.badgeTrail), > .badgeMedia)) {
+  min-width: calc(
+    6px + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
+      var(--cipher-badge-trail, 0px)
+  );
+}
+.badge:has(> .badgeTrail) {
+  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + var(--cipher-space-4));
+}
+.badge[data-size^="control"]:has(> .badgeTrail) {
+  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + var(--cipher-space-control-gap));
+}
+a.badge[href] {
+  text-decoration-line: none;
+}
+a.badge[href] .badgeText {
+  text-decoration-thickness: var(--cipher-size-control-border);
+  text-underline-offset: var(--cipher-space-2);
+}
+a.badge[href]:focus-visible .badgeText {
+  text-decoration-line: underline;
+}
+@media (hover: hover) {
+  a.badge[href]:hover .badgeText {
+    text-decoration-line: underline;
+  }
 }
 .badgeMedia {
   --cipher-lead-size: var(--cipher-badge-media);
