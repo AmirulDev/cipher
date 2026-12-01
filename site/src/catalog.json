@@ -236,6 +236,10 @@
       {
         "title": "Media before the label",
         "module": "badge/media"
+      },
+      {
+        "title": "Link",
+        "module": "badge/link"
       }
     ]
   },
@@ -752,6 +756,10 @@
       {
         "title": "Empty, and set with presets",
         "module": "date-picker/default"
+      },
+      {
+        "title": "Fixed width",
+        "module": "date-picker/width"
       }
     ]
   },
@@ -780,6 +788,10 @@
       {
         "title": "With time of day: empty, set with presets and a long range",
         "module": "date-range-picker/time"
+      },
+      {
+        "title": "Fixed width",
+        "module": "date-range-picker/width"
       }
     ]
   },
@@ -924,6 +936,10 @@
       {
         "title": "Interpolated labels",
         "module": "dropdown-menu/interpolated"
+      },
+      {
+        "title": "Row actions",
+        "module": "dropdown-menu/row-actions"
       }
     ]
   },
@@ -1038,6 +1054,10 @@
         "module": "field/search-matches"
       },
       {
+        "title": "Errors that clear on a pick",
+        "module": "field/pick-errors"
+      },
+      {
         "title": "Label help",
         "module": "field/help"
       },
@@ -1120,6 +1140,10 @@
       {
         "title": "Builder and query modes",
         "module": "filter-bar/query"
+      },
+      {
+        "title": "Warnings on filters that need attention",
+        "module": "filter-bar/warnings"
       },
       {
         "title": "Date range field",
@@ -1736,6 +1760,10 @@
       {
         "title": "Delete at the start of the footer",
         "module": "multi-step/footer-start"
+      },
+      {
+        "title": "Cancel per step: renamed to Close, hidden once Done closes",
+        "module": "multi-step/step-cancel"
       },
       {
         "title": "Badges after a step heading",
@@ -2492,6 +2520,10 @@
       {
         "title": "Narrow screens",
         "module": "table/narrow-screen"
+      },
+      {
+        "title": "Paged columns",
+        "module": "table/column-window"
       },
       {
         "title": "Row tooltip with its trigger scrolled out of view",

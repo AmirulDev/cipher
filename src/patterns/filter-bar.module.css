@@ -141,6 +141,13 @@
   --cipher-action-outline-border: var(--cipher-accent-line);
   --cipher-action-outline-surface: var(--cipher-accent-wash);
 }
+.chip[data-warning] {
+  --cipher-action-outline-border: var(--cipher-warn-line);
+  --cipher-action-outline-surface: var(--cipher-warn-wash);
+}
+.chip[data-warning] [data-button-icon] {
+  color: var(--cipher-warn);
+}
 @container (max-width: 30rem) {
   .bandInner {
     display: grid;
@@ -180,6 +187,17 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
   align-items: start;
   gap: var(--cipher-space-8);
+}
+.editorWarning {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: var(--cipher-space-6);
+  margin: 0;
+  color: var(--cipher-warn);
+  --cipher-lead-line: var(--cipher-type-small-line-height);
+  font-size: var(--cipher-type-small-font-size);
+  line-height: var(--cipher-type-small-line-height);
 }
 .editorField,
 .editorValue {

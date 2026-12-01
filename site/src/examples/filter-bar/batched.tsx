@@ -61,15 +61,8 @@ const fields: FilterBarField[] = [
 const ViewPicker = ({ name, edited }: { name: string; edited: boolean }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <Button variant="outline" icon="layers" iconRight="chev-down" className="max-w-80">
-        <span className="min-w-0 truncate">{name}</span>
-        {edited && (
-          <span
-            aria-label="Edited"
-            role="img"
-            className="size-1.5 shrink-0 bg-(--cipher-accent-fg)"
-          />
-        )}
+      <Button variant="outline" layout="trigger" icon="layers" edited={edited} className="max-w-80">
+        {name}
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="start">
