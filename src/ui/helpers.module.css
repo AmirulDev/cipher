@@ -440,7 +440,7 @@
 .badge > :is(svg, .badgeDot) {
   flex: none;
 }
-.badge[data-collapse]:has(> svg:not(.badgeTrail), > .badgeDot, > .badgeMedia) {
+.badge[data-collapse]:has(> svg:where(:not(.badgeTrail)), > .badgeDot, > .badgeMedia) {
   min-width: calc(
     var(--cipher-badge-glyph) + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
       var(--cipher-badge-trail, 0px)
@@ -452,17 +452,27 @@
       var(--cipher-badge-trail, 0px)
   );
 }
-.badge[data-collapse]:has(> .badgeDot):not(:has(> svg:not(.badgeTrail), > .badgeMedia)) {
+.badge[data-collapse]:has(> .badgeDot):not(:has(> svg:where(:not(.badgeTrail)), > .badgeMedia)) {
   min-width: calc(
     6px + 2 * var(--cipher-badge-pad) + 2 * var(--cipher-size-control-border) +
       var(--cipher-badge-trail, 0px)
   );
 }
 .badge:has(> .badgeTrail) {
-  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + var(--cipher-space-4));
+  --cipher-badge-gap: var(--cipher-space-4);
+  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + var(--cipher-badge-gap));
 }
 .badge[data-size^="control"]:has(> .badgeTrail) {
-  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + var(--cipher-space-control-gap));
+  --cipher-badge-gap: var(--cipher-space-control-gap);
+}
+.badge[data-collapse]:has(> .badgeTrail):has(> svg:where(:not(.badgeTrail)), > .badgeDot, > .badgeMedia) {
+  --cipher-badge-trail: calc(var(--cipher-badge-glyph) + 2 * var(--cipher-badge-gap));
+}
+.badge[data-collapse]:not([data-size^="control"]):has(> .badgeTrail):has(> .badgeMedia) {
+  --cipher-badge-trail: calc(
+    var(--cipher-badge-glyph) + 2 * var(--cipher-badge-gap) + var(--cipher-space-6) -
+      var(--cipher-space-4)
+  );
 }
 a.badge[href] {
   text-decoration-line: none;
