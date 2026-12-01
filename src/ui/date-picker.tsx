@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Locale, Matcher } from "react-day-picker";
 
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
@@ -52,12 +52,14 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
   const field = useFieldControlAttributes(props);
+  const fieldEdit = useFieldEdit();
   const generatedId = React.useId();
   const id = field.id ?? generatedId;
   const format = (date: Date) =>
     formatDate?.(date) ??
     date.toLocaleDateString(locale?.code, { month: "short", day: "numeric", year: "numeric" });
   const commit = (next: Date | undefined) => {
+    fieldEdit();
     onValueChange(next);
     setOpen(false);
   };

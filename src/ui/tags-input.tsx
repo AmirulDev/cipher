@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { useDescendantFlags } from "../lib/descendant-flags";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { useControllableState } from "../lib/use-controllable-state";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -58,10 +58,12 @@ export function TagsInput({
   ...props
 }: TagsInputProps & { ref?: React.Ref<HTMLInputElement> }) {
   const field = useFieldControlAttributes(props);
+  const fieldEdit = useFieldEdit();
   const [tags, setTags] = useControllableState<readonly string[]>({
     value,
     defaultValue,
     onChange: (next) => {
+      fieldEdit();
       onChange?.([...next]);
       onValueChange?.([...next]);
     }
