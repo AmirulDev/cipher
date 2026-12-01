@@ -47,6 +47,8 @@ const SelectRootContext = React.createContext<{
   open: boolean;
   disabledReason?: string;
   setTriggerReason?: (reason: string | undefined) => void;
+  blockValue?: (value: string) => () => void;
+  value?: string;
 }>({
   open: false
 });
@@ -59,6 +61,8 @@ export type SelectOption = {
   /** A short value after the label on the same line, such as a count, region or version. It stays in the menu row, not the trigger, and the label truncates before it does. A string, like ComboboxOption's, so one options array serves both. */
   meta?: string;
   disabled?: boolean;
+  /** Disables the option and says why: the reason shows in a tooltip on hover, keyboard focus and tap, and is the option's accessible description. The option stays reachable with the arrow keys but can't be chosen. Options sharing a reason read best under one group named for it. */
+  disabledReason?: string;
   group?: string;
   /** A Badge after the label, in the menu row and in the trigger while this option is selected, such as "Current". */
   badge?: React.ReactNode;
@@ -84,6 +88,8 @@ function Select({
   onOpenChange,
   onChange,
   onValueChange,
+  value: valueProp,
+  defaultValue,
   children,
   id,
   "aria-describedby": describedBy,
@@ -122,6 +128,12 @@ function Select({
   if (reason && localOpen) setLocalOpen(false);
   const open = !reason && (openProp ?? localOpen);
   const fieldEdit = useFieldEdit();
+  const [localValue, setLocalValue] = React.useState(defaultValue ?? "");
+  const blocked = React.useRef(new Set<string>());
+  const blockValue = React.useCallback((value: string) => {
+    blocked.current.add(value);
+    return () => blocked.current.delete(value);
+  }, []);
   return (
     <SelectPrimitive.Root
       data-slot="select"
@@ -130,8 +142,10 @@ function Select({
         setLocalOpen(next);
         onOpenChange?.(next);
       }}
+      value={valueProp ?? localValue}
       onValueChange={(value) => {
-        if (reason) return;
+        if (reason || blocked.current.has(value)) return;
+        setLocalValue(value);
         fieldEdit();
         onValueChange?.(value);
         onChange?.(value);
@@ -139,7 +153,15 @@ function Select({
       disabled={reason ? undefined : disabled}
       {...props}
     >
-      <SelectRootContext value={{ open, disabledReason: reason, setTriggerReason }}>
+      <SelectRootContext
+        value={{
+          open,
+          disabledReason: reason,
+          setTriggerReason,
+          blockValue,
+          value: valueProp ?? localValue
+        }}
+      >
         <SelectSettingsContext value={{ wrap: wrap ?? false }}>
           {options ? (
             <>
@@ -174,6 +196,7 @@ function Select({
                           key={option.value}
                           value={option.value}
                           disabled={option.disabled}
+                          disabledReason={option.disabledReason}
                           description={option.description}
                           meta={option.meta}
                           badge={option.badge}
@@ -403,7 +426,12 @@ function SelectItem({
   badge,
   media,
   wrap,
+  disabledReason,
   onFocus,
+  onClick,
+  onPointerDown,
+  onPointerUp,
+  onKeyDown,
   "aria-describedby": describedBy,
   ref,
   ...props
@@ -418,9 +446,22 @@ function SelectItem({
   media?: React.ReactNode;
   /** Wrap this label instead of truncating it. Defaults to the content's `wrap`. */
   wrap?: boolean;
+  /** Disables the item and says why: the reason shows in a tooltip on hover, keyboard focus and tap, and is the item's accessible description. The item stays reachable with the arrow keys but can't be chosen. */
+  disabledReason?: string;
 } & {
   ref?: React.Ref<React.ComponentRef<typeof SelectPrimitive.Item>>;
 }) {
+  const reason = (!props.disabled && disabledReason) || undefined;
+  const reasonId = React.useId();
+  const { blockValue, value: selectedValue } = React.useContext(SelectRootContext);
+  const { value } = props;
+  const [tipOpen, setTipOpen] = React.useState(false);
+  if (!reason && tipOpen) setTipOpen(false);
+  const touched = React.useRef(false);
+  React.useLayoutEffect(
+    () => (reason ? blockValue?.(value) : undefined),
+    [reason, blockValue, value]
+  );
   const descriptionId = React.useId();
   const metaId = React.useId();
   const hasMeta = meta != null && meta !== false && meta !== "";
@@ -454,22 +495,45 @@ function SelectItem({
       </SelectPrimitive.ItemText>
     </span>
   );
-  return (
+  const item = (
     <SelectPrimitive.Item
       ref={ref}
       data-slot="select-item"
       aria-describedby={
-        [describedBy, description && descriptionId, hasMeta && metaId].filter(Boolean).join(" ") ||
-        undefined
+        [describedBy, description && descriptionId, hasMeta && metaId, reason && reasonId]
+          .filter(Boolean)
+          .join(" ") || undefined
       }
       data-wrap={wrapped || undefined}
       data-description={description ? "stacked" : undefined}
-      className={cn(menu.row, picker.option, className)}
+      className={cn(menu.row, picker.option, reason && picker.reasonOption, className)}
       onFocus={(event) => {
         onFocus?.(event);
         titleIfTruncated(label.current);
       }}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!reason) return;
+        event.preventDefault();
+        if (touched.current) setTipOpen(true);
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        touched.current = event.pointerType === "touch";
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event);
+        if (reason) event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (reason && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+      }}
       {...props}
+      {...(selectedValue !== undefined && {
+        "data-state": selectedValue === value ? "checked" : "unchecked"
+      })}
+      {...(reason && { "aria-disabled": true, "data-disabled": "", "data-disabled-reason": "" })}
     >
       {description ? (
         <span className={menu.text}>
@@ -491,7 +555,21 @@ function SelectItem({
           <Icon name="check" />
         </SelectPrimitive.ItemIndicator>
       </span>
+      {reason && (
+        <span id={reasonId} hidden>
+          {reason}
+        </span>
+      )}
     </SelectPrimitive.Item>
+  );
+  return (
+    <Tooltip
+      content={reason || " "}
+      open={Boolean(reason) && tipOpen}
+      onOpenChange={(next) => setTipOpen(Boolean(reason) && next)}
+    >
+      {item}
+    </Tooltip>
   );
 }
 SelectItem.displayName = "SelectItem";

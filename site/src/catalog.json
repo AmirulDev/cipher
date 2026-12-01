@@ -2074,6 +2074,10 @@
         "module": "select/disabled-reason"
       },
       {
+        "title": "Options disabled with a reason",
+        "module": "select/option-disabled-reason"
+      },
+      {
         "title": "Named without a Field",
         "module": "select/accessible-name"
       },
