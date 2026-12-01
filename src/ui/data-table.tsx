@@ -1784,6 +1784,8 @@ const truncated = (element: HTMLElement) =>
     : element.scrollWidth > element.clientWidth + 1 &&
       getComputedStyle(element).textOverflow === "ellipsis";
 
+const titled = new WeakMap<HTMLElement, { own: string | null; shown: string }>();
+
 /** Titles the hovered cell with its full text while it truncates. Under a link's overlay every hover lands on the link, so the title goes on the link; a row link's title follows the cell under the pointer. */
 function titleHoveredCell(
   event: React.PointerEvent<HTMLElement>,
@@ -1828,16 +1830,19 @@ function titleHoveredCell(
     return;
   }
   const holder = cellLink ?? (clipped?.dataset.slot === "middle-truncate" ? undefined : clipped);
-  for (const part of cellLink ? [...parts, cellLink] : parts)
-    if ((part !== holder || !clipped) && part.hasAttribute("data-cell-title")) {
-      const own = part.getAttribute("data-cell-title");
-      if (own) part.title = own;
-      else part.removeAttribute("title");
-      part.removeAttribute("data-cell-title");
+  for (const part of cellLink ? [...parts, cellLink] : parts) {
+    const saved = titled.get(part);
+    if (!saved || (part === holder && clipped)) continue;
+    if (part.getAttribute("title") === saved.shown) {
+      if (saved.own === null) part.removeAttribute("title");
+      else part.title = saved.own;
     }
+    titled.delete(part);
+  }
   if (!clipped || !holder || holder.title === full) return;
-  if (!holder.hasAttribute("data-cell-title"))
-    holder.setAttribute("data-cell-title", holder.getAttribute("title") ?? "");
+  const saved = titled.get(holder);
+  const current = holder.getAttribute("title");
+  titled.set(holder, { own: saved && current === saved.shown ? saved.own : current, shown: full });
   holder.title = full;
 }
 
