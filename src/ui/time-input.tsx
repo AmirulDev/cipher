@@ -253,6 +253,7 @@ export function TimeInput({
                 const native = event.nativeEvent as InputEvent;
                 if (native.inputType?.startsWith("delete")) return clear(segment);
                 const key = native.data?.slice(-1) ?? "";
+                if (event.target.value === key) typed.current = { text: "" };
                 if (/\d/.test(key)) return type(segment, key);
                 if (segment === "period" && /[ap]/i.test(key))
                   return commit(withHour({ pm: key.toLowerCase() === "p" }));
