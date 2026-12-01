@@ -127,6 +127,8 @@ type DropdownMenuItemAction = {
   onSelect: (event: React.MouseEvent<HTMLButtonElement>) => void;
 };
 
+const ITEM_SELECT = "menu.itemSelect";
+
 const moveFromAction = (event: React.KeyboardEvent<HTMLButtonElement>) => {
   const button = event.currentTarget;
   const row = button.parentElement?.previousElementSibling as HTMLElement | null;
@@ -142,6 +144,111 @@ const moveFromAction = (event: React.KeyboardEvent<HTMLButtonElement>) => {
   } else return;
   event.preventDefault();
 };
+
+/** The actions row shared by every menu item kind: the trailing buttons, their keyboard and pointer handling, and closing the menu through the row's own select path without running its onSelect or onClick. */
+function useRowActions(
+  actions: DropdownMenuItemAction[] | undefined,
+  {
+    onClick,
+    onKeyDown,
+    onPointerLeave
+  }: {
+    onClick?: React.MouseEventHandler<HTMLDivElement>;
+    onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
+    onPointerLeave?: React.PointerEventHandler<HTMLDivElement>;
+  }
+) {
+  const closing = React.useRef(false);
+  const [actionFocused, setActionFocused] = React.useState(false);
+  const rowProps = {
+    ...(actionFocused && { "data-highlighted": "" }),
+    onClick: (event: React.MouseEvent<HTMLDivElement>) => {
+      if (!closing.current) onClick?.(event);
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (!actions?.length || event.defaultPrevented || event.target !== event.currentTarget)
+        return;
+      if (event.key !== "ArrowRight") return;
+      event.preventDefault();
+      (event.currentTarget.nextElementSibling?.firstElementChild as HTMLElement | null)?.focus();
+    },
+    onPointerLeave: (event: React.PointerEvent<HTMLDivElement>) => {
+      onPointerLeave?.(event);
+      const into = event.relatedTarget;
+      if (
+        actions?.length &&
+        into instanceof Node &&
+        event.currentTarget.nextElementSibling?.contains(into)
+      )
+        event.preventDefault();
+    }
+  };
+  const wrap = (item: React.ReactNode) =>
+    actions?.length ? (
+      <div
+        role="none"
+        data-slot="dropdown-menu-item-row"
+        className={menu.actionRow}
+        style={{ "--cipher-menu-action-count": actions.length } as React.CSSProperties}
+      >
+        {item}
+        <div
+          role="none"
+          data-slot="dropdown-menu-item-actions"
+          className={menu.actions}
+          onFocus={() => setActionFocused(true)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setActionFocused(false);
+          }}
+          onPointerLeave={(event) => {
+            const row = event.currentTarget.previousElementSibling;
+            const into = event.relatedTarget;
+            if (
+              event.pointerType !== "mouse" ||
+              event.currentTarget.contains(document.activeElement)
+            )
+              return;
+            if (into instanceof Node && row?.contains(into)) return;
+            event.currentTarget.closest<HTMLElement>("[data-radix-menu-content]")?.focus();
+          }}
+        >
+          {actions.map((action) => (
+            <Button
+              key={action.label}
+              variant={action.variant === "destructive" ? "danger-ghost" : "ghost"}
+              size="icon-xs"
+              icon={action.icon}
+              iconOnly
+              tabIndex={-1}
+              onKeyDown={moveFromAction}
+              onClick={(event) => {
+                action.onSelect(event);
+                if (event.defaultPrevented) return;
+                const row = event.currentTarget.parentElement
+                  ?.previousElementSibling as HTMLElement | null;
+                const view = event.currentTarget.ownerDocument.defaultView;
+                const stayOnPage = (click: Event) => click.preventDefault();
+                const skipSelect = (select: Event) => select.stopImmediatePropagation();
+                view?.addEventListener("click", stayOnPage);
+                row?.addEventListener(ITEM_SELECT, skipSelect, { capture: true });
+                closing.current = true;
+                row?.click();
+                closing.current = false;
+                row?.removeEventListener(ITEM_SELECT, skipSelect, { capture: true });
+                view?.removeEventListener("click", stayOnPage);
+              }}
+            >
+              {action.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+    ) : (
+      item
+    );
+  return { closing, rowProps, wrap };
+}
 
 function DropdownMenuItem({
   className,
@@ -172,8 +279,7 @@ function DropdownMenuItem({
   actions?: DropdownMenuItemAction[];
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.Item>> }) {
   const Primitive = useMenuPrimitive();
-  const closing = React.useRef(false);
-  const [actionFocused, setActionFocused] = React.useState(false);
+  const rowActions = useRowActions(actions, { onClick, onKeyDown, onPointerLeave });
   const reason = disabledReason || undefined;
   const reasonTooltip = useReason(reason);
   const rowDescription = reason ? (disabledHint ?? description) : description;
@@ -181,133 +287,58 @@ function DropdownMenuItem({
     props.asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
       ? children
       : null;
-  const item = reasonTooltip.wrap(
-    <Primitive.Item
-      ref={ref}
-      data-slot="dropdown-menu-item"
-      data-inset={inset}
-      data-variant={variant}
-      data-disabled-reason={reason ? "" : undefined}
-      className={cn(menu.row, className)}
-      {...props}
-      {...(actionFocused && { "data-highlighted": "" })}
-      aria-disabled={reason ? true : props["aria-disabled"]}
-      aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
-      onClickCapture={(event) => {
-        if (reason && !closing.current) {
-          event.preventDefault();
-          event.stopPropagation();
-          return;
-        }
-        onClickCapture?.(event);
-      }}
-      onAuxClickCapture={(event) => {
-        if (reason) {
-          event.preventDefault();
-          event.stopPropagation();
-          return;
-        }
-        onAuxClickCapture?.(event);
-      }}
-      onClick={(event) => {
-        if (closing.current) return;
-        onClick?.(event);
-      }}
-      onSelect={(event) => {
-        if (closing.current) return;
-        if (reason) {
-          event.preventDefault();
-          return;
-        }
-        onSelect?.(event);
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (!actions?.length || event.defaultPrevented || event.target !== event.currentTarget)
-          return;
-        if (event.key !== "ArrowRight") return;
-        event.preventDefault();
-        (event.currentTarget.nextElementSibling?.firstElementChild as HTMLElement | null)?.focus();
-      }}
-      onPointerLeave={(event) => {
-        onPointerLeave?.(event);
-        const into = event.relatedTarget;
-        if (
-          actions?.length &&
-          into instanceof Node &&
-          event.currentTarget.nextElementSibling?.contains(into)
-        )
-          event.preventDefault();
-      }}
-    >
-      {slotted ? (
-        React.cloneElement(
-          slotted,
-          undefined,
-          menuRowContent(slotted.props.children, rowDescription),
-          reasonTooltip.description
-        )
-      ) : (
-        <>
-          {menuRowContent(children, rowDescription)}
-          {reasonTooltip.description}
-        </>
-      )}
-    </Primitive.Item>
-  );
-  if (!actions?.length) return item;
-  return (
-    <div
-      role="none"
-      data-slot="dropdown-menu-item-row"
-      className={menu.actionRow}
-      style={{ "--cipher-menu-action-count": actions.length } as React.CSSProperties}
-    >
-      {item}
-      <div
-        role="none"
-        data-slot="dropdown-menu-item-actions"
-        className={menu.actions}
-        onFocus={() => setActionFocused(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setActionFocused(false);
-        }}
-        onPointerLeave={(event) => {
-          const row = event.currentTarget.previousElementSibling;
-          const into = event.relatedTarget;
-          if (event.pointerType !== "mouse" || event.currentTarget.contains(document.activeElement))
+  return rowActions.wrap(
+    reasonTooltip.wrap(
+      <Primitive.Item
+        ref={ref}
+        data-slot="dropdown-menu-item"
+        data-inset={inset}
+        data-variant={variant}
+        data-disabled-reason={reason ? "" : undefined}
+        className={cn(menu.row, className)}
+        {...props}
+        {...rowActions.rowProps}
+        aria-disabled={reason ? true : props["aria-disabled"]}
+        aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
+        onClickCapture={(event) => {
+          if (reason && !rowActions.closing.current) {
+            event.preventDefault();
+            event.stopPropagation();
             return;
-          if (into instanceof Node && row?.contains(into)) return;
-          event.currentTarget.closest<HTMLElement>("[data-radix-menu-content]")?.focus();
+          }
+          onClickCapture?.(event);
+        }}
+        onAuxClickCapture={(event) => {
+          if (reason) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          onAuxClickCapture?.(event);
+        }}
+        onSelect={(event) => {
+          if (reason) {
+            event.preventDefault();
+            return;
+          }
+          onSelect?.(event);
         }}
       >
-        {actions.map((action) => (
-          <Button
-            key={action.label}
-            variant={action.variant === "destructive" ? "danger-ghost" : "ghost"}
-            size="icon-xs"
-            icon={action.icon}
-            iconOnly
-            tabIndex={-1}
-            onKeyDown={moveFromAction}
-            onClick={(event) => {
-              action.onSelect(event);
-              if (event.defaultPrevented) return;
-              const row = event.currentTarget.parentElement?.previousElementSibling;
-              const view = event.currentTarget.ownerDocument.defaultView;
-              const stayOnPage = (click: Event) => click.preventDefault();
-              view?.addEventListener("click", stayOnPage);
-              closing.current = true;
-              (row as HTMLElement | null)?.click();
-              closing.current = false;
-              view?.removeEventListener("click", stayOnPage);
-            }}
-          >
-            {action.label}
-          </Button>
-        ))}
-      </div>
-    </div>
+        {slotted ? (
+          React.cloneElement(
+            slotted,
+            undefined,
+            menuRowContent(slotted.props.children, rowDescription),
+            reasonTooltip.description
+          )
+        ) : (
+          <>
+            {menuRowContent(children, rowDescription)}
+            {reasonTooltip.description}
+          </>
+        )}
+      </Primitive.Item>
+    )
   );
 }
 DropdownMenuItem.displayName = "DropdownMenuItem";
@@ -318,18 +349,25 @@ function DropdownMenuCheckboxItem({
   description,
   checked,
   inset,
+  actions,
   onSelect,
+  onClick,
+  onKeyDown,
+  onPointerLeave,
   closeOnSelect = false,
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.CheckboxItem> & {
   description?: React.ReactNode;
   closeOnSelect?: boolean;
+  /** Icon buttons at the end of the row, as on DropdownMenuItem. Using one never toggles the item. */
+  actions?: DropdownMenuItemAction[];
 } & {
   inset?: boolean;
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.CheckboxItem>> }) {
   const Primitive = useMenuPrimitive();
-  return (
+  const rowActions = useRowActions(actions, { onClick, onKeyDown, onPointerLeave });
+  return rowActions.wrap(
     <Primitive.CheckboxItem
       ref={ref}
       data-slot="dropdown-menu-checkbox-item"
@@ -337,6 +375,7 @@ function DropdownMenuCheckboxItem({
       className={cn(menu.row, className)}
       checked={checked}
       {...props}
+      {...rowActions.rowProps}
       onSelect={(event) => {
         onSelect?.(event);
         if (!closeOnSelect) event.preventDefault();
@@ -367,24 +406,32 @@ function DropdownMenuRadioItem({
   children,
   description,
   inset,
+  actions,
   onSelect,
+  onClick,
+  onKeyDown,
+  onPointerLeave,
   closeOnSelect = false,
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.RadioItem> & {
   description?: React.ReactNode;
   closeOnSelect?: boolean;
+  /** Icon buttons at the end of the row, as on DropdownMenuItem, such as Share and Delete on the views of a view picker. Using one never changes the group's value. */
+  actions?: DropdownMenuItemAction[];
 } & {
   inset?: boolean;
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>> }) {
   const Primitive = useMenuPrimitive();
-  return (
+  const rowActions = useRowActions(actions, { onClick, onKeyDown, onPointerLeave });
+  return rowActions.wrap(
     <Primitive.RadioItem
       ref={ref}
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(menu.row, className)}
       {...props}
+      {...rowActions.rowProps}
       onSelect={(event) => {
         onSelect?.(event);
         if (!closeOnSelect) event.preventDefault();
