@@ -10,6 +10,7 @@ import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
+import { useSubPlacement } from "./menu-sub-placement";
 import { useReason } from "./tooltip";
 
 import menu from "./menu.module.css";
@@ -557,15 +558,16 @@ function DropdownMenuSubContent({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   const Primitive = useMenuPrimitive();
   const insetRef = useMenuInset<HTMLDivElement>();
+  const placement = useSubPlacement(ref, { sideOffset, alignOffset, collisionPadding });
   return (
     <Primitive.Portal container={usePortalContainer()}>
       <Primitive.SubContent
-        ref={ref}
+        ref={placement.ref}
         data-slot="dropdown-menu-sub-content"
         collisionPadding={collisionPadding}
         collisionBoundary={useCollisionBoundary()}
-        sideOffset={sideOffset}
-        alignOffset={alignOffset}
+        sideOffset={placement.sideOffset}
+        alignOffset={placement.alignOffset}
         className={cn(
           "z-50",
           menu.surface,
