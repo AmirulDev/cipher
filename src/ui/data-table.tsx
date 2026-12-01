@@ -1118,10 +1118,12 @@ export function DataTable<Row>({
         }}
         onPointerMove={(event) => {
           extra?.onPointerMove?.(event);
+          if (event.defaultPrevented) return;
           titleHoveredCell(event, (id) => columns.find((column) => column.id === id)?.text?.(row));
         }}
         onPointerLeave={(event) => {
           extra?.onPointerLeave?.(event);
+          if (event.defaultPrevented) return;
           event.currentTarget.querySelector("[data-row-link][title]")?.setAttribute("title", "");
         }}
         data-state={selected.includes(getRowId(row)) ? "selected" : undefined}
@@ -1782,7 +1784,7 @@ const truncated = (element: HTMLElement) =>
     : element.scrollWidth > element.clientWidth + 1 &&
       getComputedStyle(element).textOverflow === "ellipsis";
 
-/** Titles the hovered cell with its full text while it truncates. Under a stretched link every hover lands on the link, so the title goes on the link and follows the cell under the pointer. */
+/** Titles the hovered cell with its full text while it truncates. Under a link's overlay every hover lands on the link, so the title goes on the link; a row link's title follows the cell under the pointer. */
 function titleHoveredCell(
   event: React.PointerEvent<HTMLElement>,
   text: (columnId: string) => string | undefined
@@ -1792,6 +1794,7 @@ function titleHoveredCell(
   const link = row.hasAttribute("data-stretched-link")
     ? target.closest<HTMLElement>("[data-row-link]")
     : null;
+  const cellLink = target.closest<HTMLElement>("[data-slot='cell-link']");
   const cell = link
     ? Array.from(row.children).find((child) => {
         const box = child.getBoundingClientRect();
@@ -1824,14 +1827,15 @@ function titleHoveredCell(
     if (link.title !== full) link.title = full;
     return;
   }
-  for (const part of parts)
-    if (part !== clipped && part.hasAttribute("data-cell-title")) {
+  const holder = cellLink ?? (clipped?.dataset.slot === "middle-truncate" ? undefined : clipped);
+  for (const part of cellLink ? [...parts, cellLink] : parts)
+    if ((part !== holder || !clipped) && part.hasAttribute("data-cell-title")) {
       part.removeAttribute("title");
       part.removeAttribute("data-cell-title");
     }
-  if (!clipped || clipped.dataset.slot === "middle-truncate" || clipped.title === full) return;
-  clipped.title = full;
-  clipped.setAttribute("data-cell-title", "");
+  if (!clipped || !holder || holder.title === full) return;
+  holder.title = full;
+  holder.setAttribute("data-cell-title", "");
 }
 
 function cellValue(value: React.ReactNode) {
