@@ -9,6 +9,7 @@ import { useIsMobile } from "../hooks/use-mobile";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { FrameScope } from "../lib/frame-context";
+import { ModalScrim, pressClosedMenu, ScrimStateContext } from "../lib/modal-scrim";
 import { splitOverlaySections } from "../lib/overlay-sections";
 import { useOwnedEscape } from "../lib/use-owned-escape";
 import { cn } from "../lib/utils";
@@ -130,6 +131,7 @@ function PopoverDrawer({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
+  onPointerDownOutside,
   ...props
 }: React.ComponentPropsWithRef<typeof DialogPrimitive.Content> & { open: boolean }) {
   const state = React.useContext(PopoverStateContext);
@@ -161,82 +163,86 @@ function PopoverDrawer({
     state?.setOpen(false);
   };
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={(next) => state?.setOpen(next)}>
-      <DialogPrimitive.Portal container={usePortalContainer()}>
-        <DialogPrimitive.Overlay
-          data-slot="popover-drawer-overlay"
-          className={cn("z-50", overlay.scrim)}
-        />
-        <DialogPrimitive.Content
-          data-slot="popover-drawer"
-          data-size="feed"
-          data-side="bottom"
-          data-dragging={drag > 0 || undefined}
-          aria-describedby={undefined}
-          {...props}
-          className={cn("z-50", menu.surface, overlay.sheet, menu.feedDrawer, className)}
-          style={drag ? { ...style, transform: `translateY(${drag}px)` } : style}
-          onOpenAutoFocus={(event) => {
-            onOpenAutoFocus?.(event);
-            if (event.defaultPrevented) return;
-            event.preventDefault();
-            (event.currentTarget as HTMLElement).focus();
-          }}
-          onCloseAutoFocus={(event) => {
-            onCloseAutoFocus?.(event);
-            if (event.defaultPrevented) return;
-            event.preventDefault();
-            state?.trigger.current?.focus();
-          }}
-          onPointerDown={(event) => {
-            onPointerDown?.(event);
-            if (event.defaultPrevented || event.button !== 0) return;
-            const target = event.target as HTMLElement;
-            if (
-              !target.closest('[data-slot="popover-drawer-grabber"], [data-slot="popover-header"]')
-            )
-              return;
-            swipe.current = {
-              id: event.pointerId,
-              y: event.clientY,
-              time: performance.now(),
-              dragging: false
-            };
-          }}
-          onPointerMove={(event) => {
-            onPointerMove?.(event);
-            const start = swipe.current;
-            if (!start || start.id !== event.pointerId) return;
-            const distance = event.clientY - start.y;
-            if (!start.dragging) {
-              if (Math.abs(distance) < swipeStart) return;
-              if (distance < 0) {
-                swipe.current = undefined;
+    <ScrimStateContext value={{ open, modal: true }}>
+      <DialogPrimitive.Root open={open} onOpenChange={(next) => state?.setOpen(next)}>
+        <DialogPrimitive.Portal container={usePortalContainer()}>
+          <ModalScrim data-slot="popover-drawer-overlay" className={cn("z-50", overlay.scrim)} />
+          <DialogPrimitive.Content
+            data-slot="popover-drawer"
+            data-cipher-layer=""
+            data-size="feed"
+            data-side="bottom"
+            data-dragging={drag > 0 || undefined}
+            aria-describedby={undefined}
+            {...props}
+            className={cn("z-50", menu.surface, overlay.sheet, menu.feedDrawer, className)}
+            style={drag ? { ...style, transform: `translateY(${drag}px)` } : style}
+            onOpenAutoFocus={(event) => {
+              onOpenAutoFocus?.(event);
+              if (event.defaultPrevented) return;
+              event.preventDefault();
+              (event.currentTarget as HTMLElement).focus();
+            }}
+            onCloseAutoFocus={(event) => {
+              onCloseAutoFocus?.(event);
+              if (event.defaultPrevented) return;
+              event.preventDefault();
+              state?.trigger.current?.focus();
+            }}
+            onPointerDownOutside={(event) => {
+              onPointerDownOutside?.(event);
+              if (pressClosedMenu()) event.preventDefault();
+            }}
+            onPointerDown={(event) => {
+              onPointerDown?.(event);
+              if (event.defaultPrevented || event.button !== 0) return;
+              const target = event.target as HTMLElement;
+              if (
+                !target.closest('[data-slot="popover-drawer-grabber"], [data-slot="popover-header"]')
+              )
+                return;
+              swipe.current = {
+                id: event.pointerId,
+                y: event.clientY,
+                time: performance.now(),
+                dragging: false
+              };
+            }}
+            onPointerMove={(event) => {
+              onPointerMove?.(event);
+              const start = swipe.current;
+              if (!start || start.id !== event.pointerId) return;
+              const distance = event.clientY - start.y;
+              if (!start.dragging) {
+                if (Math.abs(distance) < swipeStart) return;
+                if (distance < 0) {
+                  swipe.current = undefined;
+                  return;
+                }
+                start.dragging = true;
+                start.y = event.clientY;
+                start.time = performance.now();
+                event.currentTarget.setPointerCapture(event.pointerId);
                 return;
               }
-              start.dragging = true;
-              start.y = event.clientY;
-              start.time = performance.now();
-              event.currentTarget.setPointerCapture(event.pointerId);
-              return;
-            }
-            setDrag(Math.max(0, distance));
-          }}
-          onPointerUp={(event) => {
-            onPointerUp?.(event);
-            release(event.currentTarget, event.clientY);
-          }}
-          onPointerCancel={(event) => {
-            onPointerCancel?.(event);
-            swipe.current = undefined;
-            setDrag(0);
-          }}
-        >
-          <div data-slot="popover-drawer-grabber" className={menu.feedGrabber} aria-hidden />
-          <PopoverDrawerContext value>{children}</PopoverDrawerContext>
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+              setDrag(Math.max(0, distance));
+            }}
+            onPointerUp={(event) => {
+              onPointerUp?.(event);
+              release(event.currentTarget, event.clientY);
+            }}
+            onPointerCancel={(event) => {
+              onPointerCancel?.(event);
+              swipe.current = undefined;
+              setDrag(0);
+            }}
+          >
+            <div data-slot="popover-drawer-grabber" className={menu.feedGrabber} aria-hidden />
+            <PopoverDrawerContext value>{children}</PopoverDrawerContext>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </ScrimStateContext>
   );
 }
 

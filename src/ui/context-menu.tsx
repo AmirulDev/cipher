@@ -4,7 +4,12 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { MenuKindContext, rowActionClose, useInheritedModal } from "../lib/menu-kind";
+import {
+  MenuInLayerContext,
+  MenuKindContext,
+  rowActionClose,
+  useInheritedModal
+} from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { Icon } from "./icon";
@@ -35,7 +40,7 @@ function ContextMenu({
   const triggerNode = React.useRef<HTMLSpanElement | null>(null);
   const [localOpen, setLocalOpen] = React.useState(false);
   const open = openProp ?? localOpen;
-  const [insideModal, trackOpen] = useInheritedModal(openProp, undefined);
+  const [inheritedModal, trackOpen, inLayer] = useInheritedModal(modal, openProp, undefined);
   const changeOpen = (next: boolean) => {
     setLocalOpen(next);
     trackOpen(next);
@@ -55,13 +60,15 @@ function ContextMenu({
   return (
     <PressedSinceOpenContext value={pressedSinceOpen}>
       <TriggerNodeContext value={triggerNode}>
-        <ContextMenuPrimitive.Root
-          data-slot="context-menu"
-          {...props}
-          open={open}
-          modal={modal ?? insideModal}
-          onOpenChange={changeOpen}
-        />
+        <MenuInLayerContext value={inLayer}>
+          <ContextMenuPrimitive.Root
+            data-slot="context-menu"
+            {...props}
+            open={open}
+            modal={inheritedModal}
+            onOpenChange={changeOpen}
+          />
+        </MenuInLayerContext>
       </TriggerNodeContext>
     </PressedSinceOpenContext>
   );
@@ -163,11 +170,16 @@ function ContextMenuContent({
   collisionPadding = overlayCollisionPadding,
   onPointerDownCapture,
   onPointerUpCapture,
+  onCloseAutoFocus,
   ref,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
   const pressedSinceOpen = React.useContext(PressedSinceOpenContext);
   const insetRef = useMenuInset<HTMLDivElement>();
+  const inLayer = React.useContext(MenuInLayerContext);
+  const [focusedBeforeOpen] = React.useState(() =>
+    typeof document === "undefined" ? null : document.activeElement
+  );
   return (
     <ContextMenuPrimitive.Portal container={usePortalContainer()}>
       <ContextMenuPrimitive.Content
@@ -184,6 +196,14 @@ function ContextMenuContent({
         onPointerUpCapture={(event) => {
           onPointerUpCapture?.(event);
           if (pressedSinceOpen && !pressedSinceOpen.current) event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented || !inLayer) return;
+          event.preventDefault();
+          if (focusedBeforeOpen instanceof HTMLElement) {
+            focusedBeforeOpen.focus({ preventScroll: true });
+          }
         }}
       >
         <div

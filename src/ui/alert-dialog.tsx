@@ -10,6 +10,7 @@ import { Icon, type IconSource } from "./icon";
 import { Input } from "./input";
 
 import { FrameScope } from "../lib/frame-context";
+import { ModalScrim, ScrimStateContext } from "../lib/modal-scrim";
 import { OverlayPendingContext, useDismissGuard, useOverlayPending } from "../lib/overlay-pending";
 import { splitOverlaySections } from "../lib/overlay-sections";
 import { useToastFooterReserve } from "../lib/toast-footer-reserve";
@@ -65,12 +66,14 @@ function AlertDialog({
   );
   return (
     <OpeningContext value={opening}>
-      <AlertDialogPrimitive.Root
-        data-slot="alert-dialog"
-        open={open}
-        onOpenChange={setOpen}
-        {...props}
-      />
+      <ScrimStateContext value={{ open, modal: true }}>
+        <AlertDialogPrimitive.Root
+          data-slot="alert-dialog"
+          open={open}
+          onOpenChange={setOpen}
+          {...props}
+        />
+      </ScrimStateContext>
     </OpeningContext>
   );
 }
@@ -100,14 +103,9 @@ function AlertDialogPortal({
   );
 }
 
-function AlertDialogOverlay({
-  className,
-  ref,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
+function AlertDialogOverlay({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <AlertDialogPrimitive.Overlay
-      ref={ref}
+    <ModalScrim
       data-slot="alert-dialog-overlay"
       className={cn("z-50", overlay.scrim, className)}
       {...props}
@@ -197,6 +195,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         ref={escape.ref}
         data-slot="alert-dialog-content"
+        data-cipher-layer=""
         data-sections={sections ? "" : undefined}
         data-size={size}
         data-tone={tone}
