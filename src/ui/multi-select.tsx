@@ -194,6 +194,7 @@ export function MultiSelect({
     setReasonShown(value);
   };
   const prefix = React.useRef({ value: "", at: 0 });
+  const openedByKey = React.useRef(false);
   const list = React.useRef<HTMLDivElement>(null);
   const listInset = useMenuInset(list);
   const search = React.useRef<HTMLInputElement>(null);
@@ -395,6 +396,12 @@ export function MultiSelect({
         {...field}
         aria-label={label}
         aria-invalid={invalid || field["aria-invalid"] || undefined}
+        onKeyDown={() => {
+          openedByKey.current = true;
+        }}
+        onPointerDown={() => {
+          openedByKey.current = false;
+        }}
       >
         {trigger ? (
           React.cloneElement(trigger, {
@@ -475,6 +482,7 @@ export function MultiSelect({
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           (searchable ? search.current : list.current)?.focus();
+          if (openedByKey.current && activeKey) setReasonShown(activeKey);
         }}
         onKeyDown={keydown}
       >
