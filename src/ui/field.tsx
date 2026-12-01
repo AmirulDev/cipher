@@ -68,7 +68,7 @@ function FieldSet({
     <fieldset
       ref={setRef}
       data-slot="field-set"
-      className={cn("flex flex-col gap-4 data-[has-choice-group]:gap-3", className)}
+      className={cn("flex min-w-0 flex-col gap-4 data-[has-choice-group]:gap-3", className)}
       aria-labelledby={legend ? `${id}-legend` : undefined}
       aria-describedby={
         [describedBy, hasDescription ? `${id}-description` : undefined].filter(Boolean).join(" ") ||
