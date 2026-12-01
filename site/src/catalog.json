@@ -2616,6 +2616,10 @@
       {
         "title": "Header on paper under a notice band",
         "module": "table/band-stack"
+      },
+      {
+        "title": "Row action menu",
+        "module": "table/row-action-menu"
       }
     ]
   },

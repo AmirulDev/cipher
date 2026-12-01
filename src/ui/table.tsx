@@ -24,6 +24,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "./dropdown-menu";
 import { FieldError } from "./field";
@@ -918,41 +921,94 @@ function TableLoadingRows({
 export type RowAction = {
   label: string;
   icon: IconSource;
-  onSelect: () => void;
   disabledReason?: string;
   /** Shows the button's spinner and blocks it while the action runs. */
   loading?: boolean;
-};
+} & (
+  | { onSelect: () => void; menu?: never }
+  | {
+      /** Menu items the action opens instead of running onSelect, such as one item per environment. Inline it opens a menu from the button; folded into More or in RowContextMenu it is a submenu. */
+      menu: React.ReactNode;
+      onSelect?: never;
+    }
+);
 export type UpToThree<T> = readonly [] | readonly [T] | readonly [T, T] | readonly [T, T, T];
 export type RowActionList = UpToThree<RowAction>;
 
 const stop = (event: React.MouseEvent) => event.stopPropagation();
 
-function RowActionButton({ action, label }: { action: RowAction; label: string }) {
+const opensMenu = (action: RowAction) =>
+  action.menu !== undefined && !action.disabledReason && !action.loading;
+
+function RowActionButton({
+  action,
+  label,
+  defaultOpen
+}: {
+  action: RowAction;
+  label: string;
+  defaultOpen?: boolean;
+}) {
   const reason = action.disabledReason;
+  const button = (
+    <Button
+      variant="ghost"
+      size="icon-row"
+      iconOnly
+      disabledReason={reason}
+      loading={action.loading}
+      onClick={(event) => {
+        stop(event);
+        action.onSelect?.();
+      }}
+    >
+      <Icon icon={action.icon} />
+      <span className="sr-only">{`${action.label} for ${label}`}</span>
+    </Button>
+  );
+  if (!opensMenu(action))
+    return (
+      <Tooltip content={reason ? undefined : action.label}>
+        <span className={styles.tableRowActionSlot}>{button}</span>
+      </Tooltip>
+    );
   return (
-    <Tooltip content={reason ? undefined : action.label}>
-      <span className={styles.tableRowActionSlot}>
-        <Button
-          variant="ghost"
-          size="icon-row"
-          iconOnly
-          disabledReason={reason}
-          loading={action.loading}
-          onClick={(event) => {
-            stop(event);
-            action.onSelect();
-          }}
-        >
+    <DropdownMenu defaultOpen={defaultOpen}>
+      <Tooltip content={action.label}>
+        <span className={styles.tableRowActionSlot}>
+          <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+        </span>
+      </Tooltip>
+      <DropdownMenuContent align="end">{action.menu}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function RowActionItem({ action }: { action: RowAction }) {
+  if (opensMenu(action))
+    return (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
           <Icon icon={action.icon} />
-          <span className="sr-only">{`${action.label} for ${label}`}</span>
-        </Button>
-      </span>
-    </Tooltip>
+          {action.label}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>{action.menu}</DropdownMenuSubContent>
+      </DropdownMenuSub>
+    );
+  return (
+    <DropdownMenuItem
+      disabled={Boolean(action.disabledReason) || action.loading}
+      description={action.disabledReason}
+      onSelect={action.onSelect}
+    >
+      <Icon icon={action.icon} />
+      {action.label}
+    </DropdownMenuItem>
   );
 }
 
 const ROW_REST_MS = 120;
+const MORE = -1;
 const menuOpenKeys = new Set(["Enter", " ", "ArrowDown"]);
 const groupButtons = (node: HTMLElement | null) =>
   Array.from(node?.querySelectorAll("button") ?? []);
@@ -1018,15 +1074,7 @@ function RowActions({
   const menu = foldable ? (
     <>
       {inlineActions.map((action) => (
-        <DropdownMenuItem
-          key={action.label}
-          disabled={Boolean(action.disabledReason) || action.loading}
-          description={action.disabledReason}
-          onSelect={action.onSelect}
-        >
-          <Icon icon={action.icon} />
-          {action.label}
-        </DropdownMenuItem>
+        <RowActionItem key={action.label} action={action} />
       ))}
       {showMore && <DropdownMenuSeparator />}
       {showMore && moreMenu}
@@ -1036,7 +1084,7 @@ function RowActions({
   );
   const menuDisabledReason = foldable ? undefined : moreDisabledReason;
   const [live, setLive] = React.useState(!lazy || Boolean(open || defaultOpen));
-  const [openOnMount, setOpenOnMount] = React.useState(false);
+  const [openOnMount, setOpenOnMount] = React.useState<number>();
   const group = React.useRef<HTMLDivElement | null>(null);
   const restoreFocus = React.useRef(-1);
   if (!live && (!lazy || open || inline.some((action) => action.loading))) setLive(true);
@@ -1081,6 +1129,9 @@ function RowActions({
       node.removeEventListener("pointerenter", enterActions);
     };
   }, [live]);
+  React.useEffect(() => {
+    if (live && openOnMount !== undefined) setOpenOnMount(undefined);
+  }, [live, openOnMount]);
   React.useLayoutEffect(() => {
     const index = restoreFocus.current;
     restoreFocus.current = -1;
@@ -1089,24 +1140,47 @@ function RowActions({
   }, [live]);
 
   if (!live) {
-    const openMenu = () => {
-      setOpenOnMount(true);
+    const openMenu = (index: number) => {
+      setOpenOnMount(index);
       setLive(true);
-      onOpenChange?.(true);
+      if (index === MORE) onOpenChange?.(true);
     };
+    const menuTrigger = (index: number) => ({
+      "data-slot": "dropdown-menu-trigger",
+      "aria-haspopup": "menu" as const,
+      "aria-expanded": false,
+      onClick: stop,
+      onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.button !== 0 || event.ctrlKey) return;
+        event.preventDefault();
+        openMenu(index);
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => {
+        if (!menuOpenKeys.has(event.key)) return;
+        event.preventDefault();
+        restoreFocus.current = groupButtons(group.current).indexOf(event.currentTarget);
+        openMenu(index);
+      }
+    });
     return (
       <TableRowActions ref={setGroup} className={className} {...props}>
-        {inline.map((action) => (
+        {inline.map((action, index) => (
           <span key={action.label} className={styles.tableRowActionSlot}>
             <IdleRowButton
               disabledReason={action.disabledReason}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={(event) => {
-                stop(event);
-                restoreFocus.current = groupButtons(group.current).indexOf(event.currentTarget);
-                setLive(true);
-                if (!action.disabledReason) action.onSelect();
-              }}
+              {...(opensMenu(action)
+                ? menuTrigger(index)
+                : {
+                    onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
+                    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+                      stop(event);
+                      restoreFocus.current = groupButtons(group.current).indexOf(
+                        event.currentTarget
+                      );
+                      setLive(true);
+                      if (!action.disabledReason) action.onSelect?.();
+                    }
+                  })}
             >
               <Icon icon={action.icon} />
               <span className="sr-only">{`${action.label} for ${label}`}</span>
@@ -1116,24 +1190,10 @@ function RowActions({
         {menu !== undefined && (
           <span className={styles.tableRowActionSlot}>
             <IdleRowButton
-              data-slot="dropdown-menu-trigger"
+              {...menuTrigger(MORE)}
               disabled={Boolean(menuDisabledReason)}
               data-disabled={menuDisabledReason ? "" : undefined}
-              aria-haspopup="menu"
-              aria-expanded={false}
               aria-description={menuDisabledReason}
-              onClick={stop}
-              onPointerDown={(event) => {
-                if (event.button !== 0 || event.ctrlKey) return;
-                event.preventDefault();
-                openMenu();
-              }}
-              onKeyDown={(event) => {
-                if (!menuOpenKeys.has(event.key)) return;
-                event.preventDefault();
-                restoreFocus.current = groupButtons(group.current).indexOf(event.currentTarget);
-                openMenu();
-              }}
             >
               <Icon name="more" data-button-icon="" />
               <span className="sr-only">{`${menuLabel} for ${label}`}</span>
@@ -1145,13 +1205,18 @@ function RowActions({
   }
   return (
     <TableRowActions ref={setGroup} className={className} {...props}>
-      {inline.map((action) => (
-        <RowActionButton key={action.label} action={action} label={label} />
+      {inline.map((action, index) => (
+        <RowActionButton
+          key={action.label}
+          action={action}
+          label={label}
+          defaultOpen={openOnMount === index}
+        />
       ))}
       {menu !== undefined && (
         <DropdownMenu
           open={open}
-          defaultOpen={defaultOpen || openOnMount}
+          defaultOpen={defaultOpen || openOnMount === MORE}
           onOpenChange={onOpenChange}
         >
           <Tooltip content={menuDisabledReason ?? menuLabel}>
@@ -1246,15 +1311,7 @@ function RowContextMenu({
           }}
         >
           {inline.map((action) => (
-            <DropdownMenuItem
-              key={action.label}
-              disabled={Boolean(action.disabledReason) || action.loading}
-              description={action.disabledReason}
-              onSelect={action.onSelect}
-            >
-              <Icon icon={action.icon} />
-              {action.label}
-            </DropdownMenuItem>
+            <RowActionItem key={action.label} action={action} />
           ))}
           {inline.length > 0 && showMenu && <DropdownMenuSeparator />}
           {showMenu && menu}
