@@ -4,7 +4,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { useInheritedModal, useMenuPrimitive } from "../lib/menu-kind";
+import { rowActionClose, useInheritedModal, useMenuPrimitive } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
@@ -127,8 +127,6 @@ type DropdownMenuItemAction = {
   onSelect: (event: React.MouseEvent<HTMLButtonElement>) => void;
 };
 
-const ITEM_SELECT = "menu.itemSelect";
-
 const moveFromAction = (event: React.KeyboardEvent<HTMLButtonElement>) => {
   const button = event.currentTarget;
   const row = button.parentElement?.previousElementSibling as HTMLElement | null;
@@ -158,12 +156,11 @@ function useRowActions(
     onPointerLeave?: React.PointerEventHandler<HTMLDivElement>;
   }
 ) {
-  const closing = React.useRef(false);
   const [actionFocused, setActionFocused] = React.useState(false);
   const rowProps = {
     ...(actionFocused && { "data-highlighted": "" }),
     onClick: (event: React.MouseEvent<HTMLDivElement>) => {
-      if (!closing.current) onClick?.(event);
+      if (!rowActionClose.active) onClick?.(event);
     },
     onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
       onKeyDown?.(event);
@@ -229,13 +226,10 @@ function useRowActions(
                   ?.previousElementSibling as HTMLElement | null;
                 const view = event.currentTarget.ownerDocument.defaultView;
                 const stayOnPage = (click: Event) => click.preventDefault();
-                const skipSelect = (select: Event) => select.stopImmediatePropagation();
                 view?.addEventListener("click", stayOnPage);
-                row?.addEventListener(ITEM_SELECT, skipSelect, { capture: true });
-                closing.current = true;
+                rowActionClose.active = true;
                 row?.click();
-                closing.current = false;
-                row?.removeEventListener(ITEM_SELECT, skipSelect, { capture: true });
+                rowActionClose.active = false;
                 view?.removeEventListener("click", stayOnPage);
               }}
             >
@@ -247,7 +241,7 @@ function useRowActions(
     ) : (
       item
     );
-  return { closing, rowProps, wrap };
+  return { rowProps, wrap };
 }
 
 function DropdownMenuItem({
@@ -301,7 +295,7 @@ function DropdownMenuItem({
         aria-disabled={reason ? true : props["aria-disabled"]}
         aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
         onClickCapture={(event) => {
-          if (reason && !rowActions.closing.current) {
+          if (reason && !rowActionClose.active) {
             event.preventDefault();
             event.stopPropagation();
             return;
@@ -317,6 +311,7 @@ function DropdownMenuItem({
           onAuxClickCapture?.(event);
         }}
         onSelect={(event) => {
+          if (rowActionClose.active) return;
           if (reason) {
             event.preventDefault();
             return;
@@ -348,6 +343,7 @@ function DropdownMenuCheckboxItem({
   children,
   description,
   checked,
+  onCheckedChange,
   inset,
   actions,
   onSelect,
@@ -376,7 +372,11 @@ function DropdownMenuCheckboxItem({
       checked={checked}
       {...props}
       {...rowActions.rowProps}
+      onCheckedChange={(next) => {
+        if (!rowActionClose.active) onCheckedChange?.(next);
+      }}
       onSelect={(event) => {
+        if (rowActionClose.active) return;
         onSelect?.(event);
         if (!closeOnSelect) event.preventDefault();
       }}
@@ -394,10 +394,20 @@ DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";
 
 function DropdownMenuRadioGroup({
   ref,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
   const Primitive = useMenuPrimitive();
-  return <Primitive.RadioGroup ref={ref} data-slot="dropdown-menu-radio-group" {...props} />;
+  return (
+    <Primitive.RadioGroup
+      ref={ref}
+      data-slot="dropdown-menu-radio-group"
+      {...props}
+      onValueChange={(value) => {
+        if (!rowActionClose.active) onValueChange?.(value);
+      }}
+    />
+  );
 }
 DropdownMenuRadioGroup.displayName = "DropdownMenuRadioGroup";
 
@@ -433,6 +443,7 @@ function DropdownMenuRadioItem({
       {...props}
       {...rowActions.rowProps}
       onSelect={(event) => {
+        if (rowActionClose.active) return;
         onSelect?.(event);
         if (!closeOnSelect) event.preventDefault();
       }}

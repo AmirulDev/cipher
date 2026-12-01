@@ -4,7 +4,7 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
 
 import { ListHighlight } from "../lib/list-highlight";
-import { MenuKindContext, useInheritedModal } from "../lib/menu-kind";
+import { MenuKindContext, rowActionClose, useInheritedModal } from "../lib/menu-kind";
 import { cn } from "../lib/utils";
 import { DropdownMenuItem } from "./dropdown-menu";
 import { Icon } from "./icon";
@@ -141,10 +141,18 @@ function ContextMenuSub({ ...props }: React.ComponentProps<typeof ContextMenuPri
 
 function ContextMenuRadioGroup({
   ref,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>) {
   return (
-    <ContextMenuPrimitive.RadioGroup ref={ref} data-slot="context-menu-radio-group" {...props} />
+    <ContextMenuPrimitive.RadioGroup
+      ref={ref}
+      data-slot="context-menu-radio-group"
+      {...props}
+      onValueChange={(value) => {
+        if (!rowActionClose.active) onValueChange?.(value);
+      }}
+    />
   );
 }
 ContextMenuRadioGroup.displayName = "ContextMenuRadioGroup";

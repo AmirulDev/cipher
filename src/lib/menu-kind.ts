@@ -38,3 +38,6 @@ export const useMenuPrimitive = () =>
   (React.useContext(MenuKindContext) === "context"
     ? ContextMenuPrimitive
     : DropdownMenuPrimitive) as typeof DropdownMenuPrimitive;
+
+/** True while a row action closes its menu through the row's select path, so the row's own handlers and a radio group's value change skip that synthetic select. */
+export const rowActionClose = { active: false };
