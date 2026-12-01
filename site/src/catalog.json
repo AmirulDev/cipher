@@ -796,6 +796,18 @@
     ]
   },
   {
+    "id": "time-input",
+    "title": "Time input",
+    "summary": "Enter a time of day as hour and minute segments, in the locale's 12 or 24-hour clock.",
+    "group": "Forms",
+    "examples": [
+      {
+        "title": "States",
+        "module": "time-input/default"
+      }
+    ]
+  },
+  {
     "id": "event-calendar",
     "title": "Event calendar",
     "summary": "Dated events on a month grid, with a list for busy days.",
