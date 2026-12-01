@@ -27,7 +27,9 @@ import {
   PopoverTrigger
 } from "../ui/popover";
 import { Select } from "../ui/select";
+import { Icon } from "../ui/icon";
 import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
+import { Tooltip } from "../ui/tooltip";
 
 import styles from "./filter-bar.module.css";
 
@@ -116,6 +118,41 @@ export type FilterBarProps = {
   query?: React.ReactNode;
   /** For editor batched: called with the editor's filters each time a row changes, before Apply, and with null when the editor closes. Rows without a field or values are left out. Use it to build fields from the draft, such as the options of one field that depend on another field's pick. */
   onDraftChange?: (draft: FilterBarFilter[] | null) => void;
+  /** A message per field key for a filter that applies but needs attention, such as one the server ignores until another filter is set. Its chip takes the warn tone with a warning glyph and shows the message in a tooltip and as its description, and its row in the batched editor shows the message. Pass the same warnings to a QueryInput in query. */
+  warnings?: Readonly<Partial<Record<string, string>>>;
+};
+
+const ChipTrigger = ({
+  warning,
+  ref,
+  ...props
+}: React.ComponentProps<typeof Button> & { warning?: string }) => {
+  const id = React.useId();
+  const [open, setOpen] = React.useState(false);
+  if (open && !warning) setOpen(false);
+  return (
+    <Tooltip
+      content={warning || props["aria-label"]}
+      open={open}
+      onOpenChange={(next) => setOpen(next && Boolean(warning))}
+    >
+      <Button
+        ref={ref}
+        {...props}
+        icon={warning ? "alert" : undefined}
+        aria-describedby={
+          [props["aria-describedby"], warning && id].filter(Boolean).join(" ") || undefined
+        }
+      >
+        {props.children}
+        {warning && (
+          <span id={id} hidden>
+            {warning}
+          </span>
+        )}
+      </Button>
+    </Tooltip>
+  );
 };
 
 const isoDate = (date: Date) =>
@@ -334,6 +371,7 @@ const EditorRow = ({
   fields,
   taken,
   options,
+  warning,
   onPick,
   onChange,
   onRemove,
@@ -343,6 +381,7 @@ const EditorRow = ({
   fields: readonly FilterBarField[];
   taken: readonly string[];
   options: (field: FilterBarChoiceField) => readonly FilterBarOption[];
+  warning?: string;
   onPick: (field: FilterBarChoiceField, values: string[]) => void;
   onChange: (patch: Partial<Row>) => void;
   onRemove: () => void;
@@ -460,6 +499,12 @@ const EditorRow = ({
       <Button variant="ghost" icon="x" iconOnly onClick={onRemove}>
         {field ? `Remove ${field.label} filter` : "Remove filter"}
       </Button>
+      {warning && (
+        <p className={styles.editorWarning}>
+          <Icon name="alert" className="cipher-lead-line" />
+          {warning}
+        </p>
+      )}
     </li>
   );
 };
@@ -483,7 +528,8 @@ export const FilterBar = ({
   onRevert,
   saveAction,
   query,
-  onDraftChange
+  onDraftChange,
+  warnings
 }: FilterBarProps) => {
   const [uncontrolled, setUncontrolled] = React.useState<readonly FilterBarFilter[]>([]);
   const value = valueProp ?? uncontrolled;
@@ -754,6 +800,7 @@ export const FilterBar = ({
         </span>
       </>
     );
+    const warning = warnings?.[field.key] || undefined;
     const name = `${field.label} ${text.verb} ${text.value}${changed ? ", edited" : ""}`;
     const register = (node: HTMLButtonElement | null) => {
       if (node) triggers.current.set(field.key, node);
@@ -762,22 +809,29 @@ export const FilterBar = ({
     let picker: React.ReactNode;
     if (batched)
       picker = (
-        <Button
+        <ChipTrigger
           ref={register}
           variant="outline"
+          warning={warning}
           aria-label={name}
           aria-haspopup="dialog"
           aria-expanded={editing?.from === field.key}
           onClick={(event) => openEditor(event.currentTarget, field.key, field.key, false)}
         >
           {content}
-        </Button>
+        </ChipTrigger>
       );
     else {
       const trigger = (
-        <Button ref={register} variant="outline" iconRight="chev-down" aria-label={name}>
+        <ChipTrigger
+          ref={register}
+          variant="outline"
+          iconRight="chev-down"
+          warning={warning}
+          aria-label={name}
+        >
           {content}
-        </Button>
+        </ChipTrigger>
       );
       const isOpen = open === field.key;
       const openChange = (next: boolean) => changeOpen(field.key, next);
@@ -896,7 +950,12 @@ export const FilterBar = ({
         );
     }
     return (
-      <li key={field.key} className={styles.chip} data-changed={changed || undefined}>
+      <li
+        key={field.key}
+        className={styles.chip}
+        data-changed={changed || undefined}
+        data-warning={warning ? "" : undefined}
+      >
         <ButtonGroup label={`${field.label} filter`}>
           {picker}
           <Button
@@ -925,7 +984,7 @@ export const FilterBar = ({
       : shown.length > 0 &&
         !query && (
           <Button
-            variant="link"
+            variant="ghost"
             onClick={() => {
               setDraft(null);
               setOpen(null);
@@ -1056,6 +1115,7 @@ export const FilterBar = ({
                   fields={fields}
                   taken={taken}
                   options={choiceOptions}
+                  warning={(row.field && warnings?.[row.field]) || undefined}
                   onPick={(field, values) => {
                     if (field.onSearch)
                       remember([

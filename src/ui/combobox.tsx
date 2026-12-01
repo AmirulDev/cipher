@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { useDiscardChangesGuard } from "../hooks/use-discard-changes-guard";
 import { useDescendantFlags } from "../lib/descendant-flags";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { ListHighlight } from "../lib/list-highlight";
 import { type OptionCreateHandler, useOptionCreation } from "../lib/use-option-creation";
 import { cn, titleIfClamped } from "../lib/utils";
@@ -180,12 +180,14 @@ export function Combobox({
   const inlineCreate = creationConfig?.mode === "inline" ? creationConfig.onCreate : onCreate;
   const creationBlocked = creationConfig?.disabledReason || undefined;
   const field = useFieldControlAttributes(props);
+  const fieldEdit = useFieldEdit();
   const [internal, setInternal] = React.useState<string | string[]>(
     props.defaultValue ?? (props.multiple ? [] : "")
   );
   const current = props.value === undefined ? internal : props.value;
   const selected = Array.isArray(current) ? current : current ? [current] : [];
   const apply = (next: string[]) => {
+    fieldEdit();
     if (props.multiple) {
       if (props.value === undefined) setInternal(next);
       props.onChange?.(next);
@@ -442,7 +444,9 @@ export function Combobox({
           </span>
         )}
         {selectedOption?.badge === undefined ? (
-          <span>{selectedOption?.label ?? (selected[0] || placeholder)}</span>
+          <span data-slot="combobox-value">
+            {selectedOption?.label ?? (selected[0] || placeholder)}
+          </span>
         ) : (
           <span className={controlStyles.triggerValue}>
             <span

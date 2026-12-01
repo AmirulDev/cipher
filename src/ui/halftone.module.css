@@ -15,10 +15,13 @@
 .halftone[data-tone="ink"] {
   color: var(--cipher-ink);
 }
+.layer,
 .halftone svg {
   position: absolute;
   inset: 0;
   display: block;
+}
+.halftone svg {
   fill: currentColor;
 }
 .rest {
@@ -43,6 +46,7 @@
 }
 .ambient {
   animation: shimmer var(--halftone-wave) ease-in-out infinite;
+  will-change: opacity;
 }
 @keyframes shimmer {
   0%,
@@ -63,6 +67,7 @@
   }
   .ambient {
     animation: none;
+    will-change: auto;
   }
 }
 :has(> .halftone) {

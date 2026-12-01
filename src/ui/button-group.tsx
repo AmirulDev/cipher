@@ -29,7 +29,8 @@ const groupFlags = { "data-has-group": ':scope > [data-slot="button-group"]' };
 const groupWatch = {
   subtree: false,
   marks: {
-    "data-between-outlines": `:scope > [data-variant="outline"] + .${controlStyles.groupSeparator}:has(+ [data-variant="outline"])`
+    "data-between-outlines": `:scope > [data-variant="outline"] + .${controlStyles.groupSeparator}:has(+ [data-variant="outline"])`,
+    "data-seam": `:scope > :not(:first-child, .${controlStyles.groupSeparator}, .${controlStyles.groupSeparator} + *), :scope > [data-variant="outline"] + .${controlStyles.groupSeparator}:has(+ [data-variant="outline"]) + *`
   }
 };
 
