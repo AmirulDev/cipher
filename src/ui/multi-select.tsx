@@ -169,7 +169,7 @@ export function MultiSelect({
     if (disabled && next) return;
     creation.cancel();
     setOpen(next);
-    setReasonShown(false);
+    setReasonShown("");
     if (next || !query) return;
     setQuery("");
     onSearch?.("");
@@ -187,10 +187,10 @@ export function MultiSelect({
     if (canCreate && !creating && !loading && !disabled) creation.create(query.trim());
   };
   const [active, setActiveValue] = React.useState("");
-  const [reasonShown, setReasonShown] = React.useState(false);
+  const [reasonShown, setReasonShown] = React.useState("");
   const setActive = (value: string) => {
     setActiveValue(value);
-    setReasonShown(Boolean(value));
+    setReasonShown(value);
   };
   const prefix = React.useRef({ value: "", at: 0 });
   const list = React.useRef<HTMLDivElement>(null);
@@ -321,6 +321,7 @@ export function MultiSelect({
   };
   const keydown = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape") setReasonShown("");
     if (
       event.target instanceof Element &&
       event.target.closest('[data-slot="multi-select-footer"]')
@@ -571,7 +572,7 @@ export function MultiSelect({
                         if (!option.disabled) setActive(option.value);
                       }}
                       onPointerLeave={() => {
-                        if (reason) setReasonShown(false);
+                        if (reason) setReasonShown("");
                       }}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => toggle(option)}
@@ -623,7 +624,7 @@ export function MultiSelect({
                     <Tooltip
                       key={option.value}
                       content={reason}
-                      open={reasonShown && activeKey === option.value}
+                      open={reasonShown === option.value && activeKey === option.value}
                     >
                       {row}
                     </Tooltip>
