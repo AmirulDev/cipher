@@ -4,22 +4,25 @@ import { DismissableLayer, Presence, useComposedRefs } from "radix-ui/internal";
 /** Whether the nearest Dialog, Sheet or AlertDialog root is open and modal, so its scrim knows when to show. */
 export const ScrimStateContext = React.createContext({ open: false, modal: false });
 
+/** For a surface that portals outside its modal layer, such as a popover, so menus in it do not count on that layer to hold them modal. */
+export const outsideModalLayer = { open: false, modal: false };
+
 const LOCK_ATTRIBUTE = "data-cipher-modal";
 const MENU_ATTRIBUTE = "data-cipher-menu-open";
 let locks = 0;
 let pendingRelease: MutationObserver | null = null;
-let menus = 0;
+const heldLayers = new Map<Element, number>();
 let menuOpenAtPointerDown = false;
 const notePointerDown = () => {
-  menuOpenAtPointerDown = menus > 0;
+  menuOpenAtPointerDown = heldLayers.size > 0;
 };
 
 /**
  * Holds the page lock while a modal scrim is mounted. Radix's scroll lock injects a stylesheet and its
  * pointer lock writes `pointer-events: none` to the body, and each restyles the whole document on open
  * and again on close. The scrim covers the page, so the lock is one attribute on the root that a static
- * rule in base.css matches: it overrides the body pointer lock and hides document overflow when the
- * document scrolls, keeping its scrollbar gutter so nothing shifts.
+ * rule in base.css matches: it overrides the body pointer lock and hides document overflow, keeping a
+ * classic scrollbar's gutter so nothing shifts.
  */
 function lockPage() {
   locks += 1;
@@ -28,9 +31,7 @@ function lockPage() {
   const root = document.documentElement;
   if (root.hasAttribute(LOCK_ATTRIBUTE)) return;
   document.addEventListener("pointerdown", notePointerDown, true);
-  const scrolls = root.scrollHeight > root.clientHeight;
-  const gutter = scrolls && window.innerWidth > root.clientWidth;
-  root.setAttribute(LOCK_ATTRIBUTE, gutter ? "gutter" : scrolls ? "scroll" : "");
+  root.setAttribute(LOCK_ATTRIBUTE, window.innerWidth > root.clientWidth ? "gutter" : "");
 }
 
 function unlockPage() {
@@ -54,15 +55,26 @@ function unlockPage() {
 
 /**
  * A menu inside a modal layer stays non-modal, because a modal menu brings Radix's scroll lock back,
- * and acts modal through the layer instead: while it is open the layer content ignores the pointer, so
- * a press anywhere outside the menu lands on the scrim, and the layer does not dismiss for that press.
+ * and acts modal through the layers open when it opened instead: while it is open their content
+ * ignores the pointer, so a press anywhere outside the menu lands on a scrim, and the layer does not
+ * dismiss for that press. A layer opened above the menu later stays interactive.
  */
 export function holdMenuInModal() {
-  menus += 1;
-  if (menus === 1) document.documentElement.setAttribute(MENU_ATTRIBUTE, "");
+  const layers = [...document.querySelectorAll("[data-cipher-layer]")];
+  for (const layer of layers) {
+    heldLayers.set(layer, (heldLayers.get(layer) ?? 0) + 1);
+    layer.setAttribute(MENU_ATTRIBUTE, "");
+  }
   return () => {
-    menus -= 1;
-    if (menus === 0) document.documentElement.removeAttribute(MENU_ATTRIBUTE);
+    for (const layer of layers) {
+      const count = (heldLayers.get(layer) ?? 1) - 1;
+      if (count > 0) {
+        heldLayers.set(layer, count);
+        continue;
+      }
+      heldLayers.delete(layer);
+      layer.removeAttribute(MENU_ATTRIBUTE);
+    }
   };
 }
 
@@ -71,10 +83,17 @@ export const pressClosedMenu = () => menuOpenAtPointerDown;
 
 function ScrimNode({ ref, style, ...props }: React.ComponentProps<"div">) {
   const open = React.useContext(ScrimStateContext).open;
-  const composedRef = useComposedRefs(ref, DismissableLayer.useDismissableLayerSurface());
+  const node = React.useRef<HTMLDivElement>(null);
+  const composedRef = useComposedRefs(ref, DismissableLayer.useDismissableLayerSurface(), node);
   React.useLayoutEffect(() => {
     lockPage();
-    return unlockPage;
+    const scrim = node.current;
+    const block = (event: WheelEvent) => event.preventDefault();
+    scrim?.addEventListener("wheel", block, { passive: false });
+    return () => {
+      scrim?.removeEventListener("wheel", block);
+      unlockPage();
+    };
   }, []);
   return (
     <div

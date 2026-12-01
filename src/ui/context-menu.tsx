@@ -25,6 +25,8 @@ import menu from "./menu.module.css";
  */
 const PressedSinceOpenContext = React.createContext<React.RefObject<boolean> | null>(null);
 
+const FocusBeforeOpenContext = React.createContext<React.RefObject<Element | null> | null>(null);
+
 const TriggerNodeContext = React.createContext<React.RefObject<HTMLSpanElement | null> | null>(
   null
 );
@@ -41,7 +43,9 @@ function ContextMenu({
   const [localOpen, setLocalOpen] = React.useState(false);
   const open = openProp ?? localOpen;
   const [inheritedModal, trackOpen, inLayer] = useInheritedModal(modal, openProp, undefined);
+  const focusBeforeOpen = React.useRef<Element | null>(null);
   const changeOpen = (next: boolean) => {
+    if (next) focusBeforeOpen.current = document.activeElement;
     setLocalOpen(next);
     trackOpen(next);
     onOpenChange?.(next);
@@ -61,13 +65,15 @@ function ContextMenu({
     <PressedSinceOpenContext value={pressedSinceOpen}>
       <TriggerNodeContext value={triggerNode}>
         <MenuInLayerContext value={inLayer}>
-          <ContextMenuPrimitive.Root
-            data-slot="context-menu"
-            {...props}
-            open={open}
-            modal={inheritedModal}
-            onOpenChange={changeOpen}
-          />
+          <FocusBeforeOpenContext value={focusBeforeOpen}>
+            <ContextMenuPrimitive.Root
+              data-slot="context-menu"
+              {...props}
+              open={open}
+              modal={inheritedModal}
+              onOpenChange={changeOpen}
+            />
+          </FocusBeforeOpenContext>
         </MenuInLayerContext>
       </TriggerNodeContext>
     </PressedSinceOpenContext>
@@ -177,9 +183,7 @@ function ContextMenuContent({
   const pressedSinceOpen = React.useContext(PressedSinceOpenContext);
   const insetRef = useMenuInset<HTMLDivElement>();
   const inLayer = React.useContext(MenuInLayerContext);
-  const [focusedBeforeOpen] = React.useState(() =>
-    typeof document === "undefined" ? null : document.activeElement
-  );
+  const focusBeforeOpen = React.useContext(FocusBeforeOpenContext);
   return (
     <ContextMenuPrimitive.Portal container={usePortalContainer()}>
       <ContextMenuPrimitive.Content
@@ -201,9 +205,8 @@ function ContextMenuContent({
           onCloseAutoFocus?.(event);
           if (event.defaultPrevented || !inLayer) return;
           event.preventDefault();
-          if (focusedBeforeOpen instanceof HTMLElement) {
-            focusedBeforeOpen.focus({ preventScroll: true });
-          }
+          const previous = focusBeforeOpen?.current;
+          if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
         }}
       >
         <div

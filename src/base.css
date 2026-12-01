@@ -761,14 +761,13 @@
 html[data-cipher-modal] body {
   pointer-events: auto !important;
 }
-html[data-cipher-modal="scroll"],
-html[data-cipher-modal="gutter"] {
+html[data-cipher-modal] {
   overflow: hidden;
 }
 html[data-cipher-modal="gutter"] {
   scrollbar-gutter: stable;
 }
-html[data-cipher-menu-open] [data-cipher-layer] {
+[data-cipher-layer][data-cipher-menu-open] {
   pointer-events: none !important;
 }
 
