@@ -82,7 +82,13 @@ export function NameLine({
           ref={nameRef}
           className={styles.name}
           onPointerEnter={
-            props.title === undefined ? (event) => titleIfClamped(event.currentTarget) : undefined
+            props.title === undefined
+              ? (event) => {
+                  const name = event.currentTarget;
+                  if (!(name.querySelector("[data-row-link]") && name.closest("[data-stretched-link]")))
+                    titleIfClamped(name);
+                }
+              : undefined
           }
         >
           {children}
