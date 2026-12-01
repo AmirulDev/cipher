@@ -213,6 +213,7 @@ function DateRangePanel({
         <Calendar
           mode="range"
           autoFocus
+          captionLayout="dropdown"
           aria-label="Date range"
           locale={locale}
           numberOfMonths={numberOfMonths}

@@ -47,6 +47,9 @@ function disabledBounds(disabled: React.ComponentProps<typeof DayPicker>["disabl
   return bounds;
 }
 
+/** How many years either side of today a year dropdown offers when nothing else bounds it. */
+const YEAR_SPAN = 100;
+
 function Calendar({
   className,
   classNames,
@@ -62,6 +65,8 @@ function Calendar({
 }) {
   const defaultClassNames = getDefaultClassNames();
   const bounds = disabledBounds(props.disabled);
+  const yearDropdown = captionLayout === "dropdown" || captionLayout === "dropdown-years";
+  const thisYear = (props.today ?? new Date()).getFullYear();
 
   return (
     <DayPicker
@@ -109,7 +114,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-(--cell-radius)",
+          "relative flex h-full items-center rounded-(--cell-radius) px-(--cipher-space-4) hover:bg-[color:var(--cipher-hover)]",
           controlStyles.focusOutlineWithin,
           defaultClassNames.dropdown_root
         ),
@@ -194,8 +199,16 @@ function Calendar({
         ...components
       }}
       {...props}
-      startMonth={props.startMonth ?? bounds.before}
-      endMonth={props.endMonth ?? bounds.after}
+      startMonth={
+        props.startMonth ??
+        bounds.before ??
+        (yearDropdown ? new Date(thisYear - YEAR_SPAN, 0) : undefined)
+      }
+      endMonth={
+        props.endMonth ??
+        bounds.after ??
+        (yearDropdown ? new Date(thisYear + YEAR_SPAN, 11) : undefined)
+      }
     />
   );
 }
