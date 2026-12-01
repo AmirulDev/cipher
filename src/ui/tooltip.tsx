@@ -377,6 +377,7 @@ function SharedTooltipHost({ store }: { store: SharedStore }) {
           side={entry.side}
           align={entry.align}
           sticky={rowEntries ? "always" : undefined}
+          style={{ pointerEvents: "none" }}
         >
           {rowEntries ? (
             <span className={cn(menu.tooltipText, menu.tooltipLines)}>
@@ -534,7 +535,7 @@ function Tooltip({
             side={side}
             align={align}
             data-has-kbd={shortcut ? "" : undefined}
-            style={disableHoverableContent ? { pointerEvents: "none" } : undefined}
+            style={{ pointerEvents: disableHoverableContent ? "none" : "auto" }}
           >
             <span className={menu.tooltipText}>{content}</span>
             {shortcut && <Kbd>{shortcut}</Kbd>}

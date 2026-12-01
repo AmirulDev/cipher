@@ -48,6 +48,7 @@ const SelectRootContext = React.createContext<{
   disabledReason?: string;
   setTriggerReason?: (reason: string | undefined) => void;
   blockValue?: (value: string) => () => void;
+  value?: string;
 }>({
   open: false
 });
@@ -150,7 +151,15 @@ function Select({
       disabled={reason ? undefined : disabled}
       {...props}
     >
-      <SelectRootContext value={{ open, disabledReason: reason, setTriggerReason, blockValue }}>
+      <SelectRootContext
+        value={{
+          open,
+          disabledReason: reason,
+          setTriggerReason,
+          blockValue,
+          value: valueProp ?? localValue
+        }}
+      >
         <SelectSettingsContext value={{ wrap: wrap ?? false }}>
           {options ? (
             <>
@@ -418,6 +427,7 @@ function SelectItem({
   disabledReason,
   onFocus,
   onClick,
+  onPointerDown,
   onPointerUp,
   onKeyDown,
   "aria-describedby": describedBy,
@@ -441,8 +451,11 @@ function SelectItem({
 }) {
   const reason = (!props.disabled && disabledReason) || undefined;
   const reasonId = React.useId();
-  const { blockValue } = React.useContext(SelectRootContext);
+  const { blockValue, value: selectedValue } = React.useContext(SelectRootContext);
   const { value } = props;
+  const [tipOpen, setTipOpen] = React.useState(false);
+  if (!reason && tipOpen) setTipOpen(false);
+  const touched = React.useRef(false);
   React.useLayoutEffect(
     () => (reason ? blockValue?.(value) : undefined),
     [reason, blockValue, value]
@@ -498,7 +511,13 @@ function SelectItem({
       }}
       onClick={(event) => {
         onClick?.(event);
-        if (reason) event.preventDefault();
+        if (!reason) return;
+        event.preventDefault();
+        if (touched.current) setTipOpen(true);
+      }}
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        touched.current = event.pointerType === "touch";
       }}
       onPointerUp={(event) => {
         onPointerUp?.(event);
@@ -509,6 +528,9 @@ function SelectItem({
         if (reason && (event.key === "Enter" || event.key === " ")) event.preventDefault();
       }}
       {...props}
+      {...(selectedValue !== undefined && {
+        "data-state": selectedValue === value ? "checked" : "unchecked"
+      })}
       {...(reason && { "aria-disabled": true, "data-disabled": "", "data-disabled-reason": "" })}
     >
       {description ? (
@@ -538,12 +560,14 @@ function SelectItem({
       )}
     </SelectPrimitive.Item>
   );
-  return reason ? (
-    <Tooltip content={reason} openOnTap>
+  return (
+    <Tooltip
+      content={reason || " "}
+      open={Boolean(reason) && tipOpen}
+      onOpenChange={(next) => setTipOpen(Boolean(reason) && next)}
+    >
       {item}
     </Tooltip>
-  ) : (
-    item
   );
 }
 SelectItem.displayName = "SelectItem";
