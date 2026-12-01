@@ -23,7 +23,11 @@ export const TOASTER_ID = "cipher";
 type Message = Parameters<typeof sonnerToast>[0];
 const ERROR_TOAST_DURATION = 10000;
 // Sonner pauses its timers on hover but not on focus, so error timeouts run here instead.
-const errorTimeouts = new Map<number | string, number>();
+const errorTimeouts = new Map<
+  number | string,
+  { left: number; generation: number; toasterId: string }
+>();
+let errorGeneration = 0;
 const routed = (data?: ExternalToast): ExternalToast => ({
   ...data,
   toasterId: data?.toasterId ?? TOASTER_ID
@@ -34,9 +38,15 @@ export const toast = Object.assign(
   {
     success: (message: Message, data?: ExternalToast) => sonnerToast.success(message, routed(data)),
     error: (message: Message, data?: ExternalToast) => {
-      const id = sonnerToast.error(message, routed({ ...data, duration: Infinity }));
+      const options = routed({ ...data, duration: Infinity });
+      const id = sonnerToast.error(message, options);
       if (data?.action || data?.cancel || data?.duration === Infinity) errorTimeouts.delete(id);
-      else errorTimeouts.set(id, data?.duration || ERROR_TOAST_DURATION);
+      else
+        errorTimeouts.set(id, {
+          left: data?.duration || ERROR_TOAST_DURATION,
+          generation: (errorGeneration += 1),
+          toasterId: options.toasterId ?? TOASTER_ID
+        });
       return id;
     },
     info: (message: Message, data?: ExternalToast) => sonnerToast.info(message, routed(data)),
@@ -140,12 +150,21 @@ const interacting = () =>
   document.activeElement?.closest("[data-sonner-toaster]") != null;
 
 const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
-  const ids = useSonner()
-    .toasts.filter(
-      (item) => (item.toasterId ?? undefined) === toasterId && errorTimeouts.has(item.id)
-    )
-    .map((item) => item.id);
-  const key = ids.join("\n");
+  const toasts = useSonner().toasts.filter(
+    (item) => (item.toasterId ?? undefined) === toasterId
+  );
+  const present = toasts.map((item) => `${item.id}:${item.type}`).join("\n");
+  React.useEffect(() => {
+    errorTimeouts.forEach((entry, id) => {
+      if (entry.toasterId !== toasterId) return;
+      if (!toasts.some((item) => item.id === id && item.type === "error")) errorTimeouts.delete(id);
+    });
+  }, [present, toasterId]);
+  const timed = toasts.flatMap((item) => {
+    const entry = item.type === "error" ? errorTimeouts.get(item.id) : undefined;
+    return entry ? [{ id: item.id, generation: entry.generation }] : [];
+  });
+  const key = timed.map(({ id, generation }) => `${id}:${generation}`).join("\n");
   const [paused, setPaused] = React.useState(() => typeof document !== "undefined" && interacting());
   React.useEffect(() => {
     const update = () => queueMicrotask(() => setPaused(interacting()));
@@ -161,19 +180,18 @@ const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
   React.useEffect(() => {
     if (paused || !key) return undefined;
     const started = Date.now();
-    const pending = ids;
-    const timers = pending.map((id) =>
+    const timers = timed.map(({ id }) =>
       window.setTimeout(() => {
         errorTimeouts.delete(id);
         sonnerToast.dismiss(id);
-      }, errorTimeouts.get(id))
+      }, errorTimeouts.get(id)?.left)
     );
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
       const elapsed = Date.now() - started;
-      pending.forEach((id) => {
-        const left = errorTimeouts.get(id);
-        if (left !== undefined) errorTimeouts.set(id, Math.max(0, left - elapsed));
+      timed.forEach(({ id, generation }) => {
+        const entry = errorTimeouts.get(id);
+        if (entry?.generation === generation) entry.left = Math.max(0, entry.left - elapsed);
       });
     };
   }, [key, paused]);
