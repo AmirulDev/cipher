@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 let canvas: HTMLCanvasElement | undefined;
 
@@ -47,8 +48,7 @@ export function useFittingPlaceholder(
       const chosen = fits(placeholder) ? placeholder : (short ?? placeholder);
       setShown(truncating ? truncate(chosen, fits) : chosen);
     };
-    measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => flushSync(measure));
     observer.observe(element);
     document.fonts?.addEventListener("loadingdone", measure);
     return () => {

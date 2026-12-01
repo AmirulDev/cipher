@@ -59,7 +59,6 @@ export function useToastFooterReserve<T extends HTMLElement>(ref: React.Ref<T> |
     panel.addEventListener("transitionend", measure);
     panel.addEventListener("scroll", measure, { capture: true, passive: true });
     window.addEventListener("resize", measure);
-    measure();
     return () => {
       observer.disconnect();
       changes.disconnect();

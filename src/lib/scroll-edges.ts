@@ -41,7 +41,7 @@ const attach = (element: HTMLElement) => {
     if (!frame) frame = requestAnimationFrame(update);
   };
   element.addEventListener("scroll", schedule, { passive: true });
-  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
+  const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
   resize?.observe(element);
   Array.from(element.children).forEach((child) => resize?.observe(child));
   const content = new MutationObserver(() => {
@@ -55,7 +55,7 @@ const attach = (element: HTMLElement) => {
     resize?.disconnect();
     content.disconnect();
   });
-  update();
+  if (!resize) update();
 };
 
 const sweep = (root: ParentNode) => {
