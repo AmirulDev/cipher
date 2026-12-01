@@ -21,6 +21,7 @@ const navigationKeys = new Set([
   "End"
 ]);
 let lastNavigationKeyAt = -Infinity;
+let lastTypeaheadAt = -Infinity;
 const tapAttribute = "data-tooltip-tap";
 const tapToggles = new WeakMap<Element, () => void>();
 const tapClicks = new WeakSet<Event>();
@@ -29,13 +30,14 @@ if (typeof document !== "undefined") {
   document.addEventListener(
     "keydown",
     (event) => {
+      const now = performance.now();
       const typeahead =
         event.key.length === 1 &&
-        event.key !== " " &&
+        (event.key !== " " || now - lastTypeaheadAt < 1000) &&
         event.target instanceof Element &&
         event.target.closest('[role="menu"]') !== null;
-      lastNavigationKeyAt =
-        navigationKeys.has(event.key) || typeahead ? performance.now() : -Infinity;
+      if (typeahead) lastTypeaheadAt = now;
+      lastNavigationKeyAt = navigationKeys.has(event.key) || typeahead ? now : -Infinity;
     },
     true
   );
