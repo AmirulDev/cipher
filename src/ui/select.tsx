@@ -5,7 +5,7 @@ import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } fro
 
 import { assignRef } from "../lib/descendant-flags";
 import { isDev } from "../lib/dev";
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { ListHighlight } from "../lib/list-highlight";
 import { cn } from "../lib/utils";
 import { Icon, type IconSource } from "./icon";
@@ -121,6 +121,7 @@ function Select({
   const reason = disabledReason || triggerReason || undefined;
   if (reason && localOpen) setLocalOpen(false);
   const open = !reason && (openProp ?? localOpen);
+  const fieldEdit = useFieldEdit();
   return (
     <SelectPrimitive.Root
       data-slot="select"
@@ -131,6 +132,7 @@ function Select({
       }}
       onValueChange={(value) => {
         if (reason) return;
+        fieldEdit();
         onValueChange?.(value);
         onChange?.(value);
       }}

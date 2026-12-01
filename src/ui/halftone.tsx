@@ -313,30 +313,34 @@ export function Halftone({
       {box &&
         layers &&
         (["rest", "hover"] as const).map((layer) => (
-          <svg
-            key={layer}
-            width={box.width}
-            height={box.height}
-            shapeRendering="crispEdges"
-            focusable="false"
-            className={styles[layer]}
-          >
-            {layers[layer].map((path) => (
-              <path
-                key={path.key}
-                d={path.d}
-                fillOpacity={path.opacity}
-                className={ambient ? styles.ambient : undefined}
+          <span key={layer} className={cn(styles.layer, styles[layer])}>
+            {(ambient
+              ? Array.from({ length: phases }, (_, phase) => phase)
+              : [undefined]
+            ).map((phase) => (
+              <svg
+                key={phase ?? "all"}
+                width={box.width}
+                height={box.height}
+                shapeRendering="crispEdges"
+                focusable="false"
+                className={phase === undefined ? undefined : styles.ambient}
                 style={
-                  ambient
-                    ? {
-                        animationDelay: `calc(var(--halftone-wave) * ${-path.phase / phases})`,
+                  phase === undefined
+                    ? undefined
+                    : {
+                        animationDelay: `calc(var(--halftone-wave) * ${-phase / phases})`,
                       }
-                    : undefined
                 }
-              />
+              >
+                {layers[layer]
+                  .filter((path) => phase === undefined || path.phase === phase)
+                  .map((path) => (
+                    <path key={path.key} d={path.d} fillOpacity={path.opacity} />
+                  ))}
+              </svg>
             ))}
-          </svg>
+          </span>
         ))}
     </span>
   );

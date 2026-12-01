@@ -45,7 +45,7 @@
 .titleCount[data-wrap] {
   display: inline;
 }
-.titleCount[data-wrap] > span:first-child + * {
+.titleCount[data-wrap] > :nth-child(2) {
   margin-inline-start: var(--cipher-space-8);
   vertical-align: middle;
 }
@@ -752,7 +752,7 @@
   display: flex;
 }
 .avatarGroup > [data-slot="avatar"] + [data-slot="avatar"],
-.avatarGroup > * + [data-slot="avatar-group-count"] {
+.avatarGroup > [data-slot="avatar-group-count"]:where(:not(:first-child)) {
   margin-inline-start: calc(-1 * var(--cipher-space-4));
 }
 .avatarCount {
@@ -793,9 +793,18 @@
 [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]) {
   row-gap: var(--cipher-space-field-legend);
 }
-.fieldGroup > [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]) + *,
-.fieldGroup > * + [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]) {
+.fieldGroup
+  > [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]):where(:not(:last-child)) {
+  margin-bottom: calc(var(--cipher-space-content-section) - var(--cipher-space-field-group));
+}
+.fieldGroup
+  > [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]):where(:not(:first-child)) {
   margin-top: calc(var(--cipher-space-content-section) - var(--cipher-space-field-group));
+}
+.fieldGroup
+  > [data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"])
+  + :is([data-slot="field-set"]:has(> .fieldLegend[data-variant="legend"]), [data-slot="field-separator"]) {
+  margin-top: 0;
 }
 .fieldLegend[data-variant="label"] {
   font-family: var(--cipher-type-field-label-font-family);
@@ -970,9 +979,10 @@
   gap: var(--cipher-space-field-label);
 }
 .field:not([data-orientation="horizontal"]),
-.field[data-orientation="horizontal"]:not([data-width="wide"]):is(
-    :global([data-slot="field"]:not([data-orientation="horizontal"])) ~ *,
-    :has(~ :global([data-slot="field"]:not([data-orientation="horizontal"])))
+:global([data-slot="field"]:not([data-orientation="horizontal"]))
+  ~ .field[data-orientation="horizontal"]:not([data-width="wide"]),
+.field[data-orientation="horizontal"]:not([data-width="wide"]):has(
+    ~ :global([data-slot="field"]:not([data-orientation="horizontal"]))
   ) {
   max-width: var(--cipher-size-measure-field);
 }

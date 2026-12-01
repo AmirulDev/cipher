@@ -2,10 +2,11 @@ import * as React from "react";
 import type { DateRange, Locale, Matcher } from "react-day-picker";
 
 import { useIsMobile } from "../hooks/use-mobile";
-import { FieldControlContext, useFieldControlAttributes } from "../lib/field-context";
+import { FieldControlContext, useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { cn, titleIfClamped } from "../lib/utils";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
+import type { FieldWidth } from "./input";
 import { Label } from "./label";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { TimeInput } from "./time-input";
@@ -23,6 +24,8 @@ export type DateRangePickerProps = Omit<
   value: DateRange | undefined;
   onValueChange: (value: DateRange | undefined) => void;
   placeholder?: string;
+  /** A fixed token width for the trigger that doesn't shrink: md fits a range of dates. Unset fills the row. */
+  width?: FieldWidth;
   /** Days that cannot be picked, as Calendar matchers. An open-ended before or after also stops month navigation there. */
   disabled?: Matcher | Matcher[];
   numberOfMonths?: number;
@@ -135,6 +138,7 @@ function DateRangePanel({
   locale,
   formatRange
 }: DateRangePanelProps) {
+  const fieldEdit = useFieldEdit();
   const [draft, setDraft] = React.useState(value);
   const [month, setMonth] = React.useState(() => value?.from ?? defaultMonth ?? new Date());
   const [times, setTimes] = React.useState<RangeTimes>(() => ({
@@ -149,6 +153,7 @@ function DateRangePanel({
   const timeError = withTime ? rangeTimeError(draft, times) : undefined;
   const canApply = !draft?.from || (isComplete(draft) && !timeError);
   const commit = (next: DateRange | undefined) => {
+    fieldEdit();
     onValueChange(next);
     onClose();
   };
@@ -169,7 +174,10 @@ function DateRangePanel({
     if (!time || !day) return;
     const next = { ...draft, from: draft?.from, [end]: atTime(day, time) };
     setDraft(next);
-    if (!apply && isComplete(next) && !rangeTimeError(next, nextTimes)) onValueChange(next);
+    if (!apply && isComplete(next) && !rangeTimeError(next, nextTimes)) {
+      fieldEdit();
+      onValueChange(next);
+    }
   };
   const shown = apply ? draft : value;
   let status = "Choose a start date";
@@ -313,6 +321,7 @@ export function DateRangePicker({
   value,
   onValueChange,
   placeholder = "Choose dates",
+  width,
   disabled,
   numberOfMonths,
   presets,
@@ -345,7 +354,8 @@ export function DateRangePicker({
           variant="outline"
           layout="trigger"
           iconRight="calendar"
-          className={className}
+          data-width={width}
+          className={cn(controlStyles.fieldWidth, className)}
           {...props}
           {...field}
           id={id}

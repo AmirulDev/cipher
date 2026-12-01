@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { useFieldControlAttributes } from "../lib/field-context";
+import { useFieldControlAttributes, useFieldEdit } from "../lib/field-context";
 import { ListHighlight } from "../lib/list-highlight";
 import { useControllableState } from "../lib/use-controllable-state";
 import { type OptionCreateHandler, useOptionCreation } from "../lib/use-option-creation";
@@ -137,6 +137,7 @@ export function MultiSelect({
   });
   const searchable = searchableProp || Boolean(onSearch);
   const field = useFieldControlAttributes(props);
+  const fieldEdit = useFieldEdit();
   const generated = React.useId();
   const listId = `${generated}-list`;
   const [internal, setInternal] = React.useState<string[] | string | null>(
@@ -189,6 +190,7 @@ export function MultiSelect({
   const search = React.useRef<HTMLInputElement>(null);
   const apply = (values: string[], keepOrder = false) => {
     if (disabled) return;
+    fieldEdit();
     if (props.multiple === false) {
       const next = values[0] ?? null;
       if (props.value === undefined) setInternal(next);
