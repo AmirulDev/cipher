@@ -71,6 +71,35 @@ export type PageHeaderProps = Omit<React.ComponentPropsWithoutRef<"header">, "ti
 const opensMenu = (action: PageHeaderMoreAction) =>
   action.menu !== undefined && !action.disabledReason;
 
+function useTriggeredMenu() {
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => {
+    const trigger = triggerRef.current;
+    if (!open || !trigger) return;
+    const observer = new ResizeObserver(() => {
+      if (!trigger.getClientRects().length) setOpen(false);
+    });
+    observer.observe(trigger);
+    return () => observer.disconnect();
+  }, [open]);
+  return { triggerRef, open, setOpen };
+}
+
+function InlineActionMenu({ action }: { action: PageHeaderMoreAction }) {
+  const { triggerRef, open, setOpen } = useTriggeredMenu();
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger ref={triggerRef} asChild>
+        <Button variant="outline" icon={action.icon} iconRight="chev-down">
+          {action.label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">{action.menu}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function PageHeader({
   title,
   size = "lg",
@@ -137,17 +166,11 @@ export function PageHeader({
   }, [truncateTitle, hasMedia]);
   const titleToggle = !truncateTitle && titleClamped;
   const more = moreActions && moreActions.length > 0 ? moreActions : null;
-  const moreTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  React.useEffect(() => {
-    const trigger = moreTriggerRef.current;
-    if (!moreOpen || !trigger) return;
-    const observer = new ResizeObserver(() => {
-      if (!trigger.getClientRects().length) setMoreOpen(false);
-    });
-    observer.observe(trigger);
-    return () => observer.disconnect();
-  }, [moreOpen]);
+  const {
+    triggerRef: moreTriggerRef,
+    open: moreOpen,
+    setOpen: setMoreOpen
+  } = useTriggeredMenu();
   return (
     <header
       ref={ref}
@@ -264,14 +287,7 @@ export function PageHeader({
                 <span data-slot="page-header-more-inline" className={styles.moreInline}>
                   {more.map((action) =>
                     opensMenu(action) ? (
-                      <DropdownMenu key={action.label}>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="outline" icon={action.icon} iconRight="chev-down">
-                            {action.label}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">{action.menu}</DropdownMenuContent>
-                      </DropdownMenu>
+                      <InlineActionMenu key={action.label} action={action} />
                     ) : (
                       <Button
                         key={action.label}
@@ -297,7 +313,9 @@ export function PageHeader({
                     {more.map((action) =>
                       opensMenu(action) ? (
                         <DropdownMenuSub key={action.label}>
-                          <DropdownMenuSubTrigger>{action.label}</DropdownMenuSubTrigger>
+                          <DropdownMenuSubTrigger data-variant={action.variant}>
+                            {action.label}
+                          </DropdownMenuSubTrigger>
                           <DropdownMenuSubContent>{action.menu}</DropdownMenuSubContent>
                         </DropdownMenuSub>
                       ) : (
