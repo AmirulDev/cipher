@@ -126,8 +126,8 @@ function DropdownMenuItem({
   disabledReason,
   disabledHint,
   onSelect,
-  onClick,
-  onAuxClick,
+  onClickCapture,
+  onAuxClickCapture,
   children,
   ref,
   ...props
@@ -159,13 +159,21 @@ function DropdownMenuItem({
       {...props}
       aria-disabled={reason ? true : props["aria-disabled"]}
       aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
-      onClick={(event) => {
-        if (reason) event.preventDefault();
-        onClick?.(event);
+      onClickCapture={(event) => {
+        if (reason) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClickCapture?.(event);
       }}
-      onAuxClick={(event) => {
-        if (reason) event.preventDefault();
-        onAuxClick?.(event);
+      onAuxClickCapture={(event) => {
+        if (reason) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onAuxClickCapture?.(event);
       }}
       onSelect={(event) => {
         if (reason) {

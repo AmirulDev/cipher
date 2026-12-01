@@ -29,7 +29,12 @@ if (typeof document !== "undefined") {
   document.addEventListener(
     "keydown",
     (event) => {
-      lastNavigationKeyAt = navigationKeys.has(event.key) ? performance.now() : -Infinity;
+      const typeahead =
+        event.key.length === 1 &&
+        event.target instanceof Element &&
+        event.target.closest('[role="menu"]') !== null;
+      lastNavigationKeyAt =
+        navigationKeys.has(event.key) || typeahead ? performance.now() : -Infinity;
     },
     true
   );
