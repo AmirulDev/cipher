@@ -21,6 +21,9 @@ import styles from "./sonner.module.css";
 export const TOASTER_ID = "cipher";
 
 type Message = Parameters<typeof sonnerToast>[0];
+const ERROR_TOAST_DURATION = 10000;
+// Sonner pauses its timers on hover but not on focus, so error timeouts run here instead.
+const errorTimeouts = new Map<number | string, number>();
 const routed = (data?: ExternalToast): ExternalToast => ({
   ...data,
   toasterId: data?.toasterId ?? TOASTER_ID
@@ -30,8 +33,12 @@ export const toast = Object.assign(
   (message: Message, data?: ExternalToast) => sonnerToast(message, routed(data)),
   {
     success: (message: Message, data?: ExternalToast) => sonnerToast.success(message, routed(data)),
-    error: (message: Message, data?: ExternalToast) =>
-      sonnerToast.error(message, routed({ duration: Infinity, ...data })),
+    error: (message: Message, data?: ExternalToast) => {
+      const id = sonnerToast.error(message, routed({ ...data, duration: Infinity }));
+      if (data?.action || data?.cancel || data?.duration === Infinity) errorTimeouts.delete(id);
+      else errorTimeouts.set(id, data?.duration ?? ERROR_TOAST_DURATION);
+      return id;
+    },
     info: (message: Message, data?: ExternalToast) => sonnerToast.info(message, routed(data)),
     warning: (message: Message, data?: ExternalToast) => sonnerToast.warning(message, routed(data)),
     loading: (message: Message, data?: ExternalToast) => sonnerToast.loading(message, routed(data)),
@@ -127,6 +134,51 @@ const ToastAnnouncer = ({ toasterId }: { toasterId: string }) => {
   );
 };
 
+const interacting = () =>
+  document.hidden ||
+  document.querySelector("[data-sonner-toaster]:hover") !== null ||
+  document.activeElement?.closest("[data-sonner-toaster]") != null;
+
+const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
+  const ids = useSonner()
+    .toasts.filter(
+      (item) => (item.toasterId ?? undefined) === toasterId && errorTimeouts.has(item.id)
+    )
+    .map((item) => item.id);
+  const key = ids.join("\n");
+  const [paused, setPaused] = React.useState(false);
+  React.useEffect(() => {
+    const update = () => queueMicrotask(() => setPaused(interacting()));
+    const events = ["pointerover", "pointerout", "focusin", "focusout"] as const;
+    events.forEach((name) => document.addEventListener(name, update));
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      events.forEach((name) => document.removeEventListener(name, update));
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  React.useEffect(() => {
+    if (paused || !key) return undefined;
+    const started = Date.now();
+    const pending = ids;
+    const timers = pending.map((id) =>
+      window.setTimeout(() => {
+        errorTimeouts.delete(id);
+        sonnerToast.dismiss(id);
+      }, errorTimeouts.get(id))
+    );
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      const elapsed = Date.now() - started;
+      pending.forEach((id) => {
+        const left = errorTimeouts.get(id);
+        if (left !== undefined) errorTimeouts.set(id, Math.max(0, left - elapsed));
+      });
+    };
+  }, [key, paused]);
+  return null;
+};
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const resolvedTheme = useScheme();
   const layer = useToastLayer();
@@ -149,6 +201,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const toaster = (
     <>
       <ToastAnnouncer toasterId={toasterId} />
+      <ErrorTimeouts toasterId={toasterId} />
       <Sonner
         ref={(node) => node?.setAttribute("aria-live", "off")}
         theme={props.theme ?? resolvedTheme ?? "system"}
