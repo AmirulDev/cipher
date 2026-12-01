@@ -7,10 +7,12 @@ type Padding = number | Partial<Record<"top" | "right" | "bottom" | "left", numb
 
 type Offsets = { sideOffset: number; alignOffset: number };
 
+const availableWidth = "--radix-popper-available-width";
+
 /**
  * Radix opens a submenu beside its trigger and only flips sides, so where neither side has room it
- * keeps the preferred one and runs off the edge. This measures the panel as it opens and, only then,
- * offsets it to sit below its trigger, over the parent menu and inside the boundary. Left arrow and
+ * keeps the preferred one and runs off the edge. This measures the panel as it opens and on resize and,
+ * only then, offsets it to sit below its trigger, over the parent menu and inside the boundary. Left arrow and
  * Escape still close it back to the trigger.
  */
 export function useSubPlacement<T extends HTMLElement>(
@@ -25,26 +27,44 @@ export function useSubPlacement<T extends HTMLElement>(
     typeof collisionPadding === "number" ? collisionPadding : (collisionPadding.right ?? 0);
   const ref = React.useCallback(
     (element: T | null) => {
-      assignRef(forwardedRef, element);
-      if (!element) {
+      if (!element) return;
+      const detach =
+        typeof forwardedRef === "function"
+          ? forwardedRef(element)
+          : assignRef(forwardedRef, element);
+      const measure = () => {
+        const labelledBy = element.getAttribute("aria-labelledby");
+        const trigger = labelledBy ? element.ownerDocument.getElementById(labelledBy) : null;
+        if (!trigger) return;
+        const view = element.ownerDocument.documentElement;
+        const box = boundary?.getBoundingClientRect();
+        const left = Math.max(0, box?.left ?? 0) + padLeft;
+        const right = Math.min(view.clientWidth, box?.right ?? view.clientWidth) - padRight;
+        const anchor = trigger.getBoundingClientRect();
+        const wrapper = element.parentElement;
+        const available = wrapper?.style.getPropertyValue(availableWidth) ?? "";
+        if (available) wrapper?.style.removeProperty(availableWidth);
+        const width = element.offsetWidth;
+        if (available) wrapper?.style.setProperty(availableWidth, available);
+        if (width <= Math.max(right - anchor.right, anchor.left - left) - sideOffset) {
+          setStacked(null);
+          return;
+        }
+        const x = Math.max(left, Math.min(anchor.left, right - width));
+        setStacked({
+          sideOffset: element.dir === "rtl" ? anchor.left - x - width : x - anchor.right,
+          alignOffset: anchor.height + 4
+        });
+      };
+      measure();
+      const view = element.ownerDocument.defaultView;
+      view?.addEventListener("resize", measure);
+      return () => {
+        view?.removeEventListener("resize", measure);
         setStacked(null);
-        return;
-      }
-      const labelledBy = element.getAttribute("aria-labelledby");
-      const trigger = labelledBy ? element.ownerDocument.getElementById(labelledBy) : null;
-      if (!trigger) return;
-      const view = element.ownerDocument.documentElement;
-      const box = boundary?.getBoundingClientRect();
-      const left = Math.max(0, box?.left ?? 0) + padLeft;
-      const right = Math.min(view.clientWidth, box?.right ?? view.clientWidth) - padRight;
-      const anchor = trigger.getBoundingClientRect();
-      const width = element.offsetWidth;
-      if (width <= Math.max(right - anchor.right, anchor.left - left) - sideOffset) return;
-      const x = Math.max(left, Math.min(anchor.left, right - width));
-      setStacked({
-        sideOffset: element.dir === "rtl" ? anchor.left - x - width : x - anchor.right,
-        alignOffset: anchor.height + 4
-      });
+        if (typeof detach === "function") detach();
+        else assignRef(forwardedRef, null);
+      };
     },
     [forwardedRef, boundary, padLeft, padRight, sideOffset]
   );
