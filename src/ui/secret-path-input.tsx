@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { useFieldEdit } from "../lib/field-context";
 import { ListHighlight } from "../lib/list-highlight";
 import { useControllableState } from "../lib/use-controllable-state";
 import { cn } from "../lib/utils";
@@ -62,6 +63,7 @@ export function SecretPathInput({
   ref,
   ...props
 }: SecretPathInputProps & { ref?: React.Ref<HTMLInputElement> }) {
+  const fieldEdit = useFieldEdit();
   const [value, setValue] = useControllableState({
     value: valueProp,
     defaultValue,
@@ -110,6 +112,7 @@ export function SecretPathInput({
     setActive(-1);
   };
   const choose = ({ path, hint }: Suggestion) => {
+    fieldEdit();
     change(path);
     if (hint) setDismissed(true);
   };

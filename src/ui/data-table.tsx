@@ -7,6 +7,7 @@ import { useSortable } from "../lib/sortable";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
+import { type ColumnWindow, columnWindowAttributes } from "./column-window";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,8 +60,8 @@ export interface DataTableColumn<Row> {
   primary?: boolean;
   /** Sets the column in mono, for machine values compared character by character: secret keys, key IDs, hashes, hosts. Names people chose stay in the sans. */
   mono?: boolean;
-  /** Wraps long text onto more lines and grows the row, instead of truncating it to one line. */
-  wrap?: boolean;
+  /** Wraps long text onto more lines and grows the row, instead of truncating it to one line. 2 wraps onto at most two lines and ends the second in an ellipsis, with the full text on hover. */
+  wrap?: boolean | 2;
   /** Badges or icons right after the value, such as a status badge or a description tooltip. The value truncates before they do; at the narrowest widths, once the value is down to 12 characters, a badge that no longer fits hides whole. */
   badges?: (row: Row, index: number) => React.ReactNode;
   /** A muted second line under the cell's value, such as an email under a name or a key under a label. */
@@ -228,6 +229,12 @@ interface DataTableBaseProps<Row> {
    * value lines under it (see column stack). Select all and sort move to a band above the rows.
    */
   stackBelow?: number;
+  /**
+   * From useColumnWindow: pages every column that isn't primary, pinned or actions while they don't all
+   * fit, keeping the name and actions whole. Its total is the number of those columns, and paging replaces
+   * dropFirst for them. Stacked tables show every column and don't page.
+   */
+  columnWindow?: ColumnWindow;
   /** paper sets the header row on its own ground, for a table with a toolbar or notice band stacked above it. */
   headerGround?: "paper";
 }
@@ -285,6 +292,7 @@ export function DataTable<Row>({
   rowProps,
   reorder,
   stackBelow,
+  columnWindow,
   headerGround
 }: DataTableProps<Row>) {
   const embedded = useInFrame("DataTable");
@@ -295,13 +303,15 @@ export function DataTable<Row>({
   const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(defaultSelectedIds);
   const [top, setTop] = React.useState(0);
   const scroll = React.useRef<HTMLDivElement>(null);
+  const windowRef = columnWindow?.containerRef;
   const attachScroll = React.useCallback(
     (node: HTMLDivElement | null) => {
       scroll.current = node;
+      windowRef?.(node);
       if (typeof containerRef === "function") containerRef(node);
       else if (containerRef) containerRef.current = node;
     },
-    [containerRef]
+    [containerRef, windowRef]
   );
   const [frameWidth, setFrameWidth] = React.useState<number | null>(null);
   const stacked = stackBelow !== undefined && frameWidth !== null && frameWidth < stackBelow;
@@ -322,8 +332,18 @@ export function DataTable<Row>({
   const primaryColumn = allColumns.find((column) => column.primary);
   const primaryCap = primaryColumn?.width ?? primaryColumn?.maxWidth ?? Infinity;
   let columns = allColumns;
+  const pageable = (column: DataTableColumn<Row>) =>
+    Boolean(columnWindow) && !column.primary && !column.actions && !column.pin;
   if (stacked) columns = allColumns.filter((column) => column.stack !== "hidden");
-  else if (narrow !== null) columns = allColumns.filter((column) => !column.dropFirst);
+  else if (narrow !== null)
+    columns = allColumns.filter((column) => !column.dropFirst || pageable(column));
+  if (columnWindow && !stacked) {
+    const paged = columns.filter(pageable);
+    const inView = new Set(columnWindow.slice(paged));
+    columns = columns.filter((column) => !paged.includes(column) || inView.has(column));
+  }
+  const suspendWindow = columnWindow?.suspend;
+  React.useLayoutEffect(() => suspendWindow?.(stacked), [suspendWindow, stacked]);
   const columnShape = allColumns
     .map((column) =>
       [column.id, column.width, column.minWidth, column.grow, column.dropFirst].join(":")
@@ -1196,7 +1216,7 @@ export function DataTable<Row>({
             <CellContent
               shrink={column.id === shrinkColumn}
               secondary={column.secondary?.(row, position)}
-              wrap={column.wrap}
+              wrap={Boolean(column.wrap)}
               depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
               maxWidth={column.maxWidth}
             >
@@ -1210,7 +1230,7 @@ export function DataTable<Row>({
               >
                 <CellValue
                   badges={column.badges ? (column.badges(row, position) ?? null) : undefined}
-                  wrap={column.wrap}
+                  wrap={Boolean(column.wrap)}
                   align={column.align}
                 >
                   {cellValue(column.render ? column.render(row, position) : column.text?.(row))}
@@ -1317,7 +1337,9 @@ export function DataTable<Row>({
                 disabled={loading}
                 getRowId={getRowId}
               />
-              <span aria-hidden>{column.header}</span>
+              <span aria-hidden data-slot="table-head-label">
+                {column.header}
+              </span>
             </span>
           )
       )}
@@ -1419,6 +1441,7 @@ export function DataTable<Row>({
       data-scroll-fade="x"
       data-has-start-pin={leading || undefined}
       data-has-end-pin={trailing || undefined}
+      {...columnWindowAttributes(stacked ? undefined : columnWindow)}
       data-frame-head={(stacked ? Boolean(stackBand) : !(headerHidden || squeezed)) || undefined}
       data-frame-foot={Boolean((foot && !footTarget) || pagination) || undefined}
       className={cn(!embedded && frame.frame, styles.tableScroll, containerClassName)}
@@ -1525,6 +1548,7 @@ export function DataTable<Row>({
                   </TableHeadButton>
                 ) : (
                   <span
+                    data-slot="table-head-label"
                     className={
                       squeezed || column.hideHeader || column.actions
                         ? styles.sr
@@ -1781,8 +1805,10 @@ function CellValue({
 const truncated = (element: HTMLElement) =>
   element.dataset.slot === "middle-truncate"
     ? element.lastElementChild?.textContent !== element.firstElementChild?.textContent
-    : element.scrollWidth > element.clientWidth + 1 &&
-      getComputedStyle(element).textOverflow === "ellipsis";
+    : (element.scrollWidth > element.clientWidth + 1 &&
+        getComputedStyle(element).textOverflow === "ellipsis") ||
+      (element.scrollHeight > element.clientHeight + 1 &&
+        getComputedStyle(element).webkitLineClamp !== "none");
 
 const titled = new WeakMap<HTMLElement, { own: string | null; shown: string }>();
 

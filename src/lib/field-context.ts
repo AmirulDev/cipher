@@ -10,6 +10,12 @@ export const FieldErrorsContext = React.createContext<{
   errors: FieldErrorMap;
   clear: (name: string) => void;
 } | null>(null);
+const FieldEditContext = React.createContext<() => void>(() => {});
+export const FieldEditProvider = FieldEditContext.Provider;
+/** Returns a callback that clears the surrounding Field's validate error. A control whose value changes without an input or change event inside the Field, such as a pick in a portal, calls it on every value change. */
+export function useFieldEdit(): () => void {
+  return React.useContext(FieldEditContext);
+}
 export function useFieldControlAttributes(props: FieldControlAttributes): FieldControlAttributes {
   const field = React.useContext(FieldControlContext);
   return {
