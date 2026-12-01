@@ -10,6 +10,7 @@ import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
+import { useReason } from "./tooltip";
 
 import menu from "./menu.module.css";
 
@@ -148,9 +149,12 @@ function DropdownMenuItem({
   variant = "default",
   description,
   disabledReason,
+  disabledHint,
   actions,
   onSelect,
   onClick,
+  onClickCapture,
+  onAuxClickCapture,
   onKeyDown,
   onPointerLeave,
   children,
@@ -160,8 +164,10 @@ function DropdownMenuItem({
   inset?: boolean;
   variant?: "default" | "destructive";
   description?: React.ReactNode;
-  /** Blocks the item and says why: it stays reachable by keyboard, shows the reason in place of the description, exposes it as the accessible description and never runs onSelect. */
+  /** Blocks the item and says why: it stays reachable by pointer and keyboard, shows the reason in a tooltip on hover, keyboard focus and tap, exposes it as the accessible description and never runs onSelect. The row keeps its description, or shows disabledHint in its place. */
   disabledReason?: string;
+  /** A short line shown in place of the description while disabledReason applies, such as "Needs a connection". The full reason stays in the tooltip. */
+  disabledHint?: React.ReactNode;
   /** Icon buttons at the end of the row, outside its select target, such as Share and Delete on a saved view. They show while the row is hovered or active, and always on touch screens. Right arrow moves from the row to them and Left arrow back; using one runs its onSelect, never the row's, and closes the menu. */
   actions?: DropdownMenuItemAction[];
 } & { ref?: React.Ref<React.ComponentRef<typeof DropdownMenuPrimitive.Item>> }) {
@@ -169,12 +175,13 @@ function DropdownMenuItem({
   const closing = React.useRef(false);
   const [actionFocused, setActionFocused] = React.useState(false);
   const reason = disabledReason || undefined;
-  const rowDescription = reason ? <span aria-hidden>{reason}</span> : description;
+  const reasonTooltip = useReason(reason);
+  const rowDescription = reason ? (disabledHint ?? description) : description;
   const slotted =
     props.asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
       ? children
       : null;
-  const item = (
+  const item = reasonTooltip.wrap(
     <Primitive.Item
       ref={ref}
       data-slot="dropdown-menu-item"
@@ -185,10 +192,25 @@ function DropdownMenuItem({
       {...props}
       {...(actionFocused && { "data-highlighted": "" })}
       aria-disabled={reason ? true : props["aria-disabled"]}
-      aria-description={reason ?? props["aria-description"]}
+      aria-describedby={reasonTooltip.describedBy(props["aria-describedby"])}
+      onClickCapture={(event) => {
+        if (reason && !closing.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClickCapture?.(event);
+      }}
+      onAuxClickCapture={(event) => {
+        if (reason) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onAuxClickCapture?.(event);
+      }}
       onClick={(event) => {
         if (closing.current) return;
-        if (reason) event.preventDefault();
         onClick?.(event);
       }}
       onSelect={(event) => {
@@ -218,13 +240,19 @@ function DropdownMenuItem({
           event.preventDefault();
       }}
     >
-      {slotted
-        ? React.cloneElement(
-            slotted,
-            undefined,
-            menuRowContent(slotted.props.children, rowDescription)
-          )
-        : menuRowContent(children, rowDescription)}
+      {slotted ? (
+        React.cloneElement(
+          slotted,
+          undefined,
+          menuRowContent(slotted.props.children, rowDescription),
+          reasonTooltip.description
+        )
+      ) : (
+        <>
+          {menuRowContent(children, rowDescription)}
+          {reasonTooltip.description}
+        </>
+      )}
     </Primitive.Item>
   );
   if (!actions?.length) return item;
