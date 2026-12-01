@@ -943,13 +943,11 @@ const opensMenu = (action: RowAction) =>
 function RowActionButton({
   action,
   label,
-  defaultOpen,
-  onOpenChange
+  defaultOpen
 }: {
   action: RowAction;
   label: string;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }) {
   const reason = action.disabledReason;
   const button = (
@@ -975,7 +973,7 @@ function RowActionButton({
       </Tooltip>
     );
   return (
-    <DropdownMenu defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <DropdownMenu defaultOpen={defaultOpen}>
       <Tooltip content={action.label}>
         <span className={styles.tableRowActionSlot}>
           <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
@@ -1131,6 +1129,9 @@ function RowActions({
       node.removeEventListener("pointerenter", enterActions);
     };
   }, [live]);
+  React.useEffect(() => {
+    if (live && openOnMount !== undefined) setOpenOnMount(undefined);
+  }, [live, openOnMount]);
   React.useLayoutEffect(() => {
     const index = restoreFocus.current;
     restoreFocus.current = -1;
@@ -1210,9 +1211,6 @@ function RowActions({
           action={action}
           label={label}
           defaultOpen={openOnMount === index}
-          onOpenChange={(next) => {
-            if (!next && openOnMount === index) setOpenOnMount(undefined);
-          }}
         />
       ))}
       {menu !== undefined && (
