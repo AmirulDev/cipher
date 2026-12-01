@@ -256,6 +256,12 @@
 .option[data-disabled][data-description="stacked"] > span > .optionLabel {
   pointer-events: auto;
 }
+.reasonOption[data-disabled-reason]:is(
+    [data-disabled]:not([data-disabled="false"]),
+    [aria-disabled="true"]
+  ) {
+  pointer-events: auto;
+}
 :is(.option, .createOption)[data-wrap] > .optionLabel,
 .option[data-wrap][data-description="stacked"] > span > .optionLabel {
   overflow-wrap: anywhere;

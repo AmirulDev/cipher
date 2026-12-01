@@ -10,6 +10,7 @@ import { Icon, type IconSource } from "./icon";
 import { useMenuInset } from "./menu-inset";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover";
 import { Spinner } from "./spinner";
+import { Tooltip } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -29,6 +30,8 @@ export type MultiSelectOption = {
   /** A logo or image at the row's start, sized like an icon, such as an app connection's logo. Ignored when icon is set. */
   media?: React.ReactNode;
   disabled?: boolean;
+  /** Disables the option and says why: the reason shows in a tooltip on hover, keyboard focus and tap, and is the option's accessible description. The option stays reachable with the arrow keys but can't be chosen, and stays selected if it already was. Options sharing a reason read best under one group named for it. */
+  disabledReason?: string;
   /** Search matches the group's heading too. */
   group?: string;
   /** Extra words the search matches but never shows, such as an ID or an alias. */
@@ -167,6 +170,7 @@ export function MultiSelect({
     if (disabled && next) return;
     creation.cancel();
     setOpen(next);
+    setReasonShown("");
     if (next || !query) return;
     setQuery("");
     onSearch?.("");
@@ -183,8 +187,14 @@ export function MultiSelect({
   const create = () => {
     if (canCreate && !creating && !loading && !disabled) creation.create(query.trim());
   };
-  const [active, setActive] = React.useState("");
+  const [active, setActiveValue] = React.useState("");
+  const [reasonShown, setReasonShown] = React.useState("");
+  const setActive = (value: string) => {
+    setActiveValue(value);
+    setReasonShown(value);
+  };
   const prefix = React.useRef({ value: "", at: 0 });
+  const openedByKey = React.useRef(false);
   const list = React.useRef<HTMLDivElement>(null);
   const listInset = useMenuInset(list);
   const search = React.useRef<HTMLInputElement>(null);
@@ -220,7 +230,7 @@ export function MultiSelect({
       )
     : shown;
   const firstChosen = chosen[0];
-  const eligible = options.filter((option) => !option.disabled);
+  const eligible = options.filter((option) => !option.disabled && !option.disabledReason);
   const allSelected =
     eligible.length > 0 && eligible.every((option) => selected.includes(option.value));
   const noneSelected = !eligible.some((option) => selected.includes(option.value));
@@ -298,7 +308,8 @@ export function MultiSelect({
   const none = () =>
     apply(selected.filter((value) => !eligible.some((option) => option.value === value)));
   const toggle = (option: MultiSelectOption) => {
-    if (option.disabled || disabled) return;
+    if (option.disabledReason && !option.disabled && !disabled) setActive(option.value);
+    if (option.disabled || option.disabledReason || disabled) return;
     if (onSearch)
       setRemembered((known) => [...known.filter((item) => item.value !== option.value), option]);
     if (props.multiple === false) {
@@ -313,6 +324,10 @@ export function MultiSelect({
   };
   const keydown = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape" && reasonShown) {
+      setReasonShown("");
+      changeOpen(false);
+    }
     if (
       event.target instanceof Element &&
       event.target.closest('[data-slot="multi-select-footer"]')
@@ -384,6 +399,12 @@ export function MultiSelect({
         {...field}
         aria-label={label}
         aria-invalid={invalid || field["aria-invalid"] || undefined}
+        onKeyDown={() => {
+          openedByKey.current = true;
+        }}
+        onPointerDown={() => {
+          openedByKey.current = false;
+        }}
       >
         {trigger ? (
           React.cloneElement(trigger, {
@@ -464,6 +485,7 @@ export function MultiSelect({
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           (searchable ? search.current : list.current)?.focus();
+          if (openedByKey.current && activeKey) setReasonShown(activeKey);
         }}
         onKeyDown={keydown}
       >
@@ -544,60 +566,85 @@ export function MultiSelect({
               {group && <div className={menu.label}>{group}</div>}
               {filtered
                 .filter((option) => (option.group ?? "") === group)
-                .map((option) => (
-                  <div
-                    key={option.value}
-                    id={optionId(option.value)}
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={selected.includes(option.value)}
-                    aria-disabled={option.disabled || undefined}
-                    data-active={currentActive?.value === option.value || undefined}
-                    className={cn(menu.row, styles.option)}
-                    onPointerMove={() => {
-                      if (!option.disabled) setActive(option.value);
-                    }}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => toggle(option)}
-                  >
-                    {multiple && (
-                      <span
-                        aria-hidden
-                        data-state={selected.includes(option.value) ? "checked" : "unchecked"}
-                        className={cn(controlStyles.choiceMark, styles.optionBox)}
-                      >
-                        {selected.includes(option.value) && (
-                          <Icon name="check" size={13} strokeWidth={2.6} />
-                        )}
-                      </span>
-                    )}
-                    {option.icon ? (
-                      <Icon icon={option.icon} />
-                    ) : (
-                      option.media && <span data-menu-icon="">{option.media}</span>
-                    )}
-                    {option.description ? (
-                      <span className={cn(menu.text, styles.optionLabel)}>
-                        <span className={menu.title}>{option.label}</span>
+                .map((option) => {
+                  const reason = (!option.disabled && option.disabledReason) || undefined;
+                  const reasonId = `${optionId(option.value)}-reason`;
+                  const row = (
+                    <div
+                      key={option.value}
+                      id={optionId(option.value)}
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={selected.includes(option.value)}
+                      aria-disabled={option.disabled || Boolean(reason) || undefined}
+                      aria-describedby={reason && reasonId}
+                      data-active={currentActive?.value === option.value || undefined}
+                      data-disabled-reason={reason ? "" : undefined}
+                      className={cn(menu.row, styles.option, reason && styles.reasonOption)}
+                      onPointerMove={() => {
+                        if (!option.disabled) setActive(option.value);
+                      }}
+                      onPointerLeave={() => {
+                        if (reason) setReasonShown("");
+                      }}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => toggle(option)}
+                    >
+                      {multiple && (
                         <span
-                          className={menu.description}
-                          onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
+                          aria-hidden
+                          data-state={selected.includes(option.value) ? "checked" : "unchecked"}
+                          className={cn(controlStyles.choiceMark, styles.optionBox)}
                         >
-                          {option.description}
+                          {selected.includes(option.value) && (
+                            <Icon name="check" size={13} strokeWidth={2.6} />
+                          )}
                         </span>
-                      </span>
-                    ) : (
-                      <span className={styles.optionLabel}>{option.label}</span>
-                    )}
-                    {option.badge}
-                    {option.meta && <span className={styles.optionMeta}>{option.meta}</span>}
-                    {!multiple && (
-                      <span className={styles.optionCheck}>
-                        {selected.includes(option.value) && <Icon name="check" />}
-                      </span>
-                    )}
-                  </div>
-                ))}
+                      )}
+                      {option.icon ? (
+                        <Icon icon={option.icon} />
+                      ) : (
+                        option.media && <span data-menu-icon="">{option.media}</span>
+                      )}
+                      {option.description ? (
+                        <span className={cn(menu.text, styles.optionLabel)}>
+                          <span className={menu.title}>{option.label}</span>
+                          <span
+                            className={menu.description}
+                            onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
+                          >
+                            {option.description}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className={styles.optionLabel}>{option.label}</span>
+                      )}
+                      {option.badge}
+                      {option.meta && <span className={styles.optionMeta}>{option.meta}</span>}
+                      {!multiple && (
+                        <span className={styles.optionCheck}>
+                          {selected.includes(option.value) && <Icon name="check" />}
+                        </span>
+                      )}
+                      {reason && (
+                        <span id={reasonId} hidden>
+                          {reason}
+                        </span>
+                      )}
+                    </div>
+                  );
+                  return reason ? (
+                    <Tooltip
+                      key={option.value}
+                      content={reason}
+                      open={reasonShown === option.value && activeKey === option.value}
+                    >
+                      {row}
+                    </Tooltip>
+                  ) : (
+                    row
+                  );
+                })}
             </div>
           ))}
           {canCreate && (
