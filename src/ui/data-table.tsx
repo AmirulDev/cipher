@@ -1830,12 +1830,15 @@ function titleHoveredCell(
   const holder = cellLink ?? (clipped?.dataset.slot === "middle-truncate" ? undefined : clipped);
   for (const part of cellLink ? [...parts, cellLink] : parts)
     if ((part !== holder || !clipped) && part.hasAttribute("data-cell-title")) {
-      part.removeAttribute("title");
+      const own = part.getAttribute("data-cell-title");
+      if (own) part.title = own;
+      else part.removeAttribute("title");
       part.removeAttribute("data-cell-title");
     }
   if (!clipped || !holder || holder.title === full) return;
+  if (!holder.hasAttribute("data-cell-title"))
+    holder.setAttribute("data-cell-title", holder.getAttribute("title") ?? "");
   holder.title = full;
-  holder.setAttribute("data-cell-title", "");
 }
 
 function cellValue(value: React.ReactNode) {
