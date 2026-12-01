@@ -1136,6 +1136,16 @@ export function DataTable<Row>({
           extra?.onBlur?.(event);
           if (position === focusRow) setFocusRow(null);
         }}
+        onPointerMove={(event) => {
+          extra?.onPointerMove?.(event);
+          if (event.defaultPrevented) return;
+          titleHoveredCell(event, (id) => columns.find((column) => column.id === id)?.text?.(row));
+        }}
+        onPointerLeave={(event) => {
+          extra?.onPointerLeave?.(event);
+          if (event.defaultPrevented) return;
+          event.currentTarget.querySelector("[data-row-link][title]")?.setAttribute("title", "");
+        }}
         data-state={selected.includes(getRowId(row)) ? "selected" : undefined}
         focused={
           typeof focusedRowId === "string"
@@ -1215,14 +1225,13 @@ export function DataTable<Row>({
                 data-mono={column.mono || undefined}
                 data-wrap={column.wrap || undefined}
                 data-depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
+                data-cell-value={column.id}
                 style={{ maxWidth: column.maxWidth }}
-                title={column.wrap === true ? undefined : column.text?.(row)}
               >
                 <CellValue
                   badges={column.badges ? (column.badges(row, position) ?? null) : undefined}
                   wrap={Boolean(column.wrap)}
                   align={column.align}
-                  title={column.text?.(row)}
                 >
                   {cellValue(column.render ? column.render(row, position) : column.text?.(row))}
                 </CellValue>
@@ -1772,13 +1781,11 @@ function CellValue({
   badges,
   wrap,
   align,
-  title,
   children
 }: {
   badges: React.ReactNode;
   wrap?: boolean;
   align?: DataTableColumn<unknown>["align"];
-  title?: string;
   children: React.ReactNode;
 }) {
   if (badges === undefined) return children;
@@ -1789,10 +1796,80 @@ function CellValue({
       </>
     );
   return (
-    <NameLine badges={badges} data-align={align} title={title}>
+    <NameLine badges={badges} data-align={align}>
       {children}
     </NameLine>
   );
+}
+
+const truncated = (element: HTMLElement) =>
+  element.dataset.slot === "middle-truncate"
+    ? element.lastElementChild?.textContent !== element.firstElementChild?.textContent
+    : (element.scrollWidth > element.clientWidth + 1 &&
+        getComputedStyle(element).textOverflow === "ellipsis") ||
+      (element.scrollHeight > element.clientHeight + 1 &&
+        getComputedStyle(element).webkitLineClamp !== "none");
+
+const titled = new WeakMap<HTMLElement, { own: string | null; shown: string }>();
+
+/** Titles the hovered cell with its full text while it truncates. Under a link's overlay every hover lands on the link, so the title goes on the link; a row link's title follows the cell under the pointer. */
+function titleHoveredCell(
+  event: React.PointerEvent<HTMLElement>,
+  text: (columnId: string) => string | undefined
+) {
+  const row = event.currentTarget;
+  const target = event.target as Element;
+  const link = row.hasAttribute("data-stretched-link")
+    ? target.closest<HTMLElement>("[data-row-link]")
+    : null;
+  const cellLink = target.closest<HTMLElement>("[data-slot='cell-link']");
+  const cell = link
+    ? Array.from(row.children).find((child) => {
+        const box = child.getBoundingClientRect();
+        return (
+          event.clientX >= box.left &&
+          event.clientX < box.right &&
+          event.clientY >= box.top &&
+          event.clientY < box.bottom
+        );
+      })
+    : target.closest("td");
+  const value = cell?.querySelector<HTMLElement>("[data-cell-value]");
+  const parts = value
+    ? [
+        value,
+        ...Array.from(value.querySelectorAll<HTMLElement>("*")).filter(
+          (part) => !part.closest("[data-slot$='badges']")
+        )
+      ]
+    : [];
+  const clipped = parts.find(truncated);
+  const full = clipped
+    ? (text(value?.dataset.cellValue ?? "") ??
+      (clipped.dataset.slot === "middle-truncate"
+        ? clipped.firstElementChild?.textContent
+        : clipped.textContent) ??
+      "")
+    : "";
+  if (link) {
+    if (link.title !== full) link.title = full;
+    return;
+  }
+  const holder = cellLink ?? (clipped?.dataset.slot === "middle-truncate" ? undefined : clipped);
+  for (const part of cellLink ? [...parts, cellLink] : parts) {
+    const saved = titled.get(part);
+    if (!saved || (part === holder && clipped)) continue;
+    if (part.getAttribute("title") === saved.shown) {
+      if (saved.own === null) part.removeAttribute("title");
+      else part.title = saved.own;
+    }
+    titled.delete(part);
+  }
+  if (!clipped || !holder || holder.title === full) return;
+  const saved = titled.get(holder);
+  const current = holder.getAttribute("title");
+  titled.set(holder, { own: saved && current === saved.shown ? saved.own : current, shown: full });
+  holder.title = full;
 }
 
 function cellValue(value: React.ReactNode) {
