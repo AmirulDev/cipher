@@ -17,7 +17,10 @@ export type ToastItem = {
   duration?: number;
 };
 const Toast = ({ item, onDismiss }: { item: ToastItem; onDismiss?: (id: string) => void }) => {
-  const duration = item.tone === "bad" || item.tone === "loading" ? 0 : (item.duration ?? 5000);
+  const duration =
+    item.tone === "loading" || (item.tone === "bad" && item.action)
+      ? 0
+      : (item.duration ?? (item.tone === "bad" ? 10000 : 5000));
   const [hovered, setHovered] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
   const remaining = React.useRef(duration);

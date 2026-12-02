@@ -21,6 +21,13 @@ import styles from "./sonner.module.css";
 export const TOASTER_ID = "cipher";
 
 type Message = Parameters<typeof sonnerToast>[0];
+const ERROR_TOAST_DURATION = 10000;
+// Sonner pauses its timers on hover but not on focus, so error timeouts run here instead.
+const errorTimeouts = new Map<
+  number | string,
+  { left: number; generation: number; toasterId: string }
+>();
+let errorGeneration = 0;
 const routed = (data?: ExternalToast): ExternalToast => ({
   ...data,
   toasterId: data?.toasterId ?? TOASTER_ID
@@ -30,8 +37,18 @@ export const toast = Object.assign(
   (message: Message, data?: ExternalToast) => sonnerToast(message, routed(data)),
   {
     success: (message: Message, data?: ExternalToast) => sonnerToast.success(message, routed(data)),
-    error: (message: Message, data?: ExternalToast) =>
-      sonnerToast.error(message, routed({ duration: Infinity, ...data })),
+    error: (message: Message, data?: ExternalToast) => {
+      const options = routed({ ...data, duration: Infinity });
+      const id = sonnerToast.error(message, options);
+      if (data?.action || data?.cancel || data?.duration === Infinity) errorTimeouts.delete(id);
+      else
+        errorTimeouts.set(id, {
+          left: data?.duration || ERROR_TOAST_DURATION,
+          generation: (errorGeneration += 1),
+          toasterId: options.toasterId ?? TOASTER_ID
+        });
+      return id;
+    },
     info: (message: Message, data?: ExternalToast) => sonnerToast.info(message, routed(data)),
     warning: (message: Message, data?: ExternalToast) => sonnerToast.warning(message, routed(data)),
     loading: (message: Message, data?: ExternalToast) => sonnerToast.loading(message, routed(data)),
@@ -127,6 +144,60 @@ const ToastAnnouncer = ({ toasterId }: { toasterId: string }) => {
   );
 };
 
+const interacting = () =>
+  document.hidden ||
+  document.querySelector("[data-sonner-toaster]:hover") !== null ||
+  document.activeElement?.closest("[data-sonner-toaster]") != null;
+
+const ErrorTimeouts = ({ toasterId }: { toasterId: string }) => {
+  const toasts = useSonner().toasts.filter(
+    (item) => (item.toasterId ?? undefined) === toasterId
+  );
+  const present = toasts.map((item) => `${item.id}:${item.type}`).join("\n");
+  React.useEffect(() => {
+    errorTimeouts.forEach((entry, id) => {
+      if (entry.toasterId !== toasterId) return;
+      if (!toasts.some((item) => item.id === id && item.type === "error")) errorTimeouts.delete(id);
+    });
+  }, [present, toasterId]);
+  const timed = toasts.flatMap((item) => {
+    const entry = item.type === "error" ? errorTimeouts.get(item.id) : undefined;
+    return entry ? [{ id: item.id, generation: entry.generation }] : [];
+  });
+  const key = timed.map(({ id, generation }) => `${id}:${generation}`).join("\n");
+  const [paused, setPaused] = React.useState(() => typeof document !== "undefined" && interacting());
+  React.useEffect(() => {
+    const update = () => queueMicrotask(() => setPaused(interacting()));
+    const events = ["pointerover", "pointerout", "focusin", "focusout"] as const;
+    events.forEach((name) => document.addEventListener(name, update));
+    document.addEventListener("visibilitychange", update);
+    update();
+    return () => {
+      events.forEach((name) => document.removeEventListener(name, update));
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  React.useEffect(() => {
+    if (paused || !key) return undefined;
+    const started = Date.now();
+    const timers = timed.map(({ id }) =>
+      window.setTimeout(() => {
+        errorTimeouts.delete(id);
+        sonnerToast.dismiss(id);
+      }, errorTimeouts.get(id)?.left)
+    );
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      const elapsed = Date.now() - started;
+      timed.forEach(({ id, generation }) => {
+        const entry = errorTimeouts.get(id);
+        if (entry?.generation === generation) entry.left = Math.max(0, entry.left - elapsed);
+      });
+    };
+  }, [key, paused]);
+  return null;
+};
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const resolvedTheme = useScheme();
   const layer = useToastLayer();
@@ -149,6 +220,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   const toaster = (
     <>
       <ToastAnnouncer toasterId={toasterId} />
+      <ErrorTimeouts toasterId={toasterId} />
       <Sonner
         ref={(node) => node?.setAttribute("aria-live", "off")}
         theme={props.theme ?? resolvedTheme ?? "system"}
