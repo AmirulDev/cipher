@@ -1025,6 +1025,10 @@ button.rowTitle::after {
 .dataValue {
   min-width: 0;
 }
+.dataPair dd:has([data-slot="middle-truncate"]),
+.dataValue:has([data-slot="middle-truncate"]) {
+  flex: 1 1 auto;
+}
 .dataAction {
   display: inline-flex;
   flex: none;
