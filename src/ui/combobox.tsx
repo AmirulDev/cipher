@@ -151,6 +151,8 @@ export type ComboboxProps = SharedComboboxProps &
         onValueChange?: (value: string) => void;
         onSearch?: (query: string) => void;
         creation?: ComboboxCreation;
+        /** The stored label for a value that isn't in options, such as a saved choice whose option hasn't loaded or is no longer listed. Without it, the trigger shows Loading… while loading and Unavailable option after, never the raw value. */
+        selectedLabel?: string;
       }
     | {
         multiple: true;
@@ -162,6 +164,8 @@ export type ComboboxProps = SharedComboboxProps &
         onSearch?: (query: string) => void;
         /** Only the action mode: a Create row pinned under the list, visible before anything is typed. */
         creation?: Extract<ComboboxCreation, { mode: "action" }>;
+        /** Stored labels by value, for selected values that aren't in options. A chip without one shows Loading… while loading and Unavailable option after, never the raw value. */
+        selectedLabels?: Readonly<Record<string, string>>;
       }
   );
 export function Combobox({
@@ -275,6 +279,7 @@ export function Combobox({
     (picked?.value === selected[0] ? picked : undefined);
   const valueText = React.useRef<HTMLSpanElement>(null);
   const selectedLabel = selectedOption?.label;
+  const triggerLabel = selectedLabel ?? (props.multiple ? undefined : props.selectedLabel);
   React.useLayoutEffect(() => {
     if (valueText.current) titleIfClamped(valueText.current);
   }, [selectedLabel]);
@@ -340,7 +345,8 @@ export function Combobox({
       >
         {selected.map((value) => {
           const chipOption = findSelected(value);
-          const chipLabel = chipOption?.label ?? value;
+          const storedLabel = chipOption?.label ?? props.selectedLabels?.[value];
+          const chipLabel = storedLabel ?? (loading ? "Loading…" : "Unavailable option");
           return (
             <span key={value} className={styles.chip} data-locked={isLocked(value) || undefined}>
               {Boolean(chipOption?.media) && !chipOption?.icon && (
@@ -348,7 +354,9 @@ export function Combobox({
                   {chipOption?.media}
                 </span>
               )}
-              <span title={chipLabel}>{chipLabel}</span>
+              <span title={chipLabel} data-placeholder={storedLabel ? undefined : ""}>
+                {chipLabel}
+              </span>
               <Button
                 type="button"
                 variant="ghost"
@@ -459,8 +467,12 @@ export function Combobox({
           </span>
         )}
         {selectedOption?.badge === undefined ? (
-          <span data-slot="combobox-value">
-            {selectedOption?.label ?? (selected[0] || placeholder)}
+          <span
+            data-slot="combobox-value"
+            data-placeholder={selected[0] && !triggerLabel ? "" : undefined}
+          >
+            {triggerLabel ??
+              (selected[0] ? (loading ? "Loading…" : "Unavailable option") : placeholder)}
           </span>
         ) : (
           <span className={controlStyles.triggerValue}>

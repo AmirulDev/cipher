@@ -100,6 +100,9 @@
   background: transparent;
   color: var(--cipher-muted);
 }
+.chip > [data-placeholder] {
+  color: var(--cipher-muted);
+}
 .chip.mono {
   font-family: var(--cipher-font-mono, monospace);
 }

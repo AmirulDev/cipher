@@ -674,6 +674,10 @@
         "module": "combobox/multiple-loading"
       },
       {
+        "title": "Values outside the options",
+        "module": "combobox/stored-label"
+      },
+      {
         "title": "Menu alignment",
         "module": "combobox/align"
       },
