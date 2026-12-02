@@ -13,6 +13,7 @@ export default function Example() {
             "Identity",
             <MiddleTruncate text="arn:aws:iam::918273645501:role/payments-ledger-replication-readwrite-us-east-1-primary" />
           ],
+          ["Address", <MiddleTruncate key="address" mono text="127.0.0.1" />],
           ["Created", "Nov 16, 2026"],
           ["Owner", "jordan.lee@example.com"],
           [
