@@ -475,6 +475,7 @@ export function Combobox({
           <span
             data-slot="combobox-value"
             data-placeholder={selected[0] && !triggerLabel ? "" : undefined}
+            onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
           >
             {triggerLabel ??
               (selected[0] ? (loading ? "Loading…" : "Unavailable option") : placeholder)}
