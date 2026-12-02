@@ -760,6 +760,10 @@
       {
         "title": "Fixed width",
         "module": "date-picker/width"
+      },
+      {
+        "title": "Years ahead: month and year menus, bounded to 30 years",
+        "module": "date-picker/years-ahead"
       }
     ]
   },

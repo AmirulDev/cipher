@@ -114,6 +114,7 @@ export function DatePicker({
               mode="single"
               required
               autoFocus
+              captionLayout="dropdown"
               aria-label="Date"
               locale={locale}
               disabled={disabled}
