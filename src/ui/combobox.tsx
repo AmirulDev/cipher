@@ -279,7 +279,8 @@ export function Combobox({
     (picked?.value === selected[0] ? picked : undefined);
   const valueText = React.useRef<HTMLSpanElement>(null);
   const selectedLabel = selectedOption?.label;
-  const triggerLabel = selectedLabel ?? (props.multiple ? undefined : props.selectedLabel);
+  const triggerLabel =
+    selectedLabel ?? (selected[0] && !props.multiple ? props.selectedLabel : undefined);
   React.useLayoutEffect(() => {
     if (valueText.current) titleIfClamped(valueText.current);
   }, [selectedLabel]);
@@ -345,7 +346,11 @@ export function Combobox({
       >
         {selected.map((value) => {
           const chipOption = findSelected(value);
-          const storedLabel = chipOption?.label ?? props.selectedLabels?.[value];
+          const storedLabel =
+            chipOption?.label ??
+            (props.selectedLabels && Object.hasOwn(props.selectedLabels, value)
+              ? props.selectedLabels[value]
+              : undefined);
           const chipLabel = storedLabel ?? (loading ? "Loading…" : "Unavailable option");
           return (
             <span key={value} className={styles.chip} data-locked={isLocked(value) || undefined}>
