@@ -23,7 +23,7 @@ export function Snippet({
   prompt,
   size = "sm",
   copyable = true,
-  copyLabel = "Copy command",
+  copyLabel,
   label,
   onCopy,
   writeClipboard,
@@ -38,6 +38,7 @@ export function Snippet({
   prompt?: string;
   size?: "sm" | "md";
   copyable?: boolean;
+  /** Accessible name of the copy button. Defaults to "Copy" followed by label. */
   copyLabel?: string;
   label: string;
   onCopy?: (value: string) => void;
@@ -97,7 +98,7 @@ export function Snippet({
         <CopyButton
           value={value}
           size={size}
-          label={copyLabel}
+          label={copyLabel ?? (label ? `Copy ${label}` : "Copy")}
           iconOnly
           onCopy={onCopy}
           writeClipboard={writeClipboard}
