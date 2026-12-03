@@ -611,6 +611,14 @@ export const iconShapes = {
       }
     }
   ],
+  "arrow-right": [
+    {
+      tag: "path",
+      attributes: {
+        d: "M5 12h14M13.5 6.5 19 12l-5.5 5.5"
+      }
+    }
+  ],
   file: [
     {
       tag: "path",
