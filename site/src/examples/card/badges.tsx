@@ -102,6 +102,30 @@ export default function Example() {
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
+          <Card
+            variant="framed"
+            title="Certificate Management for payments-ledger replication"
+            badges={
+              <>
+                <Badge tone="info" size="sm">
+                  Enterprise
+                </Badge>
+                <Badge tone="soft" size="sm">
+                  Trial
+                </Badge>
+              </>
+            }
+            action={<Button variant="outline">Manage</Button>}
+          >
+            Renews on Mar 1, 2027.
+          </Card>
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"framed, long title, two badges and an action"}
+        </figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-start gap-3">
           <div className="w-72 max-w-full min-w-0">
             <Card
