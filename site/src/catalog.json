@@ -2054,7 +2054,7 @@
   {
     "id": "secret-input",
     "title": "Secret input",
-    "summary": "Type or paste a secret value that stays masked until the field is focused.",
+    "summary": "Type or paste a secret value that stays masked, while editing too, until it is revealed.",
     "group": "Forms",
     "examples": [
       {
