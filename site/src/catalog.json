@@ -2190,6 +2190,10 @@
         "module": "settings-card/states"
       },
       {
+        "title": "A long action beside the title on a narrow card",
+        "module": "settings-card/narrow-action"
+      },
+      {
         "title": "Autosave",
         "module": "settings-card/autosave"
       },
