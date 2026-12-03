@@ -1,0 +1,25 @@
+import { Button } from "@infisical/cipher/ui/button";
+import { SettingsCard } from "@infisical/cipher/ui/settings-card";
+
+export default function Example() {
+  return (
+    <div className="flex w-full min-w-0 flex-col gap-6">
+      <SettingsCard
+        flush
+        title="Secret insights"
+        description="Find where a value is stored across every project and environment you can read."
+        action={
+          <Button variant="outline" icon="search">
+            Check where a value is stored
+          </Button>
+        }
+      />
+      <SettingsCard
+        flush
+        title="MCP connections"
+        description="Agents connected through the Infisical MCP server."
+        action={<Button variant="outline">Connect</Button>}
+      />
+    </div>
+  );
+}
