@@ -459,7 +459,8 @@ export function Media({
   ...props
 }: React.ComponentPropsWithoutRef<"span"> & {
   icon?: IconSource;
-  size?: "sm" | "md" | number;
+  /** sm is 24px, md 40px and lg 48px, such as a provider logo in a TilePicker. A number sets the frame in pixels. */
+  size?: "sm" | "md" | "lg" | number;
   tone?: "ok" | "warn" | "bad" | "info";
 } & { ref?: React.Ref<HTMLSpanElement> }) {
   return (
@@ -472,6 +473,7 @@ export function Media({
         helperStyles.media,
         itemStyles.media,
         size === "sm" && helperStyles.mediaSmall,
+        size === "lg" && helperStyles.mediaLarge,
         className
       )}
       style={{ ...(typeof size === "number" ? { width: size, height: size } : {}), ...style }}
@@ -480,7 +482,9 @@ export function Media({
       {icon ? (
         <Icon
           icon={icon}
-          size={size === "sm" || (typeof size === "number" && size <= 28) ? 14 : 18}
+          size={
+            size === "sm" || (typeof size === "number" && size <= 28) ? 14 : size === "lg" ? 24 : 18
+          }
         />
       ) : (
         children

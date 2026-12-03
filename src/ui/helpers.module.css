@@ -118,6 +118,10 @@
   width: 24px;
   height: 24px;
 }
+.mediaLarge {
+  width: 48px;
+  height: 48px;
+}
 .tile {
   display: flex;
   box-sizing: border-box;
