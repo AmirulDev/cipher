@@ -8,6 +8,8 @@ import { EmptySurface } from "./empty";
 import { Button } from "./button";
 import { Icon, type IconSource } from "./icon";
 import { Input } from "./input";
+import { writeClipboard } from "./sensitive-editor";
+import { toast } from "./sonner";
 
 import { FrameScope } from "../lib/frame-context";
 import { ModalScrim, ScrimStateContext } from "../lib/modal-scrim";
@@ -149,9 +151,25 @@ function AlertDialogContent({
   const fieldId = React.useId();
   const field = confirmText !== undefined && (
     <div key="confirm-field" data-slot="alert-dialog-confirm" className="flex flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-sm">
-        Type <code className="font-mono">{confirmText}</code> to confirm
-      </label>
+      <p className="m-0 text-sm">
+        <label htmlFor={fieldId}>
+          Type<span className="sr-only"> {confirmText} to confirm</span>
+        </label>{" "}
+        <button
+          type="button"
+          aria-label={`Copy ${confirmText}`}
+          className="max-w-full rounded-xs text-left font-mono [overflow-wrap:anywhere] underline decoration-dotted underline-offset-2 hover:decoration-solid"
+          onClick={() =>
+            writeClipboard(confirmText).then(
+              () => toast.success("Copied"),
+              () => toast.error("Couldn't copy. Select the text and copy it instead.")
+            )
+          }
+        >
+          {confirmText}
+        </button>{" "}
+        <span aria-hidden="true">to confirm</span>
+      </p>
       <Input
         id={fieldId}
         mono
