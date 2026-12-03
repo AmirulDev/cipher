@@ -661,9 +661,6 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 .cardTitleRow > [data-slot="card-title"] {
   flex: 0 1 auto;
 }
-.cardHeader[data-framed] .cardTitleRow {
-  flex-wrap: nowrap;
-}
 .cardBadges {
   display: inline-flex;
   flex: none;
