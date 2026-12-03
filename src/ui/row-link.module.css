@@ -42,6 +42,9 @@
   color: var(--cipher-muted);
   transition: color var(--cipher-duration-fast) var(--cipher-ease-fade);
 }
+.chevron:only-child {
+  margin-inline-start: auto;
+}
 :global(td)[data-wrap] .chevron {
   margin-block-start: calc((1lh - var(--cipher-size-glyph)) / 2);
 }

@@ -19,9 +19,10 @@ function RowLink({
 }) {
   const off = disabled ?? (props.link as { disabled?: boolean }).disabled;
   const stretched = useStretchedLink(!off);
+  const labelled = children != null && children !== false && children !== "";
   const content = chevron ? (
     <>
-      <span className={styles.label}>{children}</span>
+      {labelled && <span className={styles.label}>{children}</span>}
       <Icon name="chev-right" className={styles.chevron} data-row-link-chevron="" />
     </>
   ) : (

@@ -2020,6 +2020,10 @@
       {
         "title": "Outside a row, in a Sheet",
         "module": "row-link/no-host"
+      },
+      {
+        "title": "Without a label, the chevron sits at the trailing edge",
+        "module": "row-link/chevron-only"
       }
     ]
   },
