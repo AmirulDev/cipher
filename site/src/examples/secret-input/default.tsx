@@ -18,7 +18,7 @@ export default function Example() {
             <SecretInput value={token} onChange={setToken} />
           </Field>
         </div>
-        <figcaption className="text-muted-foreground text-xs">{"Masked until focused"}</figcaption>
+        <figcaption className="text-muted-foreground text-xs">{"Masked while editing too, until Show value"}</figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">

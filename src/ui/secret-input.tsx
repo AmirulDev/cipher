@@ -41,7 +41,9 @@ export function SecretInput({
   const [focused, setFocused] = React.useState(false);
   const warningId = React.useId();
   const invisible = React.useMemo(() => getInvisibleCharacterSummary(value), [value]);
-  const masked = !focused && value !== "";
+  const [revealed, setRevealed] = React.useState(false);
+  const hidden = !revealed && value !== "";
+  const masked = hidden && !focused;
   const boxRef = useDescendantFlags<HTMLSpanElement>(fieldBoxFlags, fieldBoxWatch);
   const labelled = Boolean(props["aria-label"] || field.id || field["aria-labelledby"]);
   return (
@@ -49,7 +51,7 @@ export function SecretInput({
       ref={boxRef}
       data-slot="secret-input"
       data-field-box=""
-      data-trailing={invisible.length > 0 || undefined}
+      data-trailing={value !== "" || undefined}
       data-size="sm"
       data-multiline={multiline || undefined}
       data-masked={masked || undefined}
@@ -72,7 +74,16 @@ export function SecretInput({
             .join(" ") || undefined
         }
         value={masked ? HIDDEN_SECRET_VALUE : value}
+        data-concealed={hidden || undefined}
         onChange={(event) => onChange(event.target.value)}
+        onCopy={(event) => {
+          if (hidden) event.preventDefault();
+          props.onCopy?.(event);
+        }}
+        onCut={(event) => {
+          if (hidden) event.preventDefault();
+          props.onCut?.(event);
+        }}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
@@ -82,34 +93,50 @@ export function SecretInput({
           onBlur?.(event);
         }}
       />
-      {invisible.length > 0 && (
+      {value !== "" && (
         <span className={controlStyles.trailing}>
-          <span id={warningId} className="sr-only">
-            Contains invisible characters
-          </span>
-          <HoverCard openDelay={200}>
-            <HoverCardTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                iconOnly
-                icon="alert"
-                className={cn(geometry.nestedAction, styles.warning)}
-              >
-                Value contains invisible characters
-              </Button>
-            </HoverCardTrigger>
-            <HoverCardContent align="end">
-              <span className={styles.warningLine}>
-                This value contains invisible characters that can break it when used:
+          <Button
+            type="button"
+            variant="ghost"
+            iconOnly
+            icon={revealed ? "eye-off" : "eye"}
+            title={revealed ? "Hide value" : "Show value"}
+            aria-pressed={revealed}
+            className={geometry.nestedAction}
+            onClick={() => setRevealed(!revealed)}
+          >
+            {revealed ? "Hide value" : "Show value"}
+          </Button>
+          {invisible.length > 0 && (
+            <>
+              <span id={warningId} className="sr-only">
+                Contains invisible characters
               </span>
-              {invisible.map(({ codePoint, label, count }) => (
-                <span key={codePoint} className={styles.warningLine}>
-                  {count}x {label} ({codePoint})
-                </span>
-              ))}
-            </HoverCardContent>
-          </HoverCard>
+              <HoverCard openDelay={200}>
+                <HoverCardTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    iconOnly
+                    icon="alert"
+                    className={cn(geometry.nestedAction, styles.warning)}
+                  >
+                    Value contains invisible characters
+                  </Button>
+                </HoverCardTrigger>
+                <HoverCardContent align="end">
+                  <span className={styles.warningLine}>
+                    This value contains invisible characters that can break it when used:
+                  </span>
+                  {invisible.map(({ codePoint, label, count }) => (
+                    <span key={codePoint} className={styles.warningLine}>
+                      {count}x {label} ({codePoint})
+                    </span>
+                  ))}
+                </HoverCardContent>
+              </HoverCard>
+            </>
+          )}
         </span>
       )}
     </span>
