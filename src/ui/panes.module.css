@@ -38,6 +38,7 @@
 }
 .aside :global([data-slot="data-list"]) dd {
   --cipher-data-list-value-justify: flex-start;
+  align-self: stretch;
   text-align: start;
 }
 .identity {
