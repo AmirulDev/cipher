@@ -6,7 +6,7 @@ import { Icon, type IconSource } from "./icon";
 import controlStyles from "./controls.module.css";
 import styles from "./empty.module.css";
 
-type EmptySize = "default" | "sm";
+export type EmptySize = "default" | "sm";
 
 const GHOSTS = ["a", "b", "c", "d", "e", "f"];
 
@@ -73,10 +73,10 @@ function Empty({
   /**
    * Faded placeholder rows or cards behind the message, hinting at what fills the space. They fade
    * out toward the center, so the message and action never sit on a line. Containers pick it for
-   * you: DataTable draws rows, Grid and TilePicker draw cards, and none draw one while filtered or
-   * when the table sits flush in a framed Card. Inside a ListQueryScope, a FilterBar search or filter
-   * counts as filtered. A standalone Empty stays plain. Pass a value to override the container, or
-   * false to turn it off.
+   * you: DataTable draws rows, Grid and TilePicker draw cards, and a table flush in a framed Card
+   * draws none. A list searched or filtered to nothing keeps its ghost, so it holds the same
+   * footprint as an empty one. A standalone Empty stays plain. Pass a value to override the
+   * container, or false to turn it off.
    */
   ghost?: EmptyGhost;
 } & {

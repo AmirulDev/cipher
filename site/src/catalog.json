@@ -1014,12 +1014,16 @@
         "module": "empty-state/parts"
       },
       {
-        "title": "Ghost: DataTable draws rows and Grid draws cards, with none when filtered or flush in a framed Card",
+        "title": "Ghost: DataTable draws rows and Grid draws cards, filtered or not, with none flush in a framed Card",
         "module": "empty-state/ghost"
       },
       {
-        "title": "Filtered from the FilterBar: a ListQueryScope turns the ghost off while a search or filter is applied",
+        "title": "No results: NoResultsState names the search or the filters from a ListQueryScope, and the ghost stays",
         "module": "empty-state/list-query"
+      },
+      {
+        "title": "No results in a Grid and a TilePicker",
+        "module": "empty-state/no-results"
       },
       {
         "title": "Size from the container",

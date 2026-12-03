@@ -1,5 +1,6 @@
 import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
 import { EmptyState } from "@infisical/cipher/ui/empty";
+import { NoResultsState } from "@infisical/cipher/ui/no-results";
 
 type Project = {
   id: string;
@@ -97,15 +98,7 @@ export default function Example() {
             columns={columns}
             getRowId={(row) => row.id}
             rowLabel={(row) => row.name}
-            filtered
-            empty={
-              <EmptyState
-                size="sm"
-                media="bare"
-                icon="search"
-                title="No projects match these filters"
-              />
-            }
+            empty={<NoResultsState filters onClear={() => {}} />}
           />
         </div>
         <figcaption className="text-muted-foreground text-xs">
