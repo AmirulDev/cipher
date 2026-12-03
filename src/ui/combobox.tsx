@@ -151,7 +151,7 @@ export type ComboboxProps = SharedComboboxProps &
         onValueChange?: (value: string) => void;
         onSearch?: (query: string) => void;
         creation?: ComboboxCreation;
-        /** The stored label for a value that isn't in options, such as a saved choice whose option hasn't loaded or is no longer listed. Without it, the trigger shows Loading… while loading and Unavailable option after, never the raw value. */
+        /** The stored label for a value that isn't in options, such as a saved choice whose option hasn't loaded or is no longer listed. Without it, the trigger shows Loading… while loading and Unavailable after, never the raw value. */
         selectedLabel?: string;
       }
     | {
@@ -164,7 +164,7 @@ export type ComboboxProps = SharedComboboxProps &
         onSearch?: (query: string) => void;
         /** Only the action mode: a Create row pinned under the list, visible before anything is typed. */
         creation?: Extract<ComboboxCreation, { mode: "action" }>;
-        /** Stored labels by value, for selected values that aren't in options. A chip without one shows Loading… while loading and Unavailable option after, never the raw value. */
+        /** Stored labels by value, for selected values that aren't in options. A chip without one shows Loading… while loading and Unavailable after, never the raw value. */
         selectedLabels?: Readonly<Record<string, string>>;
       }
   );
@@ -351,7 +351,7 @@ export function Combobox({
             (props.selectedLabels && Object.hasOwn(props.selectedLabels, value)
               ? props.selectedLabels[value]
               : undefined);
-          const chipLabel = storedLabel ?? (loading ? "Loading…" : "Unavailable option");
+          const chipLabel = storedLabel ?? (loading ? "Loading…" : "Unavailable");
           return (
             <span key={value} className={styles.chip} data-locked={isLocked(value) || undefined}>
               {Boolean(chipOption?.media) && !chipOption?.icon && (
@@ -478,7 +478,7 @@ export function Combobox({
             onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
           >
             {triggerLabel ??
-              (selected[0] ? (loading ? "Loading…" : "Unavailable option") : placeholder)}
+              (selected[0] ? (loading ? "Loading…" : "Unavailable") : placeholder)}
           </span>
         ) : (
           <span className={controlStyles.triggerValue}>
