@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { useListFiltered } from "../lib/list-query";
 import { flattenFragments } from "../lib/overlay-sections";
 import { cn, truncateTitle } from "../lib/utils";
 import { type EmptyGhost, EmptyGhostScope } from "./empty";
@@ -168,7 +167,7 @@ export function Grid({
   min = "tile",
   empty,
   ghost,
-  filtered: filteredProp,
+  filtered: _filtered,
   style,
   className,
   children,
@@ -180,15 +179,13 @@ export function Grid({
   min?: "tile" | "card";
   /** Shown across every column when the grid has no children, such as an EmptyState. */
   empty?: React.ReactNode;
-  /** The ghost behind an Empty in the empty slot. Defaults to cards, and to none while filtered. */
+  /** The ghost behind an Empty in the empty slot. Defaults to cards, searched or filtered alike. */
   ghost?: EmptyGhost;
-  /** The items are narrowed by a search or filters, so an empty grid means no matches and draws no ghost. Inside a ListQueryScope it follows the FilterBar unless passed. */
+  /** @deprecated No longer changes anything: a grid searched or filtered to nothing keeps its ghost. Use NoResultsState from ui/no-results in empty for the no-matches message. */
   filtered?: boolean;
 } & {
   ref?: React.Ref<HTMLDivElement>;
 }) {
-  const listFiltered = useListFiltered();
-  const filtered = filteredProp ?? listFiltered;
   let gridTemplateColumns = `repeat(auto-fit, minmax(min(100%, var(--cipher-size-${min}-min)), 1fr))`;
   if (columns === "1:2") gridTemplateColumns = "minmax(0, 1fr) minmax(0, 2fr)";
   else if (columns) {
@@ -216,7 +213,7 @@ export function Grid({
     >
       {empty !== undefined && React.Children.toArray(children).length === 0 ? (
         <div style={{ gridColumn: "1 / -1" }}>
-          <EmptyGhostScope ghost={ghost ?? (filtered ? false : "cards")}>{empty}</EmptyGhostScope>
+          <EmptyGhostScope ghost={ghost ?? "cards"}>{empty}</EmptyGhostScope>
         </div>
       ) : (
         children

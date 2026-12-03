@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { useListFiltered } from "../lib/list-query";
 import { cn } from "../lib/utils";
 import { Button } from "../ui/button";
 import { type EmptyGhost, EmptyGhostScope, EmptyState } from "../ui/empty";
@@ -68,9 +67,9 @@ export type TilePickerProps = Omit<React.ComponentPropsWithoutRef<"div">, "onSel
   noun?: string;
   /** Shown in place of the grid when there are no items at all, such as an EmptyState. */
   empty?: React.ReactNode;
-  /** The ghost behind an Empty in the empty slot. Defaults to cards; a search that finds nothing never draws one. */
+  /** The ghost behind an Empty in the empty slot. Defaults to cards, including when items are narrowed outside the picker. */
   ghost?: EmptyGhost;
-  /** The items are narrowed outside the picker, so an empty picker means no matches and draws no ghost. Inside a ListQueryScope it follows the FilterBar unless passed. */
+  /** @deprecated No longer changes anything: a picker narrowed to nothing outside it keeps its ghost. */
   filtered?: boolean;
 };
 
@@ -117,14 +116,12 @@ export function TilePicker({
   noun = "items",
   empty,
   ghost,
-  filtered: filteredProp,
+  filtered: _filtered,
   className,
   ref,
   ...props
 }: TilePickerProps & { ref?: React.Ref<HTMLDivElement> }) {
   const [search, setSearch] = React.useState("");
-  const listFiltered = useListFiltered();
-  const filtered = filteredProp ?? listFiltered;
   const inputRef = React.useRef<HTMLInputElement>(null);
   const query = searchable ? search.trim().toLowerCase() : "";
   const compact = layout === "grid" && density === "compact";
@@ -218,7 +215,7 @@ export function TilePicker({
   const pinnedGroup: Group = { id: "pinned", label: pinnedLabel, items: ownPinned, pinned: true };
   let body: React.ReactNode;
   if (!query && items.length === 0 && empty !== undefined)
-    body = <EmptyGhostScope ghost={ghost ?? (filtered ? false : "cards")}>{empty}</EmptyGhostScope>;
+    body = <EmptyGhostScope ghost={ghost ?? "cards"}>{empty}</EmptyGhostScope>;
   else if (query) {
     const found = items.filter((item) => matches(item, query) && !ownPinned.includes(item));
     const trailing = pinnedLabel
@@ -228,7 +225,7 @@ export function TilePicker({
       <>
         {found.length === 0 && (
           <EmptyState
-            ghost={false}
+            ghost={ghost ?? "cards"}
             size="sm"
             media="bare"
             icon="search"

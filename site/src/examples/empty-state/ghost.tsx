@@ -2,6 +2,7 @@ import { Button } from "@infisical/cipher/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@infisical/cipher/ui/card";
 import { DataTable } from "@infisical/cipher/ui/data-table";
 import { EmptyState } from "@infisical/cipher/ui/empty";
+import { NoResultsState } from "@infisical/cipher/ui/no-results";
 import { Grid } from "@infisical/cipher/ui/layout";
 
 type Connection = { id: string; name: string; app: string };
@@ -38,21 +39,9 @@ export default function Example() {
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
-        <DataTable
-          {...table}
-          filtered
-          empty={
-            <EmptyState
-              size="sm"
-              media="bare"
-              icon="search"
-              title={'No app connections match "stripe-production-payments-eu-west"'}
-              actions={<Button variant="outline">Clear filters</Button>}
-            />
-          }
-        />
+        <DataTable {...table} empty={<NoResultsState filters onClear={() => {}} />} />
         <figcaption className="text-muted-foreground text-xs">
-          {"Filtered: no ghost, the empty table means no matches"}
+          {"Filtered to nothing: the ghost stays, so the table keeps its size"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">

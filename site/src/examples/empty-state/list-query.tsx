@@ -5,6 +5,7 @@ import { FilterBar } from "@infisical/cipher/patterns/filter-bar";
 import { Button } from "@infisical/cipher/ui/button";
 import { DataTable } from "@infisical/cipher/ui/data-table";
 import { EmptyState } from "@infisical/cipher/ui/empty";
+import { NoResultsState } from "@infisical/cipher/ui/no-results";
 import { Stack } from "@infisical/cipher/ui/layout";
 
 type Connection = { id: string; name: string; app: string };
@@ -36,17 +37,7 @@ function Connections({ all, initialSearch }: { all: Connection[]; initialSearch:
           rowLabel={(row) => row.name}
           empty={
             query ? (
-              <EmptyState
-                size="sm"
-                media="bare"
-                icon="search"
-                title={`No app connections match "${search.trim()}"`}
-                actions={
-                  <Button variant="outline" onClick={() => setSearch("")}>
-                    Clear search
-                  </Button>
-                }
-              />
+              <NoResultsState onClear={() => setSearch("")} />
             ) : (
               <EmptyState
                 size="sm"
@@ -80,7 +71,7 @@ export default function Example() {
           initialSearch="stripe-production-payments-eu-west"
         />
         <figcaption className="text-muted-foreground text-xs">
-          {"Searched: the FilterBar marks the list filtered, so no ghost"}
+          {"Searched to nothing: NoResultsState reads the FilterBar, and the ghost stays"}
         </figcaption>
       </figure>
     </div>

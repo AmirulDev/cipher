@@ -2,7 +2,6 @@ import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 
 import { FrameScope, useFrameFoot, useInFrame } from "../lib/frame-context";
-import { useListFiltered } from "../lib/list-query";
 import { useSortable } from "../lib/sortable";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
@@ -158,9 +157,9 @@ interface DataTableBaseProps<Row> {
   sort?: { columnId: string; direction: "asc" | "desc" };
   onSortChange?: (sort: { columnId: string; direction: "asc" | "desc" }) => void;
   empty?: React.ReactNode;
-  /** The ghost behind an Empty in the empty slot. Defaults to rows, and to none while filtered or when the table sits flush in a framed Card. */
+  /** The ghost behind an Empty in the empty slot. Defaults to rows, searched or filtered alike, and to none when the table sits flush in a framed Card. */
   ghost?: EmptyGhost;
-  /** The rows are narrowed by a search or filters, so an empty table means no matches and draws no ghost. Inside a ListQueryScope it follows the FilterBar unless passed. */
+  /** @deprecated No longer changes anything: a table searched or filtered to nothing keeps its ghost. Use NoResultsState from ui/no-results in empty for the no-matches message. */
   filtered?: boolean;
   /** Caps the table in its own scroll window. With virtual, the window is trimmed to the header plus whole rows, so no row is cut at the bottom edge. */
   height?: number;
@@ -272,7 +271,7 @@ export function DataTable<Row>({
   onSortChange,
   empty = "No rows",
   ghost,
-  filtered: filteredProp,
+  filtered: _filtered,
   height,
   virtual = false,
   rowHeight,
@@ -304,8 +303,6 @@ export function DataTable<Row>({
   const embedded = useInFrame("DataTable");
   const frameFoot = useFrameFoot();
   const footId = React.useId();
-  const listFiltered = useListFiltered();
-  const filtered = filteredProp ?? listFiltered;
   const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(defaultSelectedIds);
   const [top, setTop] = React.useState(0);
   const scroll = React.useRef<HTMLDivElement>(null);
@@ -1622,7 +1619,7 @@ export function DataTable<Row>({
               <TableRow data-row-kind="empty" role={role("row")}>
                 <TableCell colSpan={span} pin="viewport" role={role("cell")}>
                   <EmptyScope
-                    ghost={ghost ?? (embedded || filtered ? false : "rows")}
+                    ghost={ghost ?? (embedded ? false : "rows")}
                     size="sm"
                     fill={embedded || undefined}
                   >
