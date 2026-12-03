@@ -3,7 +3,7 @@ import { SettingsCard } from "@infisical/cipher/ui/settings-card";
 
 export default function Example() {
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6">
+    <div className="flex w-full max-w-[24rem] min-w-0 flex-col gap-6">
       <SettingsCard
         flush
         title="Secret insights"
