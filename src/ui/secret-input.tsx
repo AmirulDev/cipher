@@ -102,6 +102,7 @@ export function SecretInput({
             icon={revealed ? "eye-off" : "eye"}
             title={revealed ? "Hide value" : "Show value"}
             aria-pressed={revealed}
+            disabled={props.disabled}
             className={geometry.nestedAction}
             onClick={() => setRevealed(!revealed)}
           >
