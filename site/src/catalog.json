@@ -1258,6 +1258,10 @@
         "module": "tile-picker/stressed"
       },
       {
+        "title": "Large media for logos",
+        "module": "tile-picker/large-media"
+      },
+      {
         "title": "In a sheet",
         "module": "tile-picker/in-sheet"
       }
