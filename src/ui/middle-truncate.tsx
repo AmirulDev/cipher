@@ -136,7 +136,9 @@ export function MiddleTruncate({
       {...props}
     >
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">{visible}</span>
+      <span aria-hidden="true" data-visible="">
+        {visible}
+      </span>
       <span aria-hidden="true" className={styles.truncateSizer}>
         {value}
       </span>
