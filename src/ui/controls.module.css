@@ -663,8 +663,11 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
 }
 .cardBadges {
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--cipher-space-4);
 }
 .cardChoiceCheck {

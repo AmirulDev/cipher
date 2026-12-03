@@ -386,6 +386,10 @@
         "module": "card/badges"
       },
       {
+        "title": "A long badge beside an overflow action",
+        "module": "card/badges-stressed"
+      },
+      {
         "title": "Long title and action in a framed header",
         "module": "card/header-overflow"
       },
