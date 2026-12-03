@@ -7,6 +7,16 @@
   white-space: nowrap;
   vertical-align: bottom;
 }
+/* Holds the full value's width as the box's max-content size, so a container sized to its content
+   makes room for the whole value again once it can, while the box can still shrink to a few characters. */
+.truncateSizer {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .mono {
   font-family: var(--cipher-font-mono, monospace);
 }

@@ -56,29 +56,25 @@ export function MiddleTruncate({
   const value = text ?? children ?? "";
   const host = React.useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = React.useState(value);
+  const shown = React.useRef(value);
+  const probe = React.useRef<(() => void) | null>(null);
   React.useImperativeHandle(ref, () => host.current!, []);
+  React.useLayoutEffect(() => {
+    shown.current = visible;
+    const check = probe.current;
+    probe.current = null;
+    check?.();
+  });
   React.useLayoutEffect(() => {
     const node = host.current;
     if (!node) return;
     let alive = true;
     let fitted = -1;
-    const fit = (width: number) => {
-      if (!alive || width === fitted) return;
-      fitted = width;
+    const search = (width: number) => {
       const measure = width ? measurerFor(node) : null;
-      if (!measure) {
-        setVisible(value);
-        return;
-      }
+      if (!measure) return value;
       const fits = (candidate: string) => measure(candidate) <= width;
-      if (fits(value)) {
-        setVisible(value);
-        return;
-      }
-      const suffixLength = Math.min(
-        Math.max(0, Math.floor(keepEnd)),
-        value.length,
-      );
+      const suffixLength = Math.min(Math.max(0, Math.floor(keepEnd)), value.length);
       let start = 0;
       let end = value.length;
       let result = "…";
@@ -91,11 +87,26 @@ export function MiddleTruncate({
           start = count + 1;
         } else end = count - 1;
       }
-      setVisible(result);
+      return result;
     };
-    const observer = new ResizeObserver(([entry]) =>
-      fit(entry.contentRect.width),
-    );
+    const settle = (width: number) => {
+      if (!alive) return;
+      if (node.scrollWidth <= node.clientWidth) {
+        if (shown.current !== value) setVisible(value);
+        return;
+      }
+      setVisible(search(width));
+    };
+    const fit = (width: number) => {
+      if (!alive || width === fitted) return;
+      fitted = width;
+      if (shown.current === value) settle(width);
+      else {
+        probe.current = () => settle(width);
+        setVisible(value);
+      }
+    };
+    const observer = new ResizeObserver(([entry]) => fit(entry.contentRect.width));
     observer.observe(node);
     const refit = () => {
       const width = fitted;
@@ -125,7 +136,12 @@ export function MiddleTruncate({
       {...props}
     >
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">{visible}</span>
+      <span aria-hidden="true" data-visible="">
+        {visible}
+      </span>
+      <span aria-hidden="true" className={styles.truncateSizer}>
+        {value}
+      </span>
     </span>
   );
 }

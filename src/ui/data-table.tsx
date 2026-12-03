@@ -1810,7 +1810,8 @@ function CellValue({
 
 const truncated = (element: HTMLElement) =>
   element.dataset.slot === "middle-truncate"
-    ? element.lastElementChild?.textContent !== element.firstElementChild?.textContent
+    ? element.querySelector(":scope > [data-visible]")?.textContent !==
+      element.firstElementChild?.textContent
     : (element.scrollWidth > element.clientWidth + 1 &&
         getComputedStyle(element).textOverflow === "ellipsis") ||
       (element.scrollHeight > element.clientHeight + 1 &&
