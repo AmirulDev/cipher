@@ -161,8 +161,11 @@ interface DataTableBaseProps<Row> {
   ghost?: EmptyGhost;
   /** @deprecated No longer changes anything: a table searched or filtered to nothing keeps its ghost. Use NoResultsState from ui/no-results in empty for the no-matches message. */
   filtered?: boolean;
-  /** Caps the table in its own scroll window. With virtual, the window is trimmed to the header plus whole rows, so no row is cut at the bottom edge. */
-  height?: number;
+  /**
+   * Caps the table in its own scroll window. With virtual, the window is trimmed to the header plus whole rows, so no row is cut at the bottom edge.
+   * fill takes the height left in a flex column parent instead of a fixed one.
+   */
+  height?: number | "fill";
   /**
    * Renders only the rows in view. With height it windows the table's own scroll; without height the
    * table flows with the page, its header sticks to the top of the page's scroll area, and rows are
@@ -306,6 +309,7 @@ export function DataTable<Row>({
   const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(defaultSelectedIds);
   const [top, setTop] = React.useState(0);
   const scroll = React.useRef<HTMLDivElement>(null);
+  const shell = React.useRef<HTMLDivElement>(null);
   const windowRef = columnWindow?.containerRef;
   const attachScroll = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -428,8 +432,11 @@ export function DataTable<Row>({
       }
     />
   );
+  const fill = height === "fill";
+  const [fillHeight, setFillHeight] = React.useState<number>();
+  const boxHeight = fill ? fillHeight : height;
   const windowed = Boolean(virtual && !groups);
-  const flowing = windowed && !height;
+  const flowing = windowed && height === undefined;
   const pinnedFoot = Boolean((persistentStatus || loadMore || showFewer) && !pagination);
   const wantsFrameFoot = embedded && pinnedFoot;
   const footOwner = frameFoot?.owner;
@@ -438,16 +445,16 @@ export function DataTable<Row>({
   const [chrome, setChrome] = React.useState<{ head: number; rest: number } | null>(null);
   const windowSize =
     windowed && effectiveRowHeight
-      ? Math.ceil((height ?? viewport) / effectiveRowHeight) + 8
+      ? Math.ceil((boxHeight ?? viewport) / effectiveRowHeight) + 8
       : rows.length;
   const wholeRows =
-    windowed && !stacked && height && effectiveRowHeight && chrome
-      ? Math.floor((height - chrome.head - chrome.rest) / effectiveRowHeight)
+    windowed && !stacked && rows.length && boxHeight && effectiveRowHeight && chrome
+      ? Math.floor((boxHeight - chrome.head - chrome.rest) / effectiveRowHeight)
       : 0;
   const frameHeight =
     wholeRows > 0 && effectiveRowHeight && chrome
       ? chrome.head + chrome.rest + wholeRows * effectiveRowHeight
-      : height;
+      : boxHeight;
   const [stackHeights, setStackHeights] = React.useState<Record<string, number>>({});
   let stackOffsets: number[] | undefined;
   if (stacked && windowed) {
@@ -470,7 +477,7 @@ export function DataTable<Row>({
   let stop = rows.length;
   if (stackOffsets) {
     start = Math.max(0, rowAt(stackOffsets, top) - 4);
-    stop = Math.min(rows.length, rowAt(stackOffsets, top + (height ?? viewport)) + 5);
+    stop = Math.min(rows.length, rowAt(stackOffsets, top + (boxHeight ?? viewport)) + 5);
   } else if (windowed) {
     start = effectiveRowHeight
       ? Math.max(0, Math.min(Math.floor(top / effectiveRowHeight) - 4, rows.length - windowSize))
@@ -484,7 +491,7 @@ export function DataTable<Row>({
   React.useLayoutEffect(() => {
     const container = scroll.current;
     const head = container?.querySelector("thead");
-    if (!height || !windowed || !container || !head) return;
+    if (!boxHeight || !windowed || !container || !head) return;
     const measure = () => {
       const bands = container.querySelectorAll<HTMLElement>(
         "[data-slot='data-table-pagination'], [data-slot='data-table-more']"
@@ -508,7 +515,16 @@ export function DataTable<Row>({
       .querySelectorAll("[data-slot='data-table-pagination'], [data-slot='data-table-more']")
       .forEach((band) => observer.observe(band));
     return () => observer.disconnect();
-  }, [height, windowed, pinnedFoot, Boolean(footTarget), Boolean(pagination)]);
+  }, [boxHeight, windowed, pinnedFoot, Boolean(footTarget), Boolean(pagination)]);
+  React.useLayoutEffect(() => {
+    const node = shell.current;
+    if (!fill || !node) return;
+    const measure = () => setFillHeight(node.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [fill]);
   React.useLayoutEffect(() => {
     const container = scroll.current;
     if (!flowing || !container) return;
@@ -1450,6 +1466,7 @@ export function DataTable<Row>({
       className={cn(!embedded && frame.frame, styles.tableScroll, containerClassName)}
       data-virtual={windowed || undefined}
       data-flow={flowing || undefined}
+      data-fill={fill || undefined}
       data-stacked={stacked || undefined}
       style={tableStyle}
       onScroll={flowing ? undefined : (event) => setTop(event.currentTarget.scrollTop)}
@@ -1738,8 +1755,10 @@ export function DataTable<Row>({
   );
   return (
     <div
+      ref={shell}
       className={styles.tableShell}
       data-slot="data-table"
+      data-fill={fill || undefined}
       data-variant={variant}
       data-embedded={embedded || undefined}
     >

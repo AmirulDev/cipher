@@ -657,6 +657,12 @@
   flex: 1 0 auto;
   padding: 0 var(--cipher-space-overlay-inset);
 }
+.cipher [data-slot="sheet-body"][data-fill] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
 .cipher :is([data-slot="sheet-subheader"]) {
   padding: 0 var(--cipher-space-overlay-inset) var(--cipher-space-overlay-inset);
 }

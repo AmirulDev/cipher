@@ -72,6 +72,33 @@
   overflow-x: clip;
   overflow-y: visible;
 }
+.tableShell[data-fill] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.tableScroll[data-fill] {
+  min-height: 0;
+}
+.tableScroll[data-fill]:has([data-row-kind="empty"]) {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+}
+.tableScroll[data-fill]:has([data-row-kind="empty"]) > .nativeTableContainer {
+  flex: 1 0 auto;
+}
+.tableScroll[data-fill]:has([data-row-kind="empty"]) table {
+  height: 100%;
+}
+.tableScroll[data-fill] [data-row-kind="empty"] {
+  height: 100%;
+}
+.tableScroll[data-fill] [data-row-kind="empty"] > td > *,
+.tableScroll[data-fill] [data-row-kind="empty"] > td > * > [data-slot="empty"] {
+  height: 100%;
+}
 .tableScroll tbody > tr {
   scroll-margin-top: var(--cipher-space-40);
 }
