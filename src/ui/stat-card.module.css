@@ -29,7 +29,8 @@
 }
 .value {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-x: clip;
+  text-overflow: ellipsis;
   color: var(--cipher-ink);
   font-family: var(--cipher-type-display-font-family);
   font-size: var(--cipher-type-display-font-size);

@@ -19,6 +19,11 @@ const trendIcon = {
 } as const;
 const trendTone = { up: "ok", down: "bad", flat: "neutral" } as const;
 const chartHeight = { sm: 92, md: 168 } as const;
+const fullNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 20 });
+const compactNumber = new Intl.NumberFormat(undefined, {
+  notation: "compact",
+  maximumFractionDigits: 1
+});
 
 /** The pixel height of the StatCard chart band the chart sits in, for chart components that fill it. */
 export const StatCardChartHeight = React.createContext<number>(chartHeight.sm);
@@ -29,6 +34,8 @@ export type StatCardProps = Omit<
 > & {
   label: React.ReactNode;
   value: React.ReactNode;
+  /** For a number value: full groups its digits ("1,284,903"), compact abbreviates it ("1.3M") and keeps the full value as its title and accessible name. */
+  format?: "full" | "compact";
   icon?: IconSource;
   /** Tone of the icon, for a metric that needs attention. */
   tone?: "ok" | "warn" | "bad" | "info";
@@ -57,6 +64,7 @@ export type StatCardProps = Omit<
 export function StatCard({
   label,
   value,
+  format = "full",
   icon,
   tone,
   delta,
@@ -81,6 +89,13 @@ export function StatCard({
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
   const failed = error !== undefined && error !== null && error !== false;
+  let shown = value;
+  let full: string | undefined;
+  if (typeof value === "number") {
+    full = fullNumber.format(value);
+    shown = format === "compact" ? compactNumber.format(value) : full;
+  }
+  const abbreviated = full !== undefined && shown !== full;
   const body = (
     <>
       <div className={styles.head}>
@@ -104,8 +119,20 @@ export function StatCard({
           </StatusText>
         </div>
       ) : (
-        <div id={valueId} data-slot="stat-card-value" className={styles.value}>
-          {value}
+        <div
+          id={valueId}
+          data-slot="stat-card-value"
+          className={styles.value}
+          title={abbreviated ? full : undefined}
+        >
+          {abbreviated ? (
+            <>
+              <span aria-hidden>{shown}</span>
+              <span className="sr-only">{full}</span>
+            </>
+          ) : (
+            shown
+          )}
         </div>
       )}
       {!loading && !failed && (delta !== undefined || note !== undefined) && (

@@ -210,7 +210,7 @@ function HueCards() {
   );
 }
 
-const chartData = [24, 19, 15, 12, 9, 6].map((count, index) => ({
+const chartData = [24, 21, 18, 15, 12, 9, 6, 4].map((count, index) => ({
   series: "chart-" + (index + 1),
   count,
   color: UI.chartSeries[index]
@@ -379,9 +379,9 @@ export const colorGroups: ColorGroup[] = [
     id: "charts",
     title: "Charts",
     usage: "Series colors in order. Use them for data only, from chart-1 up, and label every series.",
-    sections: [{ tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6"] }],
+    sections: [{ tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8"] }],
     compositions: [
-      { title: "Bar chart", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "line"], Preview: ChartBars }
+      { title: "Bar chart", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-7", "chart-8", "line"], Preview: ChartBars }
     ]
   },
   {

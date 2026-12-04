@@ -1,0 +1,69 @@
+.root {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cipher-space-24);
+}
+.donut {
+  flex: none;
+}
+.layout[data-empty] {
+  align-items: center;
+}
+@container (max-width: 28rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .layout > :not(.donut) {
+    justify-self: stretch;
+  }
+  .layout .empty {
+    text-align: center;
+  }
+}
+.labelCell {
+  width: 100%;
+  max-width: 0;
+}
+.name {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--cipher-space-8);
+}
+.swatch {
+  flex: none;
+  width: var(--cipher-space-10);
+  height: var(--cipher-space-10);
+}
+.swatch[data-other] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--cipher-faint) 0 var(--cipher-space-2),
+    transparent var(--cipher-space-2) var(--cipher-space-4)
+  );
+}
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.empty {
+  margin: 0;
+  color: var(--cipher-muted);
+  font-family: var(--cipher-type-small-font-family);
+  font-size: var(--cipher-type-small-font-size);
+  line-height: var(--cipher-type-small-line-height);
+}
