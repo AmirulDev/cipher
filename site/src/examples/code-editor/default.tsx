@@ -9,6 +9,7 @@ const engines: SelectOption[] = [
   { value: "postgres", label: "PostgreSQL" },
   { value: "cockroachdb", label: "CockroachDB" },
   { value: "mysql", label: "MySQL" },
+  { value: "mssql", label: "SQL Server" },
   { value: "snowflake", label: "Snowflake" },
   { value: "clickhouse", label: "ClickHouse" }
 ];

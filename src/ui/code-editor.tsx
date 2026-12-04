@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { SQLDialect } from "@codemirror/lang-sql";
-import type { Compartment, EditorState } from "@codemirror/state";
+import type { Compartment, EditorState, Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 
 import { useFieldControlAttributes } from "../lib/field-context";
@@ -11,7 +11,11 @@ import { cn } from "../lib/utils";
 import controlStyles from "./controls.module.css";
 import styles from "./code-editor.module.css";
 
-export type CodeEditorDialect = "postgres" | "cockroachdb" | "mysql" | "snowflake" | "clickhouse";
+export type CodeEditorDialect =
+  "postgres" | "cockroachdb" | "mysql" | "mssql" | "snowflake" | "clickhouse";
+
+export type CodeEditorLanguage =
+  "sql" | "markdown" | "yaml" | "json" | "shell" | "python" | "javascript" | "typescript";
 
 export type CodeEditorHandle = {
   focus: () => void;
@@ -23,8 +27,10 @@ export type CodeEditorProps = Omit<
 > & {
   value: string;
   onChange?: (value: string) => void;
-  /** The SQL engine whose keywords, types, quoting and comments are highlighted. */
+  language?: CodeEditorLanguage;
+  /** With language sql, the engine whose keywords, types, quoting and comments are highlighted. */
   dialect?: CodeEditorDialect;
+  lineNumbers?: boolean;
   /** Mod+Enter. Receives the selected text, or the whole query when nothing is selected. */
   onRun?: (query: string) => void;
   /** The selected text after every selection change, empty when nothing is selected. */
@@ -44,6 +50,22 @@ type Loaded = Awaited<ReturnType<typeof loadEditor>>;
 const lineFeeds = (text: string) => text.replace(/\r\n?/g, "\n");
 
 let editorModules: Promise<Loaded> | undefined;
+
+const languageLoaders: Record<Exclude<CodeEditorLanguage, "sql">, () => Promise<Extension>> = {
+  markdown: () => import("@codemirror/lang-markdown").then((module) => module.markdown()),
+  yaml: () => import("@codemirror/lang-yaml").then((module) => module.yaml()),
+  json: () => import("@codemirror/lang-json").then((module) => module.json()),
+  shell: () =>
+    Promise.all([
+      import("@codemirror/language"),
+      import("@codemirror/legacy-modes/mode/shell")
+    ]).then(([language, mode]) => language.StreamLanguage.define(mode.shell)),
+  python: () => import("@codemirror/lang-python").then((module) => module.python()),
+  javascript: () => import("@codemirror/lang-javascript").then((module) => module.javascript()),
+  typescript: () =>
+    import("@codemirror/lang-javascript").then((module) => module.javascript({ typescript: true }))
+};
+const languageSupport = new Map<CodeEditorLanguage, Promise<Extension>>();
 
 async function loadEditor() {
   const [view, state, commands, language, sql, highlight] = await Promise.all([
@@ -65,6 +87,7 @@ async function loadEditor() {
         " upsert interleave family experimental strict changefeed backup restore survive regions region zone configure scatter split unsplit relocate"
     }),
     mysql: sql.MySQL,
+    mssql: sql.MSSQL,
     snowflake: sql.SQLDialect.define({
       ...postgres,
       keywords:
@@ -88,6 +111,10 @@ async function loadEditor() {
     { tag: [tags.string, tags.special(tags.string)], class: styles.string },
     { tag: [tags.keyword, tags.operatorKeyword, tags.bool, tags.null], class: styles.keyword },
     { tag: [tags.number, tags.typeName, tags.standard(tags.name)], class: styles.literal },
+    { tag: [tags.heading, tags.strong, tags.propertyName], class: styles.keyword },
+    { tag: tags.emphasis, class: styles.emphasis },
+    { tag: [tags.link, tags.url], class: styles.string },
+    { tag: [tags.meta, tags.processingInstruction], class: styles.meta },
     { tag: tags.invalid, class: styles.invalid }
   ]);
   const theme = view.EditorView.theme({
@@ -100,6 +127,16 @@ async function loadEditor() {
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
       { backgroundColor: "var(--cipher-selected-surface)" },
     ".cm-placeholder": { color: "var(--cipher-muted)" },
+    ".cm-gutters": {
+      backgroundColor: "transparent",
+      border: "none",
+      color: "var(--cipher-muted)",
+      fontFamily: "inherit"
+    },
+    ".cm-lineNumbers .cm-gutterElement": {
+      minWidth: "2ch",
+      padding: "0 var(--cipher-space-control-inline-sm) 0 0"
+    },
     "&.cm-focused .cm-matchingBracket": {
       backgroundColor: "var(--cipher-selected-surface)",
       outline: "var(--cipher-size-control-border) solid var(--cipher-line)"
@@ -113,7 +150,9 @@ async function loadEditor() {
 export function CodeEditor({
   value,
   onChange,
+  language = "sql",
   dialect = "postgres",
+  lineNumbers = false,
   onRun,
   onSelectionChange,
   placeholder,
@@ -145,6 +184,10 @@ export function CodeEditor({
   const latest = React.useRef({ value, onChange, onRun, onSelectionChange });
   latest.current = { value, onChange, onRun, onSelectionChange };
   const [load, setLoad] = React.useState<"loading" | "ready" | "failed">("loading");
+  const [loadedLanguage, setLoadedLanguage] = React.useState<{
+    language: CodeEditorLanguage;
+    extension: Extension;
+  }>();
   const [, rerender] = React.useReducer((count: number) => count + 1, 0);
   const handoff = React.useRef<{ anchor: number; head: number; focus: boolean } | null>(null);
   const fallbackSelection = React.useRef("");
@@ -175,7 +218,12 @@ export function CodeEditor({
       if (invalidValue) attributes["aria-invalid"] = invalidValue;
       if (readOnly) attributes["aria-readonly"] = "true";
       return [
-        sql.sql({ dialect: dialects[dialect] }),
+        language === "sql"
+          ? sql.sql({ dialect: dialects[dialect] })
+          : loadedLanguage?.language === language
+            ? loadedLanguage.extension
+            : [],
+        lineNumbers ? view.lineNumbers() : [],
         state.EditorState.readOnly.of(readOnly),
         view.EditorView.contentAttributes.of(attributes),
         placeholder ? view.placeholder(placeholder) : [],
@@ -192,7 +240,10 @@ export function CodeEditor({
       ];
     },
     [
+      language,
+      loadedLanguage,
       dialect,
+      lineNumbers,
       readOnly,
       placeholder,
       maxLength,
@@ -296,6 +347,28 @@ export function CodeEditor({
       viewRef.current = null;
     };
   }, []);
+
+  React.useEffect(() => {
+    if (language === "sql") return undefined;
+    let current = true;
+    let support = languageSupport.get(language);
+    if (!support) {
+      support = languageLoaders[language]();
+      languageSupport.set(language, support);
+      support.catch(() => languageSupport.delete(language));
+    }
+    support.then(
+      (extension) => {
+        if (current) setLoadedLanguage({ language, extension });
+      },
+      (error: unknown) => {
+        if (current) console.error(`CodeEditor could not load the ${language} language.`, error);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [language]);
 
   React.useEffect(() => {
     const editor = viewRef.current;
