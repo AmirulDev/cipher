@@ -278,12 +278,13 @@ function truncateLabel(children: React.ReactNode) {
     );
     label = [];
   };
-  const flatten = (node: React.ReactNode): React.ReactNode[] =>
-    React.Children.toArray(node).flatMap((child) =>
-      React.isValidElement<{ children?: React.ReactNode }>(child) && child.type === React.Fragment
-        ? flatten(child.props.children)
-        : [child]
-    );
+  const flatten = (node: React.ReactNode, path = ""): React.ReactNode[] =>
+    React.Children.toArray(node).flatMap((child) => {
+      if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return [child];
+      if (child.type === React.Fragment)
+        return flatten(child.props.children, `${path}${child.key}/`);
+      return [path ? React.cloneElement(child, { key: `${path}${child.key}` }) : child];
+    });
   for (const child of flatten(children)) {
     if (
       React.isValidElement(child) &&
