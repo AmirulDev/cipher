@@ -174,16 +174,16 @@
   --color-accent-foreground: var(--cipher-ink);
   --color-destructive: var(--cipher-bad);
   --color-destructive-foreground: var(--cipher-on-ink);
-  --color-border: #e1e0db;
+  --color-border: var(--cipher-line-soft);
   --color-input: var(--cipher-control);
   --color-ring: var(--cipher-ink);
   --color-sidebar: var(--cipher-sidebar);
   --color-sidebar-foreground: var(--cipher-ink);
   --color-sidebar-primary: var(--cipher-ink);
   --color-sidebar-primary-foreground: var(--cipher-on-ink);
-  --color-sidebar-accent: #ebeae5;
+  --color-sidebar-accent: var(--cipher-sidebar-current);
   --color-sidebar-accent-foreground: var(--cipher-ink);
-  --color-sidebar-border: #e1e0db;
+  --color-sidebar-border: var(--cipher-line-soft);
   --color-sidebar-ring: var(--cipher-ink);
   --color-chart-1: var(--cipher-chart-1);
   --color-chart-2: var(--cipher-chart-2);
@@ -205,9 +205,6 @@
 
 .cipher[data-scheme="dark"] {
   color-scheme: dark;
-  --color-border: #262729;
-  --color-sidebar-accent: #1c1c1c;
-  --color-sidebar-border: #1b1c1d;
   color: var(--color-foreground);
   background: var(--color-background);
   font-family: var(--cipher-font-sans);
