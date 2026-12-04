@@ -266,6 +266,11 @@ const scrollParent = (node: HTMLElement) => {
   return null;
 };
 
+type DetailLayoutAside =
+  | { aside: React.ReactNode; asideLabel: string }
+  /** Without an aside the main column takes the full width and secondary follows it. */
+  | { aside?: undefined; asideLabel?: undefined };
+
 export function DetailLayout({
   aside,
   asideLabel,
@@ -276,20 +281,20 @@ export function DetailLayout({
   className,
   ref,
   ...props
-}: React.ComponentPropsWithoutRef<"div"> & {
-  aside: React.ReactNode;
-  asideLabel: string;
-  /** Bounded key/value summaries (config, flags, IDs, connection, filters) that join the aside in the right column on wide containers and follow the main content on narrow ones. Tables, lists and anything unbounded or actionable stay in children. With secondary set, the right column does not stick. */
-  secondary?: React.ReactNode;
-  /** Accessible name of the secondary landmark. */
-  secondaryLabel?: string;
-  /** "narrow" sets the sidecar to size-pane-aside (320px) instead of size-sidecar (384px), for a page capped narrower than the content measure. A full UUID wraps onto two lines at that width. */
-  asideWidth?: "default" | "narrow";
-  ref?: React.Ref<HTMLDivElement>;
-}) {
+}: React.ComponentPropsWithoutRef<"div"> &
+  DetailLayoutAside & {
+    /** Bounded key/value summaries (config, flags, IDs, connection, filters) that join the aside in the right column on wide containers and follow the main content on narrow ones. Tables, lists and anything unbounded or actionable stay in children. With secondary set, the right column does not stick. */
+    secondary?: React.ReactNode;
+    /** Accessible name of the secondary landmark. */
+    secondaryLabel?: string;
+    /** "narrow" sets the sidecar to size-pane-aside (320px) instead of size-sidecar (384px), for a page capped narrower than the content measure. A full UUID wraps onto two lines at that width. */
+    asideWidth?: "default" | "narrow";
+    ref?: React.Ref<HTMLDivElement>;
+  }) {
   const asideRef = React.useRef<HTMLElement>(null);
   const [fits, setFits] = React.useState(false);
   const hasSecondary = flattenFragments(secondary).some((child) => child !== "");
+  const hasAside = flattenFragments(aside).some((child) => child !== "");
   React.useLayoutEffect(() => {
     const node = asideRef.current;
     if (!node) return undefined;
@@ -313,25 +318,31 @@ export function DetailLayout({
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [hasAside]);
   return (
     <div
       ref={ref}
       data-slot="detail-layout"
-      data-aside-width={asideWidth === "narrow" ? "narrow" : undefined}
+      data-aside-width={hasAside && asideWidth === "narrow" ? "narrow" : undefined}
       className={cn(detailStyles.root, className)}
       {...props}
     >
-      <div className={detailStyles.columns} data-secondary={hasSecondary || undefined}>
-        <aside
-          ref={asideRef}
-          data-slot="detail-layout-aside"
-          data-sticky={(fits && !hasSecondary) || undefined}
-          aria-label={asideLabel}
-          className={detailStyles.aside}
-        >
-          {aside}
-        </aside>
+      <div
+        className={detailStyles.columns}
+        data-secondary={hasSecondary || undefined}
+        data-no-aside={!hasAside || undefined}
+      >
+        {hasAside && (
+          <aside
+            ref={asideRef}
+            data-slot="detail-layout-aside"
+            data-sticky={(fits && !hasSecondary) || undefined}
+            aria-label={asideLabel}
+            className={detailStyles.aside}
+          >
+            {aside}
+          </aside>
+        )}
         <div data-slot="detail-layout-main" className={detailStyles.main}>
           {children}
         </div>

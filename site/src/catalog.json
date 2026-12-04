@@ -860,6 +860,10 @@
       {
         "title": "Secondary summaries",
         "module": "detail-layout/secondary"
+      },
+      {
+        "title": "Without an aside",
+        "module": "detail-layout/no-aside"
       }
     ]
   },
