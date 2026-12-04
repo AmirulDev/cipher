@@ -436,6 +436,7 @@
 .cipher
   :is(
     [data-slot="sheet-head"],
+    [data-slot="sheet-subheader"],
     [data-slot="sheet-scroll"],
     [data-slot="sheet-footer"],
     [data-slot="sheet-sections"]
@@ -450,7 +451,16 @@
     [data-slot="sheet-scroll"]:first-child,
     [data-slot="sheet-form"]:first-child > [data-slot="sheet-scroll"]:first-child
   )
-  > [data-slot="sheet-body"]:first-child {
+  > [data-slot="sheet-body"]:first-child,
+.cipher
+  [data-slot="sheet-content"]
+  [data-slot="panes-main"]
+  > [data-slot="sheet-main"]
+  > :is(
+    [data-slot="sheet-head"]:first-child,
+    [data-slot="sheet-form"]:first-child > [data-slot="sheet-head"]:first-child
+  )
+  > [data-slot="sheet-subheader"]:first-child {
   padding-top: calc(var(--cipher-space-overlay-inset) + var(--cipher-size-nested-md));
 }
 .cipher [data-slot="dialog-content"][data-has-close] [data-slot="dialog-header"],
@@ -673,12 +683,12 @@
   position: relative;
   min-width: 0;
 }
-.cipher [data-slot="sheet-head"] > [data-slot="sheet-header"][data-tabs]:not(:has(~ :not([data-slot="sheet-view-subheader"]:empty))) {
+.cipher [data-slot="sheet-head"] > [data-slot="sheet-header"][data-tabs]:not(:has(~ :not([data-slot="sheet-view-subheader"]:empty, [data-hidden]))) {
   padding-bottom: 0;
 }
 .cipher
   [data-slot="sheet-head"]
-  > [data-slot="sheet-header"][data-tabs]:not(:has(~ :not([data-slot="sheet-view-subheader"]:empty)))
+  > [data-slot="sheet-header"][data-tabs]:not(:has(~ :not([data-slot="sheet-view-subheader"]:empty, [data-hidden])))
   > [data-slot="sheet-header-tabs"] {
   margin-bottom: calc(-1 * var(--cipher-size-control-border));
 }

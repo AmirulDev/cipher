@@ -1846,6 +1846,10 @@
         "module": "multi-step/aside-picker"
       },
       {
+        "title": "Sheet aside: the record the flow acts on, beside the steps",
+        "module": "multi-step/sheet-aside"
+      },
+      {
         "title": "Navigable: jump to any step in an edit flow, stopping at a step that fails",
         "module": "multi-step/navigable"
       }

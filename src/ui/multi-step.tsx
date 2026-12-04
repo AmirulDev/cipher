@@ -31,6 +31,7 @@ import { ProgressSteps } from "./progress";
 import { toast } from "./sonner";
 import {
   Sheet,
+  SheetAside,
   SheetBody,
   SheetContent,
   SheetDescription,
@@ -163,8 +164,6 @@ export const Steps = ({
 
 export type MultiStepProps = {
   steps: readonly MultiStepStep[];
-  /** view renders inside a SheetView: its meter and footer go to the view's slots, Cancel on the first step goes back, and completing returns to the parent view. */
-  variant?: "dialog" | "sheet" | "page" | "view";
   /** aside lays a dialog or sheet out as the steps rail, the step body and each step's aside. It follows the width of the dialog or sheet, not the viewport: the aside becomes a popover first, then the rail becomes the meter above the body. The sheet defaults to size xl and the dialog widens to the same width. */
   layout?: "stack" | "aside";
   /** Makes every step label in the meter and the rail a button. Going forward validates each step on the way in order and stops at the first that fails, as Continue does; going back skips validation. Without it only the rail offers earlier steps. */
@@ -194,7 +193,18 @@ export type MultiStepProps = {
   defaultStep?: number;
   onStepChange?: (step: number) => void;
   className?: string;
-};
+} & (
+  | {
+      /** view renders inside a SheetView: its meter and footer go to the view's slots, Cancel on the first step goes back, and completing returns to the parent view. */
+      variant?: "dialog" | "page" | "view";
+      aside?: never;
+    }
+  | {
+      variant: "sheet";
+      /** Splits the sheet into a SheetAside beside the steps, such as a DataList of what the flow acts on. The title, media, description and badges move into it, and below size-pane-collapse it becomes the Details tab (label) beside mainLabel. One aside for the whole flow, so the panes and tabs hold still between steps; render content from the current step to vary it. */
+      aside?: { content: React.ReactNode; mainLabel: string; label?: string };
+    }
+);
 
 const noErrors: FieldErrorMap = {};
 
@@ -233,6 +243,7 @@ export const MultiStep = ({
   defaultStep = 0,
   onStepChange,
   className,
+  aside: details,
 }: MultiStepProps) => {
   const [isOpen, setOpen] = useControllableState({
     value: open,
@@ -772,19 +783,32 @@ export const MultiStep = ({
       <Sheet open={isOpen} onOpenChange={changeOpen} modal={modal}>
         {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
         <SheetContent
-          size={size ?? (aside ? "xl" : undefined)}
+          size={size ?? (aside || details ? "xl" : undefined)}
           className={cn(aside && styles.asideFrame, className)}
         >
-          <SheetHeader>
-            {lead(
-              <>
-                <SheetTitle badges={badges}>{title}</SheetTitle>
-                {description && (
-                  <SheetDescription>{description}</SheetDescription>
-                )}
-              </>,
-            )}
-          </SheetHeader>
+          {details ? (
+            <SheetAside
+              label={details.label}
+              mainLabel={details.mainLabel}
+              media={media}
+              title={title}
+              description={description}
+              badges={badges}
+            >
+              {details.content}
+            </SheetAside>
+          ) : (
+            <SheetHeader>
+              {lead(
+                <>
+                  <SheetTitle badges={badges}>{title}</SheetTitle>
+                  {description && (
+                    <SheetDescription>{description}</SheetDescription>
+                  )}
+                </>,
+              )}
+            </SheetHeader>
+          )}
           {meter && (
             <SheetSubheader className={meterClass}>{meter}</SheetSubheader>
           )}

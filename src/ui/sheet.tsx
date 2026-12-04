@@ -433,6 +433,9 @@ function PaneActionBarHost({ hidden, children }: { hidden: boolean; children: Re
   return <ActionBarHost host={hidden ? null : (host ?? null)}>{children}</ActionBarHost>;
 }
 
+const isSubheader = (node: React.ReactNode) =>
+  React.isValidElement(node) && node.type === SheetSubheader;
+
 const hide = (node: React.ReactNode, hidden: boolean) =>
   React.isValidElement<{ "data-hidden"?: boolean }>(node)
     ? React.cloneElement(node, { "data-hidden": hidden || undefined })
@@ -537,8 +540,9 @@ function renderAsideMain({
     <>
       {(head.length > 0 || ownTabs) && (
         <div data-slot="sheet-head">
-          {head}
+          {head.filter((child) => !isSubheader(child))}
           {ownTabs}
+          {head.filter(isSubheader).map((child) => hide(child, open))}
         </div>
       )}
       {details}
