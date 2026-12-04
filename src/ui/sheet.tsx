@@ -24,7 +24,7 @@ import { cn } from "../lib/utils";
 
 import overlay from "./overlay.module.css";
 
-type SheetSize = "sm" | "md" | "lg" | "xl";
+type SheetSize = "sm" | "md" | "lg" | "xl" | "workspace";
 type SheetIntercept = {
   escape: () => boolean;
   close: (proceed: () => void) => boolean;

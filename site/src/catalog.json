@@ -2258,6 +2258,10 @@
         "module": "sheet/sizes"
       },
       {
+        "title": "Workspace size for wide tables",
+        "module": "sheet/workspace"
+      },
+      {
         "title": "Controlled long review",
         "module": "sheet/behavior"
       },

@@ -94,6 +94,7 @@
   --cipher-size-sheet-md: 512px;
   --cipher-size-sheet-lg: 672px;
   --cipher-size-sheet-xl: 1024px;
+  --cipher-size-sheet-workspace: 1440px;
   --cipher-size-overlay-margin: var(--cipher-space-16);
   --cipher-size-control-xs: var(--cipher-size-nested-sm);
   --cipher-size-control-border: 1px;
