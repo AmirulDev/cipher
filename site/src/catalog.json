@@ -2976,6 +2976,10 @@
       {
         "title": "Framed, without a frame footer",
         "module": "halftone/framed"
+      },
+      {
+        "title": "Fill a shape",
+        "module": "halftone/fill"
       }
     ]
   },
