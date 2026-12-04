@@ -153,6 +153,7 @@ function Field({
   help,
   group = false,
   wide = false,
+  actions,
   name,
   children,
   id,
@@ -173,6 +174,8 @@ function Field({
     help?: React.ReactNode;
     /** Labels a group of controls with a fieldset and legend instead of a label. */
     group?: boolean;
+    /** Controls at the label row's end, such as a Generate button for the value. Shown only with a label. */
+    actions?: React.ReactNode;
   } & { ref?: React.Ref<React.ComponentRef<"div">> }) {
   const form = React.useContext(FieldErrorsContext);
   const formError = name ? form?.errors[name] : undefined;
@@ -255,6 +258,7 @@ function Field({
                     {optional && " (optional)"}
                   </span>
                   {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
+                  {actions && <span className={helperStyles.legendActions}>{actions}</span>}
                 </legend>
                 <div className={helperStyles.fieldControl}>{control}</div>
                 {note}
@@ -268,6 +272,7 @@ function Field({
                       {optional && " (optional)"}
                     </FieldLabel>
                     {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
+                    {actions && <span className={helperStyles.legendActions}>{actions}</span>}
                   </div>
                 </div>
                 <div className={helperStyles.fieldControl}>

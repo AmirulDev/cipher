@@ -1100,6 +1100,10 @@
       {
         "title": "Help and actions on a group",
         "module": "field/group-help"
+      },
+      {
+        "title": "Label actions",
+        "module": "field/actions"
       }
     ]
   },
