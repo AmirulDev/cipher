@@ -184,7 +184,7 @@ export function StatCard({
   );
 }
 
-export type StatGroupProps = Omit<React.ComponentProps<"div">, "children"> & {
+export type StatGroupProps = Omit<React.ComponentProps<"div">, "children" | "title"> & {
   /** Two to six StatCards. They drop their own frames and share this one, with a divider between each. */
   children: React.ReactNode;
 };
