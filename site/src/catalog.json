@@ -2368,6 +2368,10 @@
       {
         "title": "Footer slot",
         "module": "sidebar/footer"
+      },
+      {
+        "title": "Long names",
+        "module": "sidebar/long-names"
       }
     ]
   },
