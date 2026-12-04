@@ -238,6 +238,9 @@ a.tabTrigger[href] {
   background: var(--cipher-hover);
   color: var(--cipher-ink);
 }
+.tabsList[data-orientation="vertical"] .tabClose {
+  margin-inline-start: auto;
+}
 .tabTrigger .tabClose svg {
   width: var(--cipher-size-icon-xs);
   height: var(--cipher-size-icon-xs);
