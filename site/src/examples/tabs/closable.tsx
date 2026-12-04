@@ -1,12 +1,14 @@
+import type * as React from "react";
 import { useState } from "react";
 
 import { Button } from "@infisical/cipher/ui/button";
 import { EmptyState } from "@infisical/cipher/ui/empty";
+import { Icon } from "@infisical/cipher/ui/icon";
 import { Tabs } from "@infisical/cipher/ui/tabs";
 
 type OpenTab = {
   value: string;
-  label: string;
+  label: React.ReactNode;
   content: string;
   count?: number;
   countTone?: "neutral" | "warn" | "bad";
@@ -93,6 +95,40 @@ const longQueries: OpenTab[] = [
   { value: "scratch", label: "scratch.sql", content: "Untitled query." }
 ];
 
+const sessions: OpenTab[] = [
+  {
+    value: "shell",
+    label: (
+      <>
+        <Icon name="terminal" />
+        prod-db-primary
+      </>
+    ),
+    content: "Session on the primary database host."
+  },
+  {
+    value: "replica",
+    label: (
+      <>
+        <Icon name="server" />
+        prod-db-replica-eu-west-1-read-only-analytics
+      </>
+    ),
+    content: "Session on the analytics read replica."
+  },
+  {
+    value: "notes",
+    label: (
+      <>
+        <Icon name="file" />
+        runbook.md
+      </>
+    ),
+    count: 2,
+    content: "Runbook with two unresolved steps."
+  }
+];
+
 export default function Example() {
   return (
     <div className="grid w-full min-w-0 grid-cols-1 items-start gap-x-6 gap-y-8">
@@ -110,6 +146,14 @@ export default function Example() {
         </div>
         <figcaption className="text-muted-foreground text-xs">
           {"long file names truncate, the list scrolls"}
+        </figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
+          <ClosableTabs label="Open sessions" initial={sessions} />
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"leading icons stay inline, only the name truncates"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
