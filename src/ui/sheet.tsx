@@ -963,10 +963,23 @@ SheetSubheader.displayName = "SheetSubheader";
 
 function SheetBody({
   className,
+  fill,
   ref,
   ...props
-}: React.ComponentPropsWithoutRef<"div"> & { ref?: React.Ref<HTMLDivElement> }) {
-  return <div ref={ref} data-slot="sheet-body" className={cn(className)} {...props} />;
+}: React.ComponentPropsWithoutRef<"div"> & {
+  ref?: React.Ref<HTMLDivElement>;
+  /** A flex column held to the sheet's height between header and footer, so a child such as a DataTable with height="fill" takes the rest and scrolls on its own. */
+  fill?: boolean;
+}) {
+  return (
+    <div
+      ref={ref}
+      data-slot="sheet-body"
+      data-fill={fill || undefined}
+      className={cn(className)}
+      {...props}
+    />
+  );
 }
 SheetBody.displayName = "SheetBody";
 

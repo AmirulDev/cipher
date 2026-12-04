@@ -2292,6 +2292,10 @@
       {
         "title": "Header actions",
         "module": "sheet/header-actions"
+      },
+      {
+        "title": "Table filling the sheet",
+        "module": "sheet/fill-table"
       }
     ]
   },
@@ -2580,6 +2584,10 @@
       {
         "title": "Virtual scrolling with a secondary line",
         "module": "table/virtual-secondary"
+      },
+      {
+        "title": "Fill height",
+        "module": "table/fill-height"
       },
       {
         "title": "Narrow screens",
