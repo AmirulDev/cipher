@@ -318,7 +318,7 @@
   --cipher-scroll-thumb: color-mix(in oklab, var(--cipher-mix-ink) 16%, transparent);
   --cipher-scroll-thumb-hover: color-mix(in oklab, var(--cipher-mix-ink) 32%, transparent);
   --cipher-avatar-blend: darken;
-  --cipher-tab-label: color-mix(in oklab, var(--cipher-mix-ink) 60%, transparent);
+  --cipher-tab-label: color-mix(in oklab, var(--cipher-mix-ink) 72%, transparent);
   --cipher-selected-surface: color-mix(in oklab, var(--cipher-neutral-300) var(--cipher-selected-mix), transparent);
   --cipher-selected-border: var(--cipher-control);
   --cipher-toggle-pressed-base: transparent;
