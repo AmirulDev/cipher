@@ -1,0 +1,87 @@
+.root {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.panels {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+.root[data-direction="vertical"] > .panels {
+  flex-direction: column;
+}
+.panels[data-resizing] {
+  user-select: none;
+}
+.start,
+.end {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.start {
+  flex: 0 0 var(--cipher-resizable-size);
+}
+.end {
+  flex: 1 1 0;
+}
+.separator {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  background: var(--cipher-line-soft);
+  touch-action: none;
+  outline: none;
+  transition: background-color var(--cipher-duration-fast) var(--cipher-ease-fade);
+}
+.separator::before {
+  content: "";
+  position: absolute;
+}
+.root[data-direction="horizontal"] .separator {
+  width: var(--cipher-size-control-border);
+  cursor: col-resize;
+}
+.root[data-direction="horizontal"] .separator::before {
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--cipher-space-4));
+}
+.root[data-direction="vertical"] .separator {
+  height: var(--cipher-size-control-border);
+  cursor: row-resize;
+}
+.root[data-direction="vertical"] .separator::before {
+  inset-inline: 0;
+  inset-block: calc(-1 * var(--cipher-space-4));
+}
+.separator:hover,
+.panels[data-resizing] > .separator {
+  background: var(--cipher-control);
+}
+.separator:focus-visible {
+  background: var(--cipher-ink);
+  outline: var(--cipher-size-focus-ring) solid var(--cipher-ink);
+  outline-offset: var(--cipher-size-focus-ring);
+}
+@container (max-width: 40rem) {
+  .root[data-direction="horizontal"] > .panels {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .root[data-direction="horizontal"] .start,
+  .root[data-direction="horizontal"] .end {
+    flex: none;
+    overflow: visible;
+  }
+  .root[data-direction="horizontal"] .separator {
+    display: none;
+  }
+  .root[data-direction="horizontal"] .end {
+    border-block-start: var(--cipher-size-control-border) solid var(--cipher-line-soft);
+  }
+}
