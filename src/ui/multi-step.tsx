@@ -197,12 +197,12 @@ export type MultiStepProps = {
   | {
       /** view renders inside a SheetView: its meter and footer go to the view's slots, Cancel on the first step goes back, and completing returns to the parent view. */
       variant?: "dialog" | "page" | "view";
-      aside?: never;
+      details?: never;
     }
   | {
       variant: "sheet";
       /** Splits the sheet into a SheetAside beside the steps, such as a DataList of what the flow acts on. The title, media, description and badges move into it, and below size-pane-collapse it becomes the Details tab (label) beside mainLabel. One aside for the whole flow, so the panes and tabs hold still between steps; render content from the current step to vary it. */
-      aside?: { content: React.ReactNode; mainLabel: string; label?: string };
+      details?: { content: React.ReactNode; mainLabel: string; label?: string };
     }
 );
 
@@ -243,7 +243,7 @@ export const MultiStep = ({
   defaultStep = 0,
   onStepChange,
   className,
-  aside: details,
+  details,
 }: MultiStepProps) => {
   const [isOpen, setOpen] = useControllableState({
     value: open,

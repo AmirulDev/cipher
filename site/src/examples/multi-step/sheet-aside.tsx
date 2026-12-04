@@ -87,7 +87,7 @@ const Rotate = ({
       media={<Media icon="machine" />}
       badges={<Badge tone="outline">PostgreSQL</Badge>}
       trigger={<Button variant="outline">{label}</Button>}
-      aside={{ mainLabel: "Rotate", content: <DataList variant="props" items={items} /> }}
+      details={{ mainLabel: "Rotate", content: <DataList variant="props" items={items} /> }}
       completeLabel="Rotate"
       onComplete={() => {
         toast(`Rotated ${account.username}.`);
