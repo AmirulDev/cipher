@@ -206,18 +206,12 @@ a.tabTrigger[href] {
   width: 100%;
   justify-content: flex-start;
 }
-.tabClosable {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-}
-.tabsList[data-width="content"][data-orientation="horizontal"] .tabClosable {
+.tabsList[data-width="content"][data-orientation="horizontal"] .tabTrigger[data-closable] {
   max-width: min(320px, 85%);
 }
-.tabsList .tabClosable > [role="tab"] {
-  flex: 0 1 auto;
+.tabTrigger[data-closable] {
   min-width: 0;
-  padding-inline-end: calc(var(--cipher-size-control-xs) + var(--cipher-space-6));
+  padding-inline-end: var(--cipher-space-4);
 }
 .tabLabel {
   min-width: 0;
@@ -225,22 +219,26 @@ a.tabTrigger[href] {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.tabClosable .tabCount[data-slot="count"] {
+.tabTrigger[data-closable] .tabCount[data-slot="count"] {
   flex: none;
 }
 .tabClose {
-  position: relative;
-  z-index: 2;
+  display: inline-flex;
   flex: none;
-  margin-inline: calc(-1 * (var(--cipher-size-control-xs) + var(--cipher-space-4)))
-    var(--cipher-space-4);
+  align-items: center;
+  justify-content: center;
+  width: var(--cipher-size-control-xs);
+  height: var(--cipher-size-control-xs);
+  color: var(--cipher-muted);
+  transition-property: color, background-color;
+  transition-duration: var(--cipher-duration-fast);
+  transition-timing-function: var(--cipher-ease-standard);
 }
-.tabClosable:hover > .tabTrigger {
+.tabClose:hover {
+  background: var(--cipher-hover);
   color: var(--cipher-ink);
 }
-.tabsList[data-width="full"][data-orientation="horizontal"] .tabClosable {
-  flex: 1 1 0;
-}
-.tabsList[data-orientation="vertical"] .tabClosable {
-  width: 100%;
+.tabTrigger .tabClose svg {
+  width: var(--cipher-size-icon-xs);
+  height: var(--cipher-size-icon-xs);
 }

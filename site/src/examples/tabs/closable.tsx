@@ -101,7 +101,7 @@ export default function Example() {
           <ClosableTabs label="Open queries" initial={queries} />
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"closable, Delete or Backspace closes the focused tab"}
+          {"closable, middle click or Delete closes a tab"}
         </figcaption>
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
