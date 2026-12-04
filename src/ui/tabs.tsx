@@ -264,25 +264,28 @@ function TabsList({
 }
 TabsList.displayName = "TabsList";
 
-function truncateText(children: React.ReactNode) {
+function truncateLabel(children: React.ReactNode) {
   const parts: React.ReactNode[] = [];
-  let text = "";
+  let label: React.ReactNode[] = [];
   const flush = () => {
-    if (!text) return;
+    if (label.length === 0) return;
+    const text = label.every((item) => typeof item === "string" || typeof item === "number")
+      ? label.join("")
+      : undefined;
     parts.push(
       <span key={`label-${parts.length}`} className={styles.tabLabel} title={text}>
-        {text}
+        {label}
       </span>
     );
-    text = "";
+    label = [];
   };
   for (const child of React.Children.toArray(children)) {
-    if (typeof child === "string" || typeof child === "number") {
-      text += child;
+    if (React.isValidElement(child) && child.type === Count) {
+      flush();
+      parts.push(child);
       continue;
     }
-    flush();
-    parts.push(child);
+    label.push(child);
   }
   flush();
   return parts;
@@ -371,7 +374,7 @@ function TabsTrigger({
       }}
       {...props}
     >
-      {closable ? truncateText(children) : children}
+      {closable ? truncateLabel(children) : children}
     </TabsPrimitive.Trigger>
   );
   if (!closable) return tab;
