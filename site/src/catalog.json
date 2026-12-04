@@ -2510,7 +2510,7 @@
         "module": "stat-card/tones"
       },
       {
-        "title": "Halftone fill: empty, flat, a small swing, a spike and dense data",
+        "title": "Halftone fill: empty, flat, a small swing, a spike and dense data, then fit to the data",
         "module": "stat-card/halftone"
       }
     ]
