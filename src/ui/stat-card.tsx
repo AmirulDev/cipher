@@ -165,10 +165,13 @@ export type StatGroupProps = Omit<React.ComponentProps<"div">, "children"> & {
 /** Sets two to six StatCards side by side in one frame. A container too narrow to give each its own column puts them two to a row, compact and without charts, and one to a row on the narrowest. */
 export function StatGroup({ className, children, ...props }: StatGroupProps) {
   const body = React.useRef<HTMLDivElement>(null);
+  const warned = React.useRef<number | null>(null);
   React.useEffect(() => {
+    if (!isDev) return;
     const count = body.current?.childElementCount ?? 0;
-    if (isDev && (count < 2 || count > 6))
-      console.warn(`StatGroup holds two to six StatCards; it has ${count}.`);
+    if (count === warned.current || (count >= 2 && count <= 6)) return;
+    warned.current = count;
+    console.warn(`StatGroup holds two to six StatCards; it has ${count}.`);
   });
   return (
     <Card
