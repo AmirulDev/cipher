@@ -1204,6 +1204,12 @@ export function DataTable<Row>({
           </TableCell>
         )}
         {columns.map((column, columnIndex) => {
+          const value =
+            column.toggle || column.actions
+              ? undefined
+              : column.render
+                ? column.render(row, position)
+                : column.text?.(row);
           const content = column.toggle ? (
             <ToggleCell
               toggle={column.toggle}
@@ -1236,12 +1242,21 @@ export function DataTable<Row>({
                   wrap={Boolean(column.wrap)}
                   align={column.align}
                 >
-                  {cellValue(column.render ? column.render(row, position) : column.text?.(row))}
+                  {cellValue(value)}
                 </CellValue>
               </div>
             </CellContent>
           );
           const edit = column.actions || column.toggle ? undefined : column.edit?.(row);
+          if (
+            stackLines.includes(column) &&
+            !column.toggle &&
+            !edit &&
+            blank(value) &&
+            blank(column.badges?.(row, position)) &&
+            blank(column.secondary?.(row, position))
+          )
+            return null;
           return (
             <EditableCell
               key={column.id}
@@ -1875,6 +1890,9 @@ function titleHoveredCell(
   titled.set(holder, { own: saved && current === saved.shown ? saved.own : current, shown: full });
   holder.title = full;
 }
+
+const blank = (value: React.ReactNode) =>
+  value === undefined || value === null || value === false || value === "";
 
 function cellValue(value: React.ReactNode) {
   return value === undefined || value === null || value === "" ? <EmptyValue /> : value;

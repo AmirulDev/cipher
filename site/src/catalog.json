@@ -2650,6 +2650,10 @@
         "module": "table/stacked-virtual"
       },
       {
+        "title": "Stacked empty values",
+        "module": "table/stacked-empty-values"
+      },
+      {
         "title": "Header on paper under a notice band",
         "module": "table/band-stack"
       },
