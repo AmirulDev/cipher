@@ -207,7 +207,7 @@ a.tabTrigger[href] {
   justify-content: flex-start;
 }
 .tabsList[data-width="content"][data-orientation="horizontal"] .tabTrigger[data-closable] {
-  max-width: min(320px, 85%);
+  max-width: 320px;
 }
 .tabTrigger[data-closable] {
   min-width: 0;
