@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { isDev } from "../lib/dev";
 import type { CipherLinkProps } from "../lib/link";
 import { cn } from "../lib/utils";
 import { Card, CardContent, CardLink } from "./card";
@@ -150,6 +151,32 @@ export function StatCard({
       ) : (
         <div className={styles.body}>{body}</div>
       )}
+    </Card>
+  );
+}
+
+export type StatGroupProps = Omit<React.ComponentProps<"div">, "children"> & {
+  /** Two to six StatCards. They drop their own frames and share this one, with a divider between each. */
+  children: React.ReactNode;
+};
+
+/** Sets two to six StatCards side by side in one frame. A container too narrow to give each its own column puts them two to a row, compact and without charts, and one to a row on the narrowest. */
+export function StatGroup({ className, children, ...props }: StatGroupProps) {
+  const count = React.Children.toArray(children).length;
+  React.useEffect(() => {
+    if (isDev && (count < 2 || count > 6))
+      console.warn(`StatGroup holds two to six StatCards; it has ${count}.`);
+  }, [count]);
+  return (
+    <Card
+      variant="framed"
+      data-slot="stat-group"
+      className={cn(styles.group, className)}
+      {...props}
+    >
+      <CardContent data-count={Math.min(Math.max(count, 2), 6)} className={styles.groupBody}>
+        {children}
+      </CardContent>
     </Card>
   );
 }

@@ -2504,6 +2504,10 @@
       {
         "title": "Fixed columns that stack on narrow screens",
         "module": "stat-card/grid"
+      },
+      {
+        "title": "Grouped in one frame",
+        "module": "stat-card/group"
       }
     ]
   },
