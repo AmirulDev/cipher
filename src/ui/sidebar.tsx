@@ -178,12 +178,31 @@ const railTip = (
     `${label}${suffix}`
   );
 
+const useLabelCut = (text: string) => {
+  const [node, setNode] = React.useState<HTMLSpanElement | null>(null);
+  const [cut, setCut] = React.useState(false);
+  React.useEffect(() => {
+    if (!node) return;
+    const measure = () => setCut(node.scrollWidth > node.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [node, text]);
+  return [setNode, cut] as const;
+};
+
 const RowContent = ({
   item,
   count,
   child,
   trailing,
   labelId,
+  labelRef,
   badgeId,
   rollup = []
 }: {
@@ -192,6 +211,7 @@ const RowContent = ({
   child?: boolean;
   trailing?: React.ReactNode;
   labelId?: string;
+  labelRef?: React.Ref<HTMLSpanElement>;
   badgeId?: string;
   rollup?: readonly SidebarLink[];
 }) => {
@@ -206,7 +226,7 @@ const RowContent = ({
             {item.label.charAt(0)}
           </span>
         ))}
-      <span id={labelId} className={styles.label}>
+      <span ref={labelRef} id={labelId} className={styles.label}>
         {item.label}
       </span>
       {hasBadge && (
@@ -253,6 +273,7 @@ const SidebarRow = ({
   const badged = rail && !back && hasContent(item.badge);
   const drillIn = !back && (item.drillIn || item.level !== undefined);
   const holdsCurrent = React.useContext(LevelTrail).includes(item.level ?? "") && !back;
+  const [labelRef, labelCut] = useLabelCut(item.label);
   const shared = {
     className: cn(styles.row, back && styles.back),
     "data-sidebar-back": back || undefined,
@@ -281,6 +302,7 @@ const SidebarRow = ({
       child={child}
       trailing={drillIn && !rail ? drill : undefined}
       labelId={labelId}
+      labelRef={labelRef}
       badgeId={badgeId}
     />
   );
@@ -311,6 +333,10 @@ const SidebarRow = ({
     >
       {row}
     </Tooltip>
+  ) : labelCut ? (
+    <Tooltip content={item.label} side="right">
+      {row}
+    </Tooltip>
   ) : (
     row
   );
@@ -334,6 +360,7 @@ const SidebarGroup = ({
   const labelId = React.useId();
   const badgeId = React.useId();
   const rollup = children.filter((childItem) => mayBeStatusBadge(childItem.badge));
+  const [labelRef, labelCut] = useLabelCut(item.label);
   const nameIds = [
     labelId,
     ...(hasContent(item.badge) ? [badgeId] : []),
@@ -415,24 +442,34 @@ const SidebarGroup = ({
         </DropdownMenuContent>
       </DropdownMenu>
     );
+  const toggle = (
+    <button
+      type="button"
+      className={styles.row}
+      data-sidebar-target=""
+      data-holds-current={holdsCurrent || undefined}
+      aria-expanded={open}
+      aria-controls={listId}
+      disabled={item.disabled}
+      onClick={() => setOpen(!open)}
+    >
+      <RowContent
+        item={item}
+        count={open ? undefined : total(children)}
+        labelRef={labelRef}
+        trailing={<Icon name="chev-right" size={14} className={styles.chevron} />}
+      />
+    </button>
+  );
   return (
     <li>
-      <button
-        type="button"
-        className={styles.row}
-        data-sidebar-target=""
-        data-holds-current={holdsCurrent || undefined}
-        aria-expanded={open}
-        aria-controls={listId}
-        disabled={item.disabled}
-        onClick={() => setOpen(!open)}
-      >
-        <RowContent
-          item={item}
-          count={open ? undefined : total(children)}
-          trailing={<Icon name="chev-right" size={14} className={styles.chevron} />}
-        />
-      </button>
+      {labelCut ? (
+        <Tooltip content={item.label} side="right">
+          {toggle}
+        </Tooltip>
+      ) : (
+        toggle
+      )}
       <AnimatedCollapse open={open}>
         <ul id={listId} className={styles.children}>
           {children.map((childItem) => (
