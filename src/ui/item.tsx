@@ -620,13 +620,22 @@ export function Tile({
       <span className={helperStyles.tileBody}>
         {title !== undefined ? (
           <>
-            {inline ? (
-              <span className={itemStyles.titleLine} data-corner={cornerLabel ? "" : undefined}>
+            {inline && cornerLabel ? (
+              <span className={itemStyles.titleLine} data-corner="">
+                <span className={itemStyles.titleLine}>
+                  <ClampedTitle lines={2} className={itemStyles.tileTitle}>
+                    {title}
+                  </ClampedTitle>
+                  {badge}
+                </span>
+                {cornerLabel}
+              </span>
+            ) : inline ? (
+              <span className={itemStyles.titleLine}>
                 <ClampedTitle lines={2} className={itemStyles.tileTitle}>
                   {title}
                 </ClampedTitle>
                 {badge}
-                {cornerLabel}
               </span>
             ) : badge !== undefined ? (
               <span className={itemStyles.titleLine}>

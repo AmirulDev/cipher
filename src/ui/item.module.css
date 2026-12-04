@@ -290,6 +290,10 @@
 }
 .titleLine[data-corner] {
   flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.titleLine[data-corner] > .titleLine {
+  flex: 1 1 auto;
 }
 .titleLine > .title {
   flex: 0 1 auto;

@@ -1,3 +1,4 @@
+import { Badge } from "@infisical/cipher/ui/badge";
 import { TilePicker, type TilePickerItem } from "@infisical/cipher/patterns/tile-picker";
 
 const rotations: TilePickerItem[] = [
@@ -38,6 +39,14 @@ const stressed: TilePickerItem[] = [
       "Rotate access keys for every IAM user that replicates payments-ledger data across GovCloud regions",
     corner: "Amazon Web Services GovCloud (US-West)",
     icon: "cloud"
+  },
+  {
+    value: "hsm-key",
+    title: "Hardware Security Module Key",
+    description: "Rotate keys held in a cloud HSM cluster",
+    corner: "Thales Luna Cloud HSM",
+    badge: <Badge tone="info">Enterprise</Badge>,
+    icon: "key"
   },
   {
     value: "oci-vault",
