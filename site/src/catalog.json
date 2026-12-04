@@ -438,7 +438,7 @@
         "module": "chart/states"
       },
       {
-        "title": "Six-series palette",
+        "title": "Eight-series palette",
         "module": "chart/palette"
       },
       {
@@ -928,6 +928,26 @@
       {
         "title": "Sizes: sm, md and lg",
         "module": "dialog/sizes"
+      }
+    ]
+  },
+  {
+    "id": "distribution-chart",
+    "title": "Distribution chart",
+    "summary": "Show how a total splits across categories as a donut beside a table of counts and shares.",
+    "group": "Data display",
+    "examples": [
+      {
+        "title": "Segments with links",
+        "module": "distribution-chart/default"
+      },
+      {
+        "title": "Many segments, long labels and huge counts",
+        "module": "distribution-chart/stressed"
+      },
+      {
+        "title": "Empty, all zero and one item",
+        "module": "distribution-chart/states"
       }
     ]
   },
@@ -2504,6 +2524,10 @@
       {
         "title": "Fixed columns that stack on narrow screens",
         "module": "stat-card/grid"
+      },
+      {
+        "title": "Large numbers: grouped, compact and long text",
+        "module": "stat-card/large-numbers"
       },
       {
         "title": "Chart tones and fills",

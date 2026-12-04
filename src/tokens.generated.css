@@ -241,6 +241,8 @@
   --cipher-chart-4: var(--cipher-ok);
   --cipher-chart-5: var(--cipher-bad);
   --cipher-chart-6: #2563c9;
+  --cipher-chart-7: #932b83;
+  --cipher-chart-8: #158b8c;
   --cipher-ansi-black: var(--cipher-ink);
   --cipher-ansi-red: var(--cipher-bad);
   --cipher-ansi-green: var(--cipher-ok);
@@ -502,6 +504,8 @@
   --cipher-chart-4: var(--cipher-ok);
   --cipher-chart-5: var(--cipher-bad);
   --cipher-chart-6: #5b9bf0;
+  --cipher-chart-7: #d677c3;
+  --cipher-chart-8: #129390;
   --cipher-ansi-black: var(--cipher-neutral-600);
   --cipher-ansi-red: var(--cipher-bad);
   --cipher-ansi-green: var(--cipher-ok);

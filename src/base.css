@@ -44,6 +44,8 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
 }
 
 /* First-line lead: a glyph no taller than the line centres on the first line of the text beside it
@@ -145,6 +147,8 @@
   --chart-4: var(--color-chart-4);
   --chart-5: var(--color-chart-5);
   --chart-6: var(--color-chart-6);
+  --chart-7: var(--color-chart-7);
+  --chart-8: var(--color-chart-8);
   --radius: var(--radius-lg);
   --radius-xs: 0;
   --radius-sm: 0;
@@ -187,6 +191,8 @@
   --color-chart-4: var(--cipher-chart-4);
   --color-chart-5: var(--cipher-chart-5);
   --color-chart-6: var(--cipher-chart-6);
+  --color-chart-7: var(--cipher-chart-7);
+  --color-chart-8: var(--cipher-chart-8);
   color-scheme: light;
   color: var(--color-foreground);
   background: var(--color-background);
