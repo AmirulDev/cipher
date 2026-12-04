@@ -57,8 +57,10 @@ export function DurationInput({
   const unitLabelId = React.useId();
   const parsed = parseDuration(value);
   const [pendingUnit, setPendingUnit] = React.useState<DurationUnit>("h");
-  const unit = parsed?.unit ?? pendingUnit;
-  const amount = parsed?.amount ?? "";
+  const unparsed = parsed ? null : value.trim().match(/^(.+?)\s*([smhdw])$/i);
+  const unit =
+    parsed?.unit ?? (unparsed?.[2].toLowerCase() as DurationUnit | undefined) ?? pendingUnit;
+  const amount = parsed?.amount ?? unparsed?.[1] ?? "";
   const label = props["aria-label"] ?? (field["aria-labelledby"] ? undefined : "Duration");
   const labelledBy = label ? undefined : field["aria-labelledby"];
   return (
