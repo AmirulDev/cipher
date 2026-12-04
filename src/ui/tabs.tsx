@@ -7,6 +7,8 @@ import { useControllableState } from "../lib/use-controllable-state";
 import { type MeasureContext, useMeasuredIndicator } from "../lib/use-measured-indicator";
 import { cn } from "../lib/utils";
 import { Count } from "./badge";
+import { Button } from "./button";
+import { Icon } from "./icon";
 
 import controlStyles from "./controls.module.css";
 import styles from "./navigation.module.css";
@@ -19,6 +21,8 @@ export interface TabDefinition {
   countTone?: "neutral" | "warn" | "bad";
   content?: React.ReactNode;
   disabled?: boolean;
+  /** Renders a close button beside the tab and closes it on Delete or Backspace while the tab has focus. */
+  onClose?: () => void;
 }
 type TabsWidth = "content" | "full";
 export type TabsProps = Omit<
@@ -79,8 +83,22 @@ function Tabs({
           <>
             <TabsList aria-label={label} variant={variant}>
               {tabs.map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value} disabled={tab.disabled}>
-                  {tab.label}
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  disabled={tab.disabled}
+                  onClose={tab.onClose}
+                >
+                  {tab.onClose ? (
+                    <span
+                      className={styles.tabLabel}
+                      title={typeof tab.label === "string" ? tab.label : undefined}
+                    >
+                      {tab.label}
+                    </span>
+                  ) : (
+                    tab.label
+                  )}
                   {tab.count !== undefined && (
                     <Count tone={tab.countTone ?? "neutral"} className={styles.tabCount}>
                       {tab.count}
@@ -262,15 +280,47 @@ function TabsTrigger({
   onFocus,
   onKeyDown,
   onBlur,
+  onClose,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> & {
+  /** Renders a close button beside the tab and closes it on Delete or Backspace while the tab has focus. */
+  onClose?: () => void;
+}) {
   const pressed = React.useRef(false);
   const release = React.useRef<AbortController | null>(null);
   React.useEffect(() => () => release.current?.abort(), []);
   const [pointerFocus, setPointerFocus] = React.useState(false);
-  return (
+  const trigger = React.useRef<HTMLButtonElement | null>(null);
+  const [triggerId, setTriggerId] = React.useState<string>();
+  const closeId = React.useId();
+  const closable = Boolean(onClose);
+  React.useLayoutEffect(() => {
+    if (closable) setTriggerId(trigger.current?.id);
+  }, [closable, props.value]);
+  const attach = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      trigger.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
+  const close = () => {
+    const list = trigger.current?.closest<HTMLElement>('[role="tablist"]');
+    onClose?.();
+    requestAnimationFrame(() => {
+      if (
+        !list?.isConnected ||
+        (document.activeElement && document.activeElement !== document.body)
+      )
+        return;
+      list.querySelector<HTMLElement>('[role="tab"][data-state="active"]')?.focus();
+    });
+  };
+  const tab = (
     <TabsPrimitive.Trigger
-      ref={ref}
+      ref={attach}
+      aria-keyshortcuts={closable ? "Delete Backspace" : undefined}
       data-slot="tabs-trigger"
       data-pointer-focus={pointerFocus || undefined}
       className={cn(controlStyles.focusOutline, styles.tabTrigger, className)}
@@ -294,6 +344,10 @@ function TabsTrigger({
       onKeyDown={(event) => {
         onKeyDown?.(event);
         setPointerFocus(false);
+        if (!closable || event.defaultPrevented) return;
+        if (event.key !== "Delete" && event.key !== "Backspace") return;
+        event.preventDefault();
+        close();
       }}
       onBlur={(event) => {
         onBlur?.(event);
@@ -301,6 +355,26 @@ function TabsTrigger({
       }}
       {...props}
     />
+  );
+  if (!closable) return tab;
+  return (
+    <span data-slot="tabs-closable" className={styles.tabClosable}>
+      {tab}
+      <Button
+        id={closeId}
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        tabIndex={-1}
+        aria-label="Close"
+        aria-labelledby={triggerId ? `${closeId} ${triggerId}` : undefined}
+        data-slot="tabs-close"
+        className={styles.tabClose}
+        onClick={close}
+      >
+        <Icon name="x" />
+      </Button>
+    </span>
   );
 }
 TabsTrigger.displayName = "TabsTrigger";

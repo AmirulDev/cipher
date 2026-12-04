@@ -206,3 +206,35 @@ a.tabTrigger[href] {
   width: 100%;
   justify-content: flex-start;
 }
+.tabClosable {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: min(320px, 85%);
+}
+.tabsList .tabClosable > [role="tab"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline-end: calc(var(--cipher-size-control-xs) + var(--cipher-space-6));
+}
+.tabLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tabClose {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin-inline: calc(-1 * (var(--cipher-size-control-xs) + var(--cipher-space-4)))
+    var(--cipher-space-4);
+}
+.tabClosable:hover > .tabTrigger {
+  color: var(--cipher-ink);
+}
+.tabsList[data-width="full"][data-orientation="horizontal"] .tabClosable {
+  flex: 1 1 0;
+}
+.tabsList[data-orientation="vertical"] .tabClosable {
+  width: 100%;
+}
