@@ -387,7 +387,7 @@ export type HalftoneFillProps = Omit<
   tone?: "hue" | "ok" | "warn" | "bad" | "neutral";
 };
 
-/** Ordered-dither fill inside a shape. It takes the size of its container and stretches the shape to that box. A cell is drawn whole when its center falls inside the shape, so every cell stays square, and cells thin out along one direction. Static and decorative. */
+/** Ordered-dither fill inside a shape. It takes the size of its container and stretches the shape to that box. A cell is drawn whole when its center falls inside the shape, so every cell stays square, and cells thin out along one direction. Only whole cells fit the box: the grid starts at the dense edge and is centered across the fade. Static and decorative. */
 export function HalftoneFill({
   d,
   viewBox,
@@ -456,17 +456,27 @@ export function HalftoneFill({
       cell,
       vertical ? rect.height / scaleY : rect.width / scaleX,
     );
+    const columns = Math.floor(width / cell);
+    const rows = Math.floor(height / cell);
+    const offsetX = Math.floor((width - columns * cell) / 2);
+    const offsetY = Math.floor((height - rows * cell) / 2);
     const point = new DOMPoint();
     setPaths(
-      ditherPaths(Math.ceil(width / cell), Math.ceil(height / cell), {
+      ditherPaths(columns, rows, {
         density: 1,
         gamma,
         cell,
         sample: (column, row) => {
-          const x =
-            !vertical && fromEnd ? width - (column + 1) * cell : column * cell;
-          const y =
-            vertical && fromEnd ? height - (row + 1) * cell : row * cell;
+          const x = vertical
+            ? offsetX + column * cell
+            : fromEnd
+              ? width - (column + 1) * cell
+              : column * cell;
+          const y = vertical
+            ? fromEnd
+              ? height - (row + 1) * cell
+              : row * cell
+            : offsetY + row * cell;
           point.x = minX + (x + cell / 2) * scaleX;
           point.y = minY + (y + cell / 2) * scaleY;
           if (!shape.isPointInFill(point)) return { x, y, falloff: 0 };
