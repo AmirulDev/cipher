@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import { isDev } from "../lib/dev";
+import { useInFrame } from "../lib/frame-context";
 import type { CipherLinkProps } from "../lib/link";
 import { cn } from "../lib/utils";
 import { Card, CardContent, CardLink } from "./card";
@@ -71,10 +72,11 @@ export function StatCard({
   chartSize = "sm",
   footer,
   footerPlacement,
-  variant = "framed",
+  variant,
   className,
   ...props
 }: StatCardProps) {
+  const inFrame = useInFrame("StatCard");
   const id = React.useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -140,7 +142,7 @@ export function StatCard({
       role="group"
       aria-labelledby={labelId}
       aria-busy={loading || undefined}
-      variant={variant}
+      variant={variant ?? (inFrame ? "plain" : "framed")}
       footer={footer}
       footerPlacement={footerPlacement}
       className={cn(styles.statCard, className)}
@@ -162,11 +164,12 @@ export type StatGroupProps = Omit<React.ComponentProps<"div">, "children"> & {
 
 /** Sets two to six StatCards side by side in one frame. A container too narrow to give each its own column puts them two to a row, compact and without charts, and one to a row on the narrowest. */
 export function StatGroup({ className, children, ...props }: StatGroupProps) {
-  const count = React.Children.toArray(children).length;
+  const body = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
+    const count = body.current?.childElementCount ?? 0;
     if (isDev && (count < 2 || count > 6))
       console.warn(`StatGroup holds two to six StatCards; it has ${count}.`);
-  }, [count]);
+  });
   return (
     <Card
       variant="framed"
@@ -174,7 +177,7 @@ export function StatGroup({ className, children, ...props }: StatGroupProps) {
       className={cn(styles.group, className)}
       {...props}
     >
-      <CardContent data-count={Math.min(Math.max(count, 2), 6)} className={styles.groupBody}>
+      <CardContent ref={body} className={styles.groupBody}>
         {children}
       </CardContent>
     </Card>

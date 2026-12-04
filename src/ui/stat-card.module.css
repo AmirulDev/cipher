@@ -102,7 +102,7 @@
 .group {
   container-name: cipher-stat-group;
 }
-.groupBody.groupBody {
+.groupBody {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -136,11 +136,17 @@
 .groupBody .error {
   min-height: var(--cipher-stat-group-value-line, var(--cipher-type-display-line-height));
 }
+/* A hidden chart keeps its width, so its chart library never measures an empty box. */
 .groupBody .chart {
-  display: var(--cipher-stat-group-chart, block);
+  max-height: var(--cipher-stat-group-chart-height, none);
+  margin-top: var(--cipher-stat-group-chart-start, auto);
+  visibility: var(--cipher-stat-group-chart, visible);
+}
+.groupBody .chart[data-placement="bleed"] {
+  margin-bottom: var(--cipher-stat-group-chart-end, calc(-1 * var(--cipher-card-body-inset)));
 }
 @container cipher-stat-group (width < 20rem) {
-  .groupBody[data-count="2"] {
+  .groupBody:where(:has(> :nth-child(2):last-child)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     --cipher-stat-group-last: 1 / -1;
@@ -148,11 +154,14 @@
     --cipher-stat-group-value-size: var(--cipher-type-title-lg-font-size);
     --cipher-stat-group-value-line: var(--cipher-type-title-lg-line-height);
     --cipher-stat-group-value-tracking: var(--cipher-type-title-lg-letter-spacing);
-    --cipher-stat-group-chart: none;
+    --cipher-stat-group-chart: hidden;
+    --cipher-stat-group-chart-height: 0;
+    --cipher-stat-group-chart-start: calc(-1 * var(--cipher-space-4));
+    --cipher-stat-group-chart-end: 0;
   }
 }
 @container cipher-stat-group (width < 30rem) {
-  .groupBody[data-count="3"] {
+  .groupBody:where(:has(> :nth-child(3):last-child)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     --cipher-stat-group-last: 1 / -1;
@@ -160,11 +169,14 @@
     --cipher-stat-group-value-size: var(--cipher-type-title-lg-font-size);
     --cipher-stat-group-value-line: var(--cipher-type-title-lg-line-height);
     --cipher-stat-group-value-tracking: var(--cipher-type-title-lg-letter-spacing);
-    --cipher-stat-group-chart: none;
+    --cipher-stat-group-chart: hidden;
+    --cipher-stat-group-chart-height: 0;
+    --cipher-stat-group-chart-start: calc(-1 * var(--cipher-space-4));
+    --cipher-stat-group-chart-end: 0;
   }
 }
 @container cipher-stat-group (width < 40rem) {
-  .groupBody[data-count="4"] {
+  .groupBody:where(:has(> :nth-child(4):last-child)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     --cipher-stat-group-last: 1 / -1;
@@ -172,11 +184,14 @@
     --cipher-stat-group-value-size: var(--cipher-type-title-lg-font-size);
     --cipher-stat-group-value-line: var(--cipher-type-title-lg-line-height);
     --cipher-stat-group-value-tracking: var(--cipher-type-title-lg-letter-spacing);
-    --cipher-stat-group-chart: none;
+    --cipher-stat-group-chart: hidden;
+    --cipher-stat-group-chart-height: 0;
+    --cipher-stat-group-chart-start: calc(-1 * var(--cipher-space-4));
+    --cipher-stat-group-chart-end: 0;
   }
 }
 @container cipher-stat-group (width < 50rem) {
-  .groupBody[data-count="5"] {
+  .groupBody:where(:has(> :nth-child(5):last-child)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     --cipher-stat-group-last: 1 / -1;
@@ -184,11 +199,14 @@
     --cipher-stat-group-value-size: var(--cipher-type-title-lg-font-size);
     --cipher-stat-group-value-line: var(--cipher-type-title-lg-line-height);
     --cipher-stat-group-value-tracking: var(--cipher-type-title-lg-letter-spacing);
-    --cipher-stat-group-chart: none;
+    --cipher-stat-group-chart: hidden;
+    --cipher-stat-group-chart-height: 0;
+    --cipher-stat-group-chart-start: calc(-1 * var(--cipher-space-4));
+    --cipher-stat-group-chart-end: 0;
   }
 }
 @container cipher-stat-group (width < 60rem) {
-  .groupBody[data-count="6"] {
+  .groupBody:where(:has(> :nth-child(6):last-child)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     --cipher-stat-group-last: 1 / -1;
@@ -196,11 +214,14 @@
     --cipher-stat-group-value-size: var(--cipher-type-title-lg-font-size);
     --cipher-stat-group-value-line: var(--cipher-type-title-lg-line-height);
     --cipher-stat-group-value-tracking: var(--cipher-type-title-lg-letter-spacing);
-    --cipher-stat-group-chart: none;
+    --cipher-stat-group-chart: hidden;
+    --cipher-stat-group-chart-height: 0;
+    --cipher-stat-group-chart-start: calc(-1 * var(--cipher-space-4));
+    --cipher-stat-group-chart-end: 0;
   }
 }
 @container cipher-stat-group (width < 15rem) {
-  .groupBody.groupBody {
+  .groupBody {
     grid-template-columns: minmax(0, 1fr);
   }
 }
