@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { isDev } from "../lib/dev";
+import { useInFrame } from "../lib/frame-context";
 import type { CipherLinkProps } from "../lib/link";
 import { cn } from "../lib/utils";
 import { Card, CardContent, CardLink } from "./card";
@@ -78,10 +80,11 @@ export function StatCard({
   chartSize = "sm",
   footer,
   footerPlacement,
-  variant = "framed",
+  variant,
   className,
   ...props
 }: StatCardProps) {
+  const inFrame = useInFrame("StatCard");
   const id = React.useId();
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
@@ -166,7 +169,7 @@ export function StatCard({
       role="group"
       aria-labelledby={labelId}
       aria-busy={loading || undefined}
-      variant={variant}
+      variant={variant ?? (inFrame ? "plain" : "framed")}
       footer={footer}
       footerPlacement={footerPlacement}
       className={cn(styles.statCard, className)}
@@ -177,6 +180,36 @@ export function StatCard({
       ) : (
         <div className={styles.body}>{body}</div>
       )}
+    </Card>
+  );
+}
+
+export type StatGroupProps = Omit<React.ComponentProps<"div">, "children" | "title"> & {
+  /** Two to six StatCards. They drop their own frames and share this one, with a divider between each. */
+  children: React.ReactNode;
+};
+
+/** Sets two to six StatCards side by side in one frame. A container too narrow to give each its own column puts them two to a row, compact and without charts, and one to a row on the narrowest. */
+export function StatGroup({ className, children, ...props }: StatGroupProps) {
+  const body = React.useRef<HTMLDivElement>(null);
+  const warned = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (!isDev) return;
+    const count = body.current?.childElementCount ?? 0;
+    if (count === warned.current || (count >= 2 && count <= 6)) return;
+    warned.current = count;
+    console.warn(`StatGroup holds two to six StatCards; it has ${count}.`);
+  });
+  return (
+    <Card
+      variant="framed"
+      data-slot="stat-group"
+      className={cn(styles.group, className)}
+      {...props}
+    >
+      <CardContent ref={body} className={styles.groupBody}>
+        {children}
+      </CardContent>
     </Card>
   );
 }

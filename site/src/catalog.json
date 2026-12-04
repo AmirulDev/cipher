@@ -2528,6 +2528,10 @@
       {
         "title": "Large numbers: grouped, compact and long text",
         "module": "stat-card/large-numbers"
+      },
+      {
+        "title": "Grouped in one frame",
+        "module": "stat-card/group"
       }
     ]
   },
