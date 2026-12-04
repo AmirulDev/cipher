@@ -132,6 +132,9 @@
 .sheet[data-size="xl"] {
   --cipher-sheet-size: var(--cipher-size-sheet-xl);
 }
+.sheet[data-size="workspace"] {
+  --cipher-sheet-size: var(--cipher-size-sheet-workspace);
+}
 .sheet[data-side="left"],
 .sheet[data-side="right"] {
   width: 75%;
