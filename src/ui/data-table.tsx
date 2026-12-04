@@ -1204,12 +1204,15 @@ export function DataTable<Row>({
           </TableCell>
         )}
         {columns.map((column, columnIndex) => {
-          const value =
-            column.toggle || column.actions
-              ? undefined
-              : column.render
-                ? column.render(row, position)
-                : column.text?.(row);
+          const plain = !column.toggle && !column.actions;
+          const value = plain
+            ? column.render
+              ? column.render(row, position)
+              : column.text?.(row)
+            : undefined;
+          const badges =
+            plain && column.badges ? (column.badges(row, position) ?? null) : undefined;
+          const secondary = plain ? column.secondary?.(row, position) : undefined;
           const content = column.toggle ? (
             <ToggleCell
               toggle={column.toggle}
@@ -1224,7 +1227,7 @@ export function DataTable<Row>({
           ) : (
             <CellContent
               shrink={column.id === shrinkColumn}
-              secondary={column.secondary?.(row, position)}
+              secondary={secondary}
               wrap={Boolean(column.wrap)}
               depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
               maxWidth={column.maxWidth}
@@ -1237,11 +1240,7 @@ export function DataTable<Row>({
                 data-cell-value={column.id}
                 style={{ maxWidth: column.maxWidth }}
               >
-                <CellValue
-                  badges={column.badges ? (column.badges(row, position) ?? null) : undefined}
-                  wrap={Boolean(column.wrap)}
-                  align={column.align}
-                >
+                <CellValue badges={badges} wrap={Boolean(column.wrap)} align={column.align}>
                   {cellValue(value)}
                 </CellValue>
               </div>
@@ -1253,8 +1252,8 @@ export function DataTable<Row>({
             !column.toggle &&
             !edit &&
             blank(value) &&
-            blank(column.badges?.(row, position)) &&
-            blank(column.secondary?.(row, position))
+            blank(badges) &&
+            blank(secondary)
           )
             return null;
           return (
