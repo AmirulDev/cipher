@@ -2000,6 +2000,26 @@
     ]
   },
   {
+    "id": "resizable-panels",
+    "title": "Resizable panels",
+    "summary": "Two panels with a draggable separator, side by side or stacked, resized by pointer or keyboard.",
+    "group": "Utilities",
+    "examples": [
+      {
+        "title": "List beside details",
+        "module": "resizable-panels/default"
+      },
+      {
+        "title": "Editor over results",
+        "module": "resizable-panels/vertical"
+      },
+      {
+        "title": "Empty and long content",
+        "module": "resizable-panels/states"
+      }
+    ]
+  },
+  {
     "id": "remote-desktop",
     "title": "Remote desktop",
     "summary": "A live remote desktop session: a fitted frame the app draws into, input capture, connection states and a toolbar.",
