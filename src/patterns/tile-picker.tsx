@@ -20,6 +20,8 @@ export type TilePickerItem = {
   category?: string;
   /** @deprecated Use category. */
   eyebrow?: string;
+  /** A short label in the tile's top corner, such as a provider name. Search matches it. Grid only. */
+  corner?: string;
   /** Sits right after the title, such as a plan Badge. */
   badge?: React.ReactNode;
   icon?: IconSource;
@@ -79,6 +81,7 @@ const matches = (item: TilePickerItem, query: string) =>
   [
     item.title,
     categoryOf(item),
+    item.corner,
     typeof item.description === "string" ? item.description : undefined,
     ...(item.keywords ?? [])
   ].some((text) => text?.toLowerCase().includes(query));
@@ -141,6 +144,7 @@ export function TilePicker({
       title: item.title,
       description: detail,
       badge: item.badge,
+      corner: item.corner,
       disabledReason: item.disabledReason,
       selected: value === undefined ? undefined : value === item.value,
       media: media(item),

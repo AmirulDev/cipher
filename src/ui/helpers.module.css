@@ -200,7 +200,7 @@
   margin-inline-start: auto;
   color: var(--cipher-muted);
 }
-.tileAside > :not(.tileEyebrow) {
+.tileAside > :not(.tileEyebrow, .tileCorner) {
   flex: none;
 }
 .tileEyebrow {
@@ -216,7 +216,32 @@
   letter-spacing: var(--cipher-type-eyebrow-letter-spacing);
   text-transform: uppercase;
 }
-.tile[aria-disabled="true"]:not([data-disabled]) > .tileTop {
+.tileCorner {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cipher-muted);
+  font-family: var(--cipher-type-caption-font-family);
+  font-size: var(--cipher-type-caption-font-size);
+  line-height: var(--cipher-type-caption-line-height);
+  font-weight: var(--cipher-type-caption-font-weight);
+  letter-spacing: var(--cipher-type-caption-letter-spacing);
+}
+/* Shrinks long before the title does, so the title keeps its width and the label truncates first. */
+.tile[data-layout="inline"] .tileCorner {
+  flex: 0 1000 auto;
+  min-width: min(100%, 4em);
+  max-width: 50%;
+  margin-inline-start: auto;
+  align-self: flex-start;
+  margin-top: calc(
+    (var(--cipher-type-row-title-line-height) - var(--cipher-type-caption-line-height)) / 2
+  );
+  text-align: end;
+}
+.tile[aria-disabled="true"]:not([data-disabled]) > .tileTop,
+.tile[data-layout="inline"][aria-disabled="true"]:not([data-disabled]) .tileCorner {
   opacity: 0.5;
 }
 .banner {
