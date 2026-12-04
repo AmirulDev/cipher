@@ -1220,6 +1220,15 @@ export function DataTable<Row>({
           </TableCell>
         )}
         {columns.map((column, columnIndex) => {
+          const plain = !column.toggle && !column.actions;
+          const value = plain
+            ? column.render
+              ? column.render(row, position)
+              : column.text?.(row)
+            : undefined;
+          const badges =
+            plain && column.badges ? (column.badges(row, position) ?? null) : undefined;
+          const secondary = plain ? column.secondary?.(row, position) : undefined;
           const content = column.toggle ? (
             <ToggleCell
               toggle={column.toggle}
@@ -1234,7 +1243,7 @@ export function DataTable<Row>({
           ) : (
             <CellContent
               shrink={column.id === shrinkColumn}
-              secondary={column.secondary?.(row, position)}
+              secondary={secondary}
               wrap={Boolean(column.wrap)}
               depth={depth > 0 && !stacked && column.id === indentColumn ? depth : undefined}
               maxWidth={column.maxWidth}
@@ -1247,17 +1256,22 @@ export function DataTable<Row>({
                 data-cell-value={column.id}
                 style={{ maxWidth: column.maxWidth }}
               >
-                <CellValue
-                  badges={column.badges ? (column.badges(row, position) ?? null) : undefined}
-                  wrap={Boolean(column.wrap)}
-                  align={column.align}
-                >
-                  {cellValue(column.render ? column.render(row, position) : column.text?.(row))}
+                <CellValue badges={badges} wrap={Boolean(column.wrap)} align={column.align}>
+                  {cellValue(value)}
                 </CellValue>
               </div>
             </CellContent>
           );
           const edit = column.actions || column.toggle ? undefined : column.edit?.(row);
+          if (
+            stackLines.includes(column) &&
+            !column.toggle &&
+            !edit &&
+            blank(value) &&
+            blank(badges) &&
+            blank(secondary)
+          )
+            return null;
           return (
             <EditableCell
               key={column.id}
@@ -1894,6 +1908,9 @@ function titleHoveredCell(
   titled.set(holder, { own: saved && current === saved.shown ? saved.own : current, shown: full });
   holder.title = full;
 }
+
+const blank = (value: React.ReactNode) =>
+  value === undefined || value === null || value === false || value === "";
 
 function cellValue(value: React.ReactNode) {
   return value === undefined || value === null || value === "" ? <EmptyValue /> : value;

@@ -1108,6 +1108,10 @@
       {
         "title": "Help and actions on a group",
         "module": "field/group-help"
+      },
+      {
+        "title": "Label actions",
+        "module": "field/actions"
       }
     ]
   },
@@ -2692,6 +2696,10 @@
       {
         "title": "Stacked virtual rows",
         "module": "table/stacked-virtual"
+      },
+      {
+        "title": "Stacked empty values",
+        "module": "table/stacked-empty-values"
       },
       {
         "title": "Header on paper under a notice band",

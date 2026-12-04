@@ -57,8 +57,10 @@ export function DurationInput({
   const unitLabelId = React.useId();
   const parsed = parseDuration(value);
   const [pendingUnit, setPendingUnit] = React.useState<DurationUnit>("h");
-  const unit = parsed?.unit ?? pendingUnit;
-  const amount = parsed?.amount ?? "";
+  const unparsed = parsed ? null : value.trim().match(/^(.+?)\s*([smhdw])$/i);
+  const unit =
+    parsed?.unit ?? (unparsed?.[2].toLowerCase() as DurationUnit | undefined) ?? pendingUnit;
+  const amount = parsed?.amount ?? unparsed?.[1] ?? "";
   const label = props["aria-label"] ?? (field["aria-labelledby"] ? undefined : "Duration");
   const labelledBy = label ? undefined : field["aria-labelledby"];
   return (
@@ -75,7 +77,6 @@ export function DurationInput({
           id={field.id}
           type="number"
           inputMode="decimal"
-          min="0.001"
           step="any"
           value={amount}
           placeholder={placeholder}
@@ -85,6 +86,13 @@ export function DurationInput({
           aria-labelledby={labelledBy}
           aria-describedby={field["aria-describedby"]}
           onChange={(event) => onChange(event.target.value ? `${event.target.value}${unit}` : "")}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown") return;
+            const current = event.currentTarget.value;
+            if (current !== "" && Number(current) - 1 >= 0) return;
+            event.preventDefault();
+            onChange(`0${unit}`);
+          }}
         />
         <Select
           value={unit}
