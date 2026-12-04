@@ -511,7 +511,10 @@ export const MultiStep = ({
     }),
   };
   const titled =
-    variant === "page" || !single || (!title && variant !== "view");
+    variant === "page" ||
+    !single ||
+    (!title && variant !== "view") ||
+    Boolean(details);
   const aside =
     layout === "aside" && (variant === "dialog" || variant === "sheet");
   const about = aside && entry.aside && (

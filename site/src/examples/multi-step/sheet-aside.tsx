@@ -22,7 +22,15 @@ type Account = {
 
 const mono = (value: string) => <span className="font-mono">{value}</span>;
 
-const Rotate = ({ label, account }: { label: string; account: Account }) => {
+const Rotate = ({
+  label,
+  account,
+  oneStep = false
+}: {
+  label: string;
+  account: Account;
+  oneStep?: boolean;
+}) => {
   const [length, setLength] = React.useState("32");
   const [error, setError] = React.useState(false);
   const [revoke, setRevoke] = React.useState(true);
@@ -33,6 +41,43 @@ const Rotate = ({ label, account }: { label: string; account: Account }) => {
       : []),
     ...(account.database ? [["Database", mono(account.database)] as const] : []),
     ["Last rotated", account.rotated ?? "Never"]
+  ];
+  const steps = [
+    {
+      title: "Password",
+      heading: "Choose the new password",
+      validate: () => {
+        const invalid = !(Number(length) >= 16);
+        setError(invalid);
+        return !invalid;
+      },
+      content: (
+        <Field
+          label="Length"
+          error={error ? "Use at least 16 characters." : undefined}
+        >
+          <Input
+            inputMode="numeric"
+            value={length}
+            aria-invalid={error || undefined}
+            onChange={(event) => setLength(event.target.value)}
+          />
+        </Field>
+      )
+    },
+    {
+      title: "Confirm",
+      heading: "Confirm the rotation",
+      content: (
+        <Switch
+          layout="row"
+          label="Revoke the old password"
+          description="Open sessions that use it are closed."
+          checked={revoke}
+          onCheckedChange={setRevoke}
+        />
+      )
+    }
   ];
   return (
     <MultiStep
@@ -47,43 +92,7 @@ const Rotate = ({ label, account }: { label: string; account: Account }) => {
       onComplete={() => {
         toast(`Rotated ${account.username}.`);
       }}
-      steps={[
-        {
-          title: "Password",
-          heading: "Choose the new password",
-          validate: () => {
-            const invalid = !(Number(length) >= 16);
-            setError(invalid);
-            return !invalid;
-          },
-          content: (
-            <Field
-              label="Length"
-              error={error ? "Use at least 16 characters." : undefined}
-            >
-              <Input
-                inputMode="numeric"
-                value={length}
-                aria-invalid={error || undefined}
-                onChange={(event) => setLength(event.target.value)}
-              />
-            </Field>
-          )
-        },
-        {
-          title: "Confirm",
-          heading: "Confirm the rotation",
-          content: (
-            <Switch
-              layout="row"
-              label="Revoke the old password"
-              description="Open sessions that use it are closed."
-              checked={revoke}
-              onCheckedChange={setRevoke}
-            />
-          )
-        }
-      ]}
+      steps={oneStep ? steps.slice(0, 1) : steps}
     />
   );
 };
@@ -101,6 +110,18 @@ export default function Example() {
       />
       <Rotate
         label="Rotate a password"
+        account={{
+          name: "orders-primary",
+          folder: "production-databases",
+          host: "orders-primary.internal.acme.dev",
+          database: "orders",
+          username: "svc_orders_primary",
+          rotated: "November 16th, 2026"
+        }}
+      />
+      <Rotate
+        label="One step"
+        oneStep
         account={{
           name: "orders-primary",
           folder: "production-databases",
