@@ -24,6 +24,7 @@ export type SecretInputProps = Omit<
   onChange: (value: string) => void;
   multiline?: boolean;
   invalid?: boolean;
+  trailing?: React.ReactNode;
 };
 
 export function SecretInput({
@@ -31,6 +32,7 @@ export function SecretInput({
   onChange,
   multiline = false,
   invalid,
+  trailing,
   className,
   onFocus,
   onBlur,
@@ -46,12 +48,13 @@ export function SecretInput({
   const masked = hidden && !focused;
   const boxRef = useDescendantFlags<HTMLSpanElement>(fieldBoxFlags, fieldBoxWatch);
   const labelled = Boolean(props["aria-label"] || field.id || field["aria-labelledby"]);
+  const trailed = value !== "" || Boolean(trailing);
   return (
     <span
       ref={boxRef}
       data-slot="secret-input"
       data-field-box=""
-      data-trailing={value !== "" || undefined}
+      data-trailing={trailed || undefined}
       data-size="sm"
       data-multiline={multiline || undefined}
       data-masked={masked || undefined}
@@ -93,21 +96,23 @@ export function SecretInput({
           onBlur?.(event);
         }}
       />
-      {value !== "" && (
+      {trailed && (
         <span className={controlStyles.trailing}>
-          <Button
-            type="button"
-            variant="ghost"
-            iconOnly
-            icon={revealed ? "eye-off" : "eye"}
-            title={revealed ? "Hide value" : "Show value"}
-            aria-pressed={revealed}
-            disabled={props.disabled}
-            className={geometry.nestedAction}
-            onClick={() => setRevealed(!revealed)}
-          >
-            {revealed ? "Hide value" : "Show value"}
-          </Button>
+          {value !== "" && (
+            <Button
+              type="button"
+              variant="ghost"
+              iconOnly
+              icon={revealed ? "eye-off" : "eye"}
+              title={revealed ? "Hide value" : "Show value"}
+              aria-pressed={revealed}
+              disabled={props.disabled}
+              className={geometry.nestedAction}
+              onClick={() => setRevealed(!revealed)}
+            >
+              {revealed ? "Hide value" : "Show value"}
+            </Button>
+          )}
           {invisible.length > 0 && (
             <>
               <span id={warningId} className="sr-only">
@@ -138,6 +143,7 @@ export function SecretInput({
               </HoverCard>
             </>
           )}
+          {trailing}
         </span>
       )}
     </span>
