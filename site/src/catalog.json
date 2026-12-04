@@ -2530,6 +2530,10 @@
         "module": "stat-card/large-numbers"
       },
       {
+        "title": "Grouped in one frame",
+        "module": "stat-card/group"
+      },
+      {
         "title": "Chart tones and fills",
         "module": "stat-card/tones"
       },
