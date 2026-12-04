@@ -2060,6 +2060,10 @@
       {
         "title": "Masked editing",
         "module": "secret-input/default"
+      },
+      {
+        "title": "Clear button",
+        "module": "secret-input/clearable"
       }
     ]
   },
