@@ -17,7 +17,7 @@ const DURATION_UNITS = [
 export type DurationUnit = (typeof DURATION_UNITS)[number]["value"];
 
 const parseDuration = (value: string) => {
-  const explicit = value.trim().match(/^(-?\d+(?:\.\d+)?)\s*([smhdw])$/i);
+  const explicit = value.trim().match(/^(\d+(?:\.\d+)?)\s*([smhdw])$/i);
   if (explicit) return { amount: explicit[1], unit: explicit[2].toLowerCase() as DurationUnit };
   if (!/^\d+(?:\.\d+)?$/.test(value.trim())) return null;
   const milliseconds = Number(value);
@@ -75,6 +75,7 @@ export function DurationInput({
           id={field.id}
           type="number"
           inputMode="decimal"
+          min="0"
           step="any"
           value={amount}
           placeholder={placeholder}
