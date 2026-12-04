@@ -2532,6 +2532,14 @@
       {
         "title": "Grouped in one frame",
         "module": "stat-card/group"
+      },
+      {
+        "title": "Chart tones and fills",
+        "module": "stat-card/tones"
+      },
+      {
+        "title": "Halftone fill: empty, flat, a small swing, a spike and dense data, then fit to the data",
+        "module": "stat-card/halftone"
       }
     ]
   },
