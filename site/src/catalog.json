@@ -2524,6 +2524,10 @@
       {
         "title": "Fixed columns that stack on narrow screens",
         "module": "stat-card/grid"
+      },
+      {
+        "title": "Large numbers: grouped, compact and long text",
+        "module": "stat-card/large-numbers"
       }
     ]
   },
