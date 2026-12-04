@@ -44,9 +44,12 @@ const bayer = (size: number): number[][] => {
     }),
   );
 };
-const thresholds = bayer(8).map((row) =>
-  row.map((value) => (value + 0.5) / 64),
-);
+const thresholdsFor = (size: number) =>
+  bayer(size).map((row) =>
+    row.map((value) => (value + 0.5) / (size * size)),
+  );
+const thresholds = thresholdsFor(8);
+const fillThresholds = thresholdsFor(4);
 const alphaSteps = 12;
 const hoverScale = 1.5;
 const phases = 6;
@@ -98,11 +101,15 @@ const ditherPaths = (
     gamma,
     cell,
     sample,
+    matrix = thresholds,
+    dot = cell,
   }: {
     density: number;
     gamma: number;
     cell: number;
     sample: (column: number, row: number) => DitherCell;
+    matrix?: number[][];
+    dot?: number;
   },
 ) => {
   const steps = new Map<
@@ -114,7 +121,10 @@ const ditherPaths = (
       const { x, y, falloff, jitter = 0, phase = 0 } = sample(column, row);
       const threshold = Math.min(
         63.5 / 64,
-        Math.max(0.5 / 64, thresholds[row % 8][column % 8] + jitter),
+        Math.max(
+          0.5 / 64,
+          matrix[row % matrix.length][column % matrix.length] + jitter,
+        ),
       );
       if (density * falloff ** gamma <= threshold) continue;
       const step = Math.round(falloff * alphaSteps);
@@ -125,7 +135,7 @@ const ditherPaths = (
         phase,
         d: [],
       };
-      path.d.push(`M${x} ${y}h${cell}v${cell}h-${cell}z`);
+      path.d.push(`M${x} ${y}h${dot}v${dot}h-${dot}z`);
       steps.set(key, path);
     }
   }
@@ -380,11 +390,13 @@ export type HalftoneFillProps = Omit<
 > & {
   /** The shape to fill, as SVG path data in viewBox coordinates. */
   d: string;
-  /** The coordinate space of d, as in SVG, such as "0 0 100 40". It stretches to the fill's box; the cells stay square at the halftone cell size. */
+  /** The coordinate space of d, as in SVG, such as "0 0 100 40". It stretches to the fill's box; the cells stay square at the cell size. */
   viewBox: string;
   /** The direction the cells thin out in, across the shape from its dense edge to the opposite one. down thins toward the bottom edge, as under a chart line. */
   fade?: "down" | "up" | "left" | "right";
   tone?: "hue" | "ok" | "warn" | "bad" | "neutral";
+  /** Edge of one cell in pixels. Each cell draws a square one pixel smaller, so neighbors keep a 1px gap. */
+  cell?: number;
 };
 
 /** Ordered-dither fill inside a shape. It takes the size of its container and stretches the shape to that box. A cell is drawn whole when its center falls inside the shape, so every cell stays square, and cells thin out along one direction. Only whole cells fit the box: the grid starts at the dense edge and is centered across the fade. Static and decorative. */
@@ -393,6 +405,7 @@ export function HalftoneFill({
   viewBox,
   fade = "down",
   tone = "hue",
+  cell: cellSize = 4,
   className,
   ref,
   ...props
@@ -415,7 +428,7 @@ export function HalftoneFill({
         width: element.clientWidth,
         height: element.clientHeight,
         gamma: readNumber(element, "--cipher-halftone-gamma", 1),
-        cell: Math.max(1, readNumber(element, "--cipher-size-halftone-cell", 8)),
+        cell: Math.max(2, Math.round(cellSize)),
       };
       setBox((previous) =>
         previous &&
@@ -431,7 +444,7 @@ export function HalftoneFill({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [scheme]);
+  }, [scheme, cellSize]);
   const [minX = 0, minY = 0, spanX = 1, spanY = 1] = viewBox
     .trim()
     .split(/[\s,]+/)
@@ -466,6 +479,8 @@ export function HalftoneFill({
         density: 1,
         gamma,
         cell,
+        matrix: fillThresholds,
+        dot: cell - 1,
         sample: (column, row) => {
           const x = vertical
             ? offsetX + column * cell
