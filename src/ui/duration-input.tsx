@@ -77,7 +77,6 @@ export function DurationInput({
           id={field.id}
           type="number"
           inputMode="decimal"
-          min="0"
           step="any"
           value={amount}
           placeholder={placeholder}
@@ -87,6 +86,13 @@ export function DurationInput({
           aria-labelledby={labelledBy}
           aria-describedby={field["aria-describedby"]}
           onChange={(event) => onChange(event.target.value ? `${event.target.value}${unit}` : "")}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown") return;
+            const current = event.currentTarget.value;
+            if (current !== "" && Number(current) - 1 >= 0) return;
+            event.preventDefault();
+            onChange(`0${unit}`);
+          }}
         />
         <Select
           value={unit}
