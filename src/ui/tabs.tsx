@@ -374,7 +374,11 @@ function TabsTrigger({
       }}
       {...props}
     >
-      {closable ? truncateLabel(children) : children}
+      {!closable
+        ? children
+        : props.asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
+          ? React.cloneElement(children, undefined, truncateLabel(children.props.children))
+          : truncateLabel(children)}
     </TabsPrimitive.Trigger>
   );
   if (!closable) return tab;
