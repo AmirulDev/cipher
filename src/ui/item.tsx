@@ -508,6 +508,8 @@ type TileOwnProps = {
   badge?: React.ReactNode;
   /** @deprecated A category reads better as the description under the title. */
   eyebrow?: React.ReactNode;
+  /** A short label in the top corner, such as a provider name. It truncates before the title does. Inline and stacked only. */
+  corner?: React.ReactNode;
   /** Disables the tile and shows why in place of the description. Unlike disabled, it stays focusable so the reason can be reached. */
   disabledReason?: string;
 };
@@ -547,6 +549,7 @@ export function Tile({
   layout = "row",
   badge,
   eyebrow,
+  corner,
   disabledReason,
   href,
   external,
@@ -568,6 +571,14 @@ export function Tile({
   const inactive = Boolean(reason || (link && disabled));
   const Comp: React.ElementType = asChild ? Slot.Root : href ? "a" : "button";
   const externalMark = external && <Icon name="external" label="Opens in a new tab" />;
+  const cornerLabel = corner && (stacked || inline) && (
+    <span
+      className={helperStyles.tileCorner}
+      title={typeof corner === "string" ? corner : undefined}
+    >
+      {corner}
+    </span>
+  );
   const linkProps = link
     ? {
         ...(asChild ? {} : { href: inactive ? undefined : href }),
@@ -586,11 +597,12 @@ export function Tile({
   const content = (
     <>
       {stacked
-        ? (media || eyebrow || externalMark) && (
+        ? (media || eyebrow || cornerLabel || externalMark) && (
             <span className={helperStyles.tileTop}>
               {media && <span className={itemStyles.lead}>{media}</span>}
-              {(eyebrow || externalMark) && (
+              {(eyebrow || cornerLabel || externalMark) && (
                 <span className={helperStyles.tileAside}>
+                  {cornerLabel}
                   {eyebrow && (
                     <span
                       className={helperStyles.tileEyebrow}
@@ -609,11 +621,12 @@ export function Tile({
         {title !== undefined ? (
           <>
             {inline ? (
-              <span className={itemStyles.titleLine}>
+              <span className={itemStyles.titleLine} data-corner={cornerLabel ? "" : undefined}>
                 <ClampedTitle lines={2} className={itemStyles.tileTitle}>
                   {title}
                 </ClampedTitle>
                 {badge}
+                {cornerLabel}
               </span>
             ) : badge !== undefined ? (
               <span className={itemStyles.titleLine}>

@@ -1286,6 +1286,10 @@
         "module": "tile-picker/large-media"
       },
       {
+        "title": "A label in each tile's corner, such as the provider",
+        "module": "tile-picker/corner"
+      },
+      {
         "title": "In a sheet",
         "module": "tile-picker/in-sheet"
       }

@@ -288,6 +288,9 @@
   min-width: 0;
   flex-wrap: wrap;
 }
+.titleLine[data-corner] {
+  flex-wrap: nowrap;
+}
 .titleLine > .title {
   flex: 0 1 auto;
   min-width: 0;
