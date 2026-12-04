@@ -178,7 +178,7 @@ const railTip = (
     `${label}${suffix}`
   );
 
-const useLabelCut = (text: string) => {
+const useLabelCut = (text: string, current?: boolean) => {
   const [node, setNode] = React.useState<HTMLSpanElement | null>(null);
   const [cut, setCut] = React.useState(false);
   React.useEffect(() => {
@@ -192,8 +192,9 @@ const useLabelCut = (text: string) => {
       observer.disconnect();
       document.fonts.removeEventListener("loadingdone", measure);
     };
-  }, [node, text]);
-  return [setNode, cut] as const;
+  }, [node, text, current]);
+  const [tipOpen, setTipOpen] = React.useState(false);
+  return { labelRef: setNode, cut, tipOpen, setTipOpen };
 };
 
 const RowContent = ({
@@ -273,7 +274,7 @@ const SidebarRow = ({
   const badged = rail && !back && hasContent(item.badge);
   const drillIn = !back && (item.drillIn || item.level !== undefined);
   const holdsCurrent = React.useContext(LevelTrail).includes(item.level ?? "") && !back;
-  const [labelRef, labelCut] = useLabelCut(item.label);
+  const label = useLabelCut(item.label, isCurrent);
   const shared = {
     className: cn(styles.row, back && styles.back),
     "data-sidebar-back": back || undefined,
@@ -302,7 +303,7 @@ const SidebarRow = ({
       child={child}
       trailing={drillIn && !rail ? drill : undefined}
       labelId={labelId}
-      labelRef={labelRef}
+      labelRef={label.labelRef}
       badgeId={badgeId}
     />
   );
@@ -326,19 +327,19 @@ const SidebarRow = ({
         {content}
       </button>
     );
-  return rail ? (
+  return (
     <Tooltip
-      content={railTip(name, back ? undefined : item.badge, drillIn ? ", opens section" : "")}
+      content={
+        rail
+          ? railTip(name, back ? undefined : item.badge, drillIn ? ", opens section" : "")
+          : item.label
+      }
       side="right"
+      open={(rail || label.cut) && label.tipOpen}
+      onOpenChange={label.setTipOpen}
     >
       {row}
     </Tooltip>
-  ) : labelCut ? (
-    <Tooltip content={item.label} side="right">
-      {row}
-    </Tooltip>
-  ) : (
-    row
   );
 };
 
@@ -360,7 +361,7 @@ const SidebarGroup = ({
   const labelId = React.useId();
   const badgeId = React.useId();
   const rollup = children.filter((childItem) => mayBeStatusBadge(childItem.badge));
-  const [labelRef, labelCut] = useLabelCut(item.label);
+  const label = useLabelCut(item.label);
   const nameIds = [
     labelId,
     ...(hasContent(item.badge) ? [badgeId] : []),
@@ -456,20 +457,21 @@ const SidebarGroup = ({
       <RowContent
         item={item}
         count={open ? undefined : total(children)}
-        labelRef={labelRef}
+        labelRef={label.labelRef}
         trailing={<Icon name="chev-right" size={14} className={styles.chevron} />}
       />
     </button>
   );
   return (
     <li>
-      {labelCut ? (
-        <Tooltip content={item.label} side="right">
-          {toggle}
-        </Tooltip>
-      ) : (
-        toggle
-      )}
+      <Tooltip
+        content={item.label}
+        side="right"
+        open={label.cut && label.tipOpen}
+        onOpenChange={label.setTipOpen}
+      >
+        {toggle}
+      </Tooltip>
       <AnimatedCollapse open={open}>
         <ul id={listId} className={styles.children}>
           {children.map((childItem) => (
