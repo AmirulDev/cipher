@@ -552,6 +552,10 @@
       {
         "title": "SQL Server dialect",
         "module": "code-editor/mssql"
+      },
+      {
+        "title": "Plain text, and unknown languages",
+        "module": "code-editor/plain-text"
       }
     ]
   },
@@ -860,6 +864,10 @@
       {
         "title": "Secondary summaries",
         "module": "detail-layout/secondary"
+      },
+      {
+        "title": "Without an aside",
+        "module": "detail-layout/no-aside"
       }
     ]
   },

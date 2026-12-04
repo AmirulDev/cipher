@@ -15,7 +15,7 @@ export type CodeEditorDialect =
   "postgres" | "cockroachdb" | "mysql" | "mssql" | "snowflake" | "clickhouse";
 
 export type CodeEditorLanguage =
-  "sql" | "markdown" | "yaml" | "json" | "shell" | "python" | "javascript" | "typescript";
+  "sql" | "markdown" | "yaml" | "json" | "shell" | "python" | "javascript" | "typescript" | "text";
 
 export type CodeEditorHandle = {
   focus: () => void;
@@ -27,6 +27,7 @@ export type CodeEditorProps = Omit<
 > & {
   value: string;
   onChange?: (value: string) => void;
+  /** text, like any language CodeEditor doesn't recognise, applies no highlighting. */
   language?: CodeEditorLanguage;
   /** With language sql, the engine whose keywords, types, quoting and comments are highlighted. */
   dialect?: CodeEditorDialect;
@@ -51,7 +52,10 @@ const lineFeeds = (text: string) => text.replace(/\r\n?/g, "\n");
 
 let editorModules: Promise<Loaded> | undefined;
 
-const languageLoaders: Record<Exclude<CodeEditorLanguage, "sql">, () => Promise<Extension>> = {
+const languageLoaders: Record<
+  Exclude<CodeEditorLanguage, "sql" | "text">,
+  () => Promise<Extension>
+> = {
   markdown: () => import("@codemirror/lang-markdown").then((module) => module.markdown()),
   yaml: () => import("@codemirror/lang-yaml").then((module) => module.yaml()),
   json: () => import("@codemirror/lang-json").then((module) => module.json()),
@@ -349,7 +353,8 @@ export function CodeEditor({
   }, []);
 
   React.useEffect(() => {
-    if (language === "sql") return undefined;
+    if (language === "sql" || language === "text" || !Object.hasOwn(languageLoaders, language))
+      return undefined;
     let current = true;
     let support = languageSupport.get(language);
     if (!support) {

@@ -49,4 +49,13 @@
     position: sticky;
     top: var(--cipher-detail-layout-offset);
   }
+  .columns[data-no-aside] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+    grid-template-rows: none;
+  }
+  .columns[data-no-aside] > .main,
+  .columns[data-no-aside] > .secondary {
+    grid-area: auto;
+  }
 }
