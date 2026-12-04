@@ -1380,6 +1380,10 @@
       {
         "title": "Editing, billing, lifecycle and scanning glyphs at 24 and 16",
         "module": "icon/operations"
+      },
+      {
+        "title": "Icon colors: ok-icon checks beside the kind glyphs",
+        "module": "icon/colors"
       }
     ]
   },

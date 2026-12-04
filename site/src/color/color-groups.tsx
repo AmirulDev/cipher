@@ -335,7 +335,7 @@ export const colorGroups: ColorGroup[] = [
     usage:
       "Each status has a ramp: the base for text and icons, deep for emphasis, bg for badges and alerts, wash for a quiet row, line for its border. Always pair the color with a word or icon.",
     sections: [
-      { title: "Success", tokens: ["ok", "ok-deep", "ok-bg", "ok-wash", "ok-line"] },
+      { title: "Success", tokens: ["ok", "ok-icon", "ok-deep", "ok-bg", "ok-wash", "ok-line"] },
       { title: "Warning", tokens: ["warn", "warn-deep", "warn-bg", "warn-wash", "warn-line"] },
       { title: "Danger", tokens: ["bad", "bad-deep", "bad-bg", "bad-wash", "bad-line", "bad-control", "bad-fill", "bad-hover", "action-danger-surface", "action-danger-hover"] },
       { title: "Info", tokens: ["info", "info-deep", "info-bg", "info-wash", "info-line"] }
