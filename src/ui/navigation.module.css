@@ -210,6 +210,8 @@ a.tabTrigger[href] {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+}
+.tabsList[data-width="content"][data-orientation="horizontal"] .tabClosable {
   max-width: min(320px, 85%);
 }
 .tabsList .tabClosable > [role="tab"] {

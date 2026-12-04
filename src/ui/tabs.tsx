@@ -89,16 +89,7 @@ function Tabs({
                   disabled={tab.disabled}
                   onClose={tab.onClose}
                 >
-                  {tab.onClose ? (
-                    <span
-                      className={styles.tabLabel}
-                      title={typeof tab.label === "string" ? tab.label : undefined}
-                    >
-                      {tab.label}
-                    </span>
-                  ) : (
-                    tab.label
-                  )}
+                  {tab.label}
                   {tab.count !== undefined && (
                     <Count tone={tab.countTone ?? "neutral"} className={styles.tabCount}>
                       {tab.count}
@@ -281,6 +272,7 @@ function TabsTrigger({
   onKeyDown,
   onBlur,
   onClose,
+  children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Trigger> & {
   /** Renders a close button beside the tab and closes it on Delete or Backspace while the tab has focus. */
@@ -294,6 +286,7 @@ function TabsTrigger({
   const [triggerId, setTriggerId] = React.useState<string>();
   const closeId = React.useId();
   const closable = Boolean(onClose);
+  const [onlyChild, ...otherChildren] = React.Children.toArray(children);
   React.useLayoutEffect(() => {
     if (closable) setTriggerId(trigger.current?.id);
   }, [closable, props.value]);
@@ -354,7 +347,20 @@ function TabsTrigger({
         setPointerFocus(false);
       }}
       {...props}
-    />
+    >
+      {closable ? (
+        <span
+          className={styles.tabLabel}
+          title={
+            typeof onlyChild === "string" && otherChildren.length === 0 ? onlyChild : undefined
+          }
+        >
+          {children}
+        </span>
+      ) : (
+        children
+      )}
+    </TabsPrimitive.Trigger>
   );
   if (!closable) return tab;
   return (

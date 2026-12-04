@@ -6,7 +6,7 @@ import { Tabs } from "@infisical/cipher/ui/tabs";
 
 type OpenTab = { value: string; label: string; content: string };
 
-function useOpenTabs(initial: OpenTab[]) {
+function useOpenTabs(initial: OpenTab[], reopen: OpenTab[]) {
   const [open, setOpen] = useState(initial);
   const [current, setCurrent] = useState(initial[0]?.value ?? "");
   const close = (value: string) => {
@@ -16,14 +16,22 @@ function useOpenTabs(initial: OpenTab[]) {
     if (value === current) setCurrent(rest[Math.min(index, rest.length - 1)]?.value ?? "");
   };
   const reset = () => {
-    setOpen(initial);
-    setCurrent(initial[0]?.value ?? "");
+    setOpen(reopen);
+    setCurrent(reopen[0]?.value ?? "");
   };
   return { open, current, setCurrent, close, reset };
 }
 
-function ClosableTabs({ label, initial }: { label: string; initial: OpenTab[] }) {
-  const { open, current, setCurrent, close, reset } = useOpenTabs(initial);
+function ClosableTabs({
+  label,
+  initial,
+  reopen = initial
+}: {
+  label: string;
+  initial: OpenTab[];
+  reopen?: OpenTab[];
+}) {
+  const { open, current, setCurrent, close, reset } = useOpenTabs(initial, reopen);
   if (open.length === 0)
     return (
       <EmptyState
@@ -98,7 +106,7 @@ export default function Example() {
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
-          <ClosableTabs label="No open queries" initial={[]} />
+          <ClosableTabs label="Reopened queries" initial={[]} reopen={queries} />
         </div>
         <figcaption className="text-muted-foreground text-xs">{"every tab closed"}</figcaption>
       </figure>
