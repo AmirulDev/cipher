@@ -552,6 +552,10 @@
       {
         "title": "SQL Server dialect",
         "module": "code-editor/mssql"
+      },
+      {
+        "title": "Plain text, and unknown languages",
+        "module": "code-editor/plain-text"
       }
     ]
   },
