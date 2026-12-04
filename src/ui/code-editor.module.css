@@ -65,3 +65,9 @@
 .invalid {
   color: var(--cipher-bad);
 }
+.emphasis {
+  font-style: italic;
+}
+.meta {
+  color: var(--cipher-muted);
+}

@@ -544,6 +544,14 @@
       {
         "title": "Long lines and many rows",
         "module": "code-editor/stress"
+      },
+      {
+        "title": "YAML and JSON with line numbers",
+        "module": "code-editor/files"
+      },
+      {
+        "title": "SQL Server dialect",
+        "module": "code-editor/mssql"
       }
     ]
   },
