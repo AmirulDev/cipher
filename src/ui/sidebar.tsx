@@ -178,7 +178,7 @@ const railTip = (
     `${label}${suffix}`
   );
 
-const useLabelCut = (text: string, current?: boolean) => {
+const useLabelCut = (text: string, current?: boolean, always = false) => {
   const [node, setNode] = React.useState<HTMLSpanElement | null>(null);
   const [cut, setCut] = React.useState(false);
   React.useEffect(() => {
@@ -194,7 +194,9 @@ const useLabelCut = (text: string, current?: boolean) => {
     };
   }, [node, text, current]);
   const [tipOpen, setTipOpen] = React.useState(false);
-  return { labelRef: setNode, cut, tipOpen, setTipOpen };
+  const allowed = always || cut;
+  React.useLayoutEffect(() => setTipOpen(false), [allowed]);
+  return { labelRef: setNode, open: allowed && tipOpen, onOpenChange: setTipOpen };
 };
 
 const RowContent = ({
@@ -274,7 +276,7 @@ const SidebarRow = ({
   const badged = rail && !back && hasContent(item.badge);
   const drillIn = !back && (item.drillIn || item.level !== undefined);
   const holdsCurrent = React.useContext(LevelTrail).includes(item.level ?? "") && !back;
-  const label = useLabelCut(item.label, isCurrent);
+  const label = useLabelCut(item.label, isCurrent, rail);
   const shared = {
     className: cn(styles.row, back && styles.back),
     "data-sidebar-back": back || undefined,
@@ -335,8 +337,8 @@ const SidebarRow = ({
           : item.label
       }
       side="right"
-      open={(rail || label.cut) && label.tipOpen}
-      onOpenChange={label.setTipOpen}
+      open={label.open}
+      onOpenChange={label.onOpenChange}
     >
       {row}
     </Tooltip>
@@ -467,8 +469,8 @@ const SidebarGroup = ({
       <Tooltip
         content={item.label}
         side="right"
-        open={label.cut && label.tipOpen}
-        onOpenChange={label.setTipOpen}
+        open={label.open}
+        onOpenChange={label.onOpenChange}
       >
         {toggle}
       </Tooltip>
