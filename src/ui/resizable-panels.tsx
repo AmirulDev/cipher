@@ -44,20 +44,28 @@ function ResizablePanels({
     defaultValue: defaultSize,
     onChange: onSizeChange
   });
-  const [isResizing, setIsResizing] = React.useState(false);
+  const [activePointer, setActivePointer] = React.useState<number | null>(null);
   const panelsRef = React.useRef<HTMLDivElement>(null);
   const startId = React.useId();
   const min = minSizes[0];
   const max = 100 - minSizes[1];
   const horizontal = direction === "horizontal";
-  const resize = (next: number) => setCurrent(Math.min(max, Math.max(min, next)));
-  const value = Math.round(current);
+  const clamp = (next: number) => Math.min(max, Math.max(min, next));
+  const effective = clamp(current);
+  const resize = (next: number) => setCurrent(clamp(next));
+  const value = Math.round(effective);
+  const isRtl = () =>
+    !!panelsRef.current && getComputedStyle(panelsRef.current).direction === "rtl";
 
   const resizeFromPointer = (event: React.PointerEvent) => {
     const bounds = panelsRef.current?.getBoundingClientRect();
     if (!bounds) return;
     const length = horizontal ? bounds.width : bounds.height;
-    const offset = horizontal ? event.clientX - bounds.left : event.clientY - bounds.top;
+    const offset = !horizontal
+      ? event.clientY - bounds.top
+      : isRtl()
+        ? bounds.right - event.clientX
+        : event.clientX - bounds.left;
     if (length > 0) resize((offset / length) * 100);
   };
 
@@ -67,10 +75,14 @@ function ResizablePanels({
       data-slot="resizable-panels"
       data-direction={direction}
       className={cn(styles.root, className)}
-      style={{ ...style, "--cipher-resizable-size": `${current}%` } as React.CSSProperties}
+      style={{ ...style, "--cipher-resizable-size": `${effective}%` } as React.CSSProperties}
       {...props}
     >
-      <div ref={panelsRef} className={styles.panels} data-resizing={isResizing || undefined}>
+      <div
+        ref={panelsRef}
+        className={styles.panels}
+        data-resizing={activePointer !== null || undefined}
+      >
         <div id={startId} data-slot="resizable-panels-start" className={styles.start}>
           {start}
         </div>
@@ -86,26 +98,34 @@ function ResizablePanels({
           aria-valuenow={value}
           className={styles.separator}
           onPointerDown={(event) => {
-            if (event.button !== 0) return;
+            if (event.button !== 0 || activePointer !== null) return;
             event.preventDefault();
             event.currentTarget.setPointerCapture(event.pointerId);
-            setIsResizing(true);
+            setActivePointer(event.pointerId);
           }}
           onPointerMove={(event) => {
-            if (isResizing) resizeFromPointer(event);
+            if (event.pointerId === activePointer) resizeFromPointer(event);
           }}
           onPointerUp={(event) => {
+            if (event.pointerId !== activePointer) return;
             if (event.currentTarget.hasPointerCapture(event.pointerId))
               event.currentTarget.releasePointerCapture(event.pointerId);
-            setIsResizing(false);
+            setActivePointer(null);
           }}
-          onPointerCancel={() => setIsResizing(false)}
+          onPointerCancel={(event) => {
+            if (event.pointerId === activePointer) setActivePointer(null);
+          }}
           onDoubleClick={() => resize(defaultSize)}
           onKeyDown={(event) => {
-            const keys: Record<string, number> = horizontal
-              ? { ArrowLeft: current - KEYBOARD_STEP, ArrowRight: current + KEYBOARD_STEP }
-              : { ArrowUp: current - KEYBOARD_STEP, ArrowDown: current + KEYBOARD_STEP };
-            const next = { ...keys, Home: min, End: max }[event.key];
+            const grow = horizontal ? (isRtl() ? "ArrowLeft" : "ArrowRight") : "ArrowDown";
+            const shrink = horizontal ? (isRtl() ? "ArrowRight" : "ArrowLeft") : "ArrowUp";
+            const keys: Record<string, number> = {
+              [shrink]: effective - KEYBOARD_STEP,
+              [grow]: effective + KEYBOARD_STEP,
+              Home: min,
+              End: max
+            };
+            const next = keys[event.key];
             if (next === undefined) return;
             event.preventDefault();
             resize(next);
