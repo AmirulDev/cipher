@@ -380,6 +380,7 @@ export function FileTree({
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? `${uid}-${node.id}-error` : undefined}
                   className={styles.treeRename}
+                  data-cipher-escape-owner=""
                   ref={(input: HTMLInputElement | null) => {
                     if (!input || input.dataset.ready) return;
                     input.dataset.ready = "true";
