@@ -142,6 +142,14 @@ export default function Example() {
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
+          <ClosableTabs label="Single open query" initial={queries.slice(0, 1)} reopen={queries} />
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"a single tab keeps its full name"}
+        </figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-stretch gap-3">
           <ClosableTabs label="Open long queries" initial={longQueries} />
         </div>
         <figcaption className="text-muted-foreground text-xs">
