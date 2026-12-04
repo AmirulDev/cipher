@@ -227,6 +227,11 @@ function Field({
       {error ? <span>{error}</span> : description}
     </p>
   );
+  const actionSlot = actions && (
+    <FieldControlContext value={{}}>
+      <span className={helperStyles.legendActions}>{actions}</span>
+    </FieldControlContext>
+  );
   return (
     <FieldControlContext value={controlAttributes}>
       <FieldEditProvider value={clearFormError}>
@@ -258,7 +263,7 @@ function Field({
                     {optional && " (optional)"}
                   </span>
                   {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
-                  {actions && <span className={helperStyles.legendActions}>{actions}</span>}
+                  {actionSlot}
                 </legend>
                 <div className={helperStyles.fieldControl}>{control}</div>
                 {note}
@@ -272,7 +277,7 @@ function Field({
                       {optional && " (optional)"}
                     </FieldLabel>
                     {typeof help === "string" ? <FieldHelp>{help}</FieldHelp> : help}
-                    {actions && <span className={helperStyles.legendActions}>{actions}</span>}
+                    {actionSlot}
                   </div>
                 </div>
                 <div className={helperStyles.fieldControl}>
