@@ -73,3 +73,28 @@
 :has(> .halftone) {
   isolation: isolate;
 }
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  pointer-events: none;
+  opacity: var(--cipher-halftone-peak);
+  color: var(--cipher-hue-tint);
+}
+.fill svg {
+  display: block;
+  fill: currentColor;
+}
+.fill[data-tone="ok"] {
+  color: var(--cipher-ok-icon);
+}
+.fill[data-tone="warn"] {
+  color: var(--cipher-warn);
+}
+.fill[data-tone="bad"] {
+  color: var(--cipher-bad);
+}
+.fill[data-tone="neutral"] {
+  color: var(--cipher-muted);
+}

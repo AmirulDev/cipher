@@ -88,6 +88,54 @@ const perlin = (seed: string | number) => {
   };
 };
 
+type DitherCell = { x: number; y: number; falloff: number; jitter?: number; phase?: number };
+
+const ditherPaths = (
+  columns: number,
+  rows: number,
+  {
+    density,
+    gamma,
+    cell,
+    sample,
+  }: {
+    density: number;
+    gamma: number;
+    cell: number;
+    sample: (column: number, row: number) => DitherCell;
+  },
+) => {
+  const steps = new Map<
+    string,
+    { opacity: number; phase: number; d: string[] }
+  >();
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const { x, y, falloff, jitter = 0, phase = 0 } = sample(column, row);
+      const threshold = Math.min(
+        63.5 / 64,
+        Math.max(0.5 / 64, thresholds[row % 8][column % 8] + jitter),
+      );
+      if (density * falloff ** gamma <= threshold) continue;
+      const step = Math.round(falloff * alphaSteps);
+      if (!step) continue;
+      const key = `${step}-${phase}`;
+      const path = steps.get(key) ?? {
+        opacity: step / alphaSteps,
+        phase,
+        d: [],
+      };
+      path.d.push(`M${x} ${y}h${cell}v${cell}h-${cell}z`);
+      steps.set(key, path);
+    }
+  }
+  return [...steps].map(([key, path]) => ({
+    ...path,
+    key,
+    d: path.d.join(""),
+  }));
+};
+
 const cellPaths = (
   width: number,
   height: number,
@@ -117,50 +165,29 @@ const cellPaths = (
   const rows = Math.ceil(Math.min(height, reachY) / cell);
   const fromRight = anchor.endsWith("right");
   const fromBottom = anchor.startsWith("bottom");
-  const steps = new Map<
-    string,
-    { opacity: number; phase: number; d: string[] }
-  >();
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
+  return ditherPaths(columns, rows, {
+    density,
+    gamma,
+    cell,
+    sample: (column, row) => {
       const warp = noise ? 0.3 * noise(column / 5, row / 5) : 0;
-      const jitter = noise
-        ? 0.25 * noise(column / 2 + 31.7, row / 2 + 17.3)
-        : 0;
       const distance =
         Math.hypot(
           ((column + 0.5) * cell) / reachX,
           ((row + 0.5) * cell) / reachY,
         ) + warp;
-      const falloff = Math.min(1, Math.max(0, 1 - distance));
-      const threshold = Math.min(
-        63.5 / 64,
-        Math.max(0.5 / 64, thresholds[row % 8][column % 8] + jitter),
-      );
-      if (density * falloff ** gamma <= threshold) continue;
-      const step = Math.round(falloff * alphaSteps);
-      if (!step) continue;
-      const x = fromRight ? width - (column + 1) * cell : column * cell;
-      const y = fromBottom ? height - (row + 1) * cell : row * cell;
       const wave =
         (column + row) / 3 +
         (noise ? 2 * noise(column / 4 + 7.1, row / 4 + 3.9) : 0);
-      const phase = ((Math.floor(wave) % phases) + phases) % phases;
-      const key = `${step}-${phase}`;
-      const path = steps.get(key) ?? {
-        opacity: step / alphaSteps,
-        phase,
-        d: [],
+      return {
+        x: fromRight ? width - (column + 1) * cell : column * cell,
+        y: fromBottom ? height - (row + 1) * cell : row * cell,
+        falloff: Math.min(1, Math.max(0, 1 - distance)),
+        jitter: noise ? 0.25 * noise(column / 2 + 31.7, row / 2 + 17.3) : 0,
+        phase: ((Math.floor(wave) % phases) + phases) % phases,
       };
-      path.d.push(`M${x} ${y}h${cell}v${cell}h-${cell}z`);
-      steps.set(key, path);
-    }
-  }
-  return [...steps].map(([key, path]) => ({
-    ...path,
-    key,
-    d: path.d.join(""),
-  }));
+    },
+  });
 };
 
 const wholeCells = (pixels: number | undefined, cell: number) =>
@@ -346,3 +373,141 @@ export function Halftone({
   );
 }
 Halftone.displayName = "Halftone";
+
+export type HalftoneFillProps = Omit<
+  React.ComponentPropsWithoutRef<"span">,
+  "children"
+> & {
+  /** The shape to fill, as SVG path data in viewBox coordinates. */
+  d: string;
+  /** The coordinate space of d, as in SVG, such as "0 0 100 40". It stretches to the fill's box; the cells stay square at the halftone cell size. */
+  viewBox: string;
+  /** The direction the cells thin out in, across the shape from its dense edge to the opposite one. down thins toward the bottom edge, as under a chart line. */
+  fade?: "down" | "up" | "left" | "right";
+  tone?: "hue" | "ok" | "warn" | "bad" | "neutral";
+};
+
+/** Ordered-dither fill inside a shape. It takes the size of its container and stretches the shape to that box. A cell is drawn whole when its center falls inside the shape, so every cell stays square, and cells thin out along one direction. Static and decorative. */
+export function HalftoneFill({
+  d,
+  viewBox,
+  fade = "down",
+  tone = "hue",
+  className,
+  ref,
+  ...props
+}: HalftoneFillProps & { ref?: React.Ref<HTMLSpanElement> }) {
+  const scheme = useScheme();
+  const own = React.useRef<HTMLSpanElement>(null);
+  const shapeRef = React.useRef<SVGPathElement>(null);
+  const [box, setBox] = React.useState<{
+    width: number;
+    height: number;
+    gamma: number;
+    cell: number;
+  }>();
+  React.useImperativeHandle(ref, () => own.current as HTMLSpanElement);
+  React.useLayoutEffect(() => {
+    const element = own.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const next = {
+        width: element.clientWidth,
+        height: element.clientHeight,
+        gamma: readNumber(element, "--cipher-halftone-gamma", 1),
+        cell: Math.max(1, readNumber(element, "--cipher-size-halftone-cell", 8)),
+      };
+      setBox((previous) =>
+        previous &&
+        (Object.keys(next) as (keyof typeof next)[]).every(
+          (key) => previous[key] === next[key],
+        )
+          ? previous
+          : next,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [scheme]);
+  const [minX = 0, minY = 0, spanX = 1, spanY = 1] = viewBox
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  const vertical = fade === "down" || fade === "up";
+  const fromEnd = fade === "up" || fade === "left";
+  const [paths, setPaths] = React.useState<ReturnType<typeof ditherPaths>>();
+  React.useLayoutEffect(() => {
+    const shape = shapeRef.current;
+    if (!box?.width || !box.height || !shape || spanX <= 0 || spanY <= 0) {
+      setPaths(undefined);
+      return;
+    }
+    const { width, height, cell, gamma } = box;
+    const scaleX = spanX / width;
+    const scaleY = spanY / height;
+    const rect = shape.getBBox();
+    const start = vertical
+      ? (rect.y - minY) / scaleY
+      : (rect.x - minX) / scaleX;
+    const extent = Math.max(
+      cell,
+      vertical ? rect.height / scaleY : rect.width / scaleX,
+    );
+    const point = new DOMPoint();
+    setPaths(
+      ditherPaths(Math.ceil(width / cell), Math.ceil(height / cell), {
+        density: 1,
+        gamma,
+        cell,
+        sample: (column, row) => {
+          const x =
+            !vertical && fromEnd ? width - (column + 1) * cell : column * cell;
+          const y =
+            vertical && fromEnd ? height - (row + 1) * cell : row * cell;
+          point.x = minX + (x + cell / 2) * scaleX;
+          point.y = minY + (y + cell / 2) * scaleY;
+          if (!shape.isPointInFill(point)) return { x, y, falloff: 0 };
+          const center = (vertical ? y : x) + cell / 2;
+          const travel = fromEnd
+            ? start + extent - center
+            : center - start;
+          return {
+            x,
+            y,
+            falloff: Math.min(1, Math.max(0, 1 - travel / extent)),
+          };
+        },
+      }),
+    );
+  }, [box, d, vertical, fromEnd, minX, minY, spanX, spanY]);
+  return (
+    <span
+      ref={own}
+      aria-hidden="true"
+      data-slot="halftone-fill"
+      data-tone={tone}
+      className={cn(styles.fill, className)}
+      {...props}
+    >
+      {box && (
+        <svg
+          width={box.width}
+          height={box.height}
+          shapeRendering="crispEdges"
+          focusable="false"
+        >
+          <defs>
+            <path ref={shapeRef} d={d} />
+          </defs>
+          {paths?.map((path) => (
+            <path key={path.key} d={path.d} fillOpacity={path.opacity} />
+          ))}
+        </svg>
+      )}
+    </span>
+  );
+}
+HalftoneFill.displayName = "HalftoneFill";
