@@ -17,6 +17,7 @@ const trendIcon = {
 } as const;
 const trendTone = { up: "ok", down: "bad", flat: "neutral" } as const;
 const chartHeight = { sm: 92, md: 168 } as const;
+const fullNumber = new Intl.NumberFormat(undefined, { maximumFractionDigits: 20 });
 const compactNumber = new Intl.NumberFormat(undefined, {
   notation: "compact",
   maximumFractionDigits: 1
@@ -88,7 +89,7 @@ export function StatCard({
   let shown = value;
   let full: string | undefined;
   if (typeof value === "number") {
-    full = value.toLocaleString();
+    full = fullNumber.format(value);
     shown = format === "compact" ? compactNumber.format(value) : full;
   }
   const abbreviated = full !== undefined && shown !== full;
