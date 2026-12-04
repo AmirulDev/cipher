@@ -44,7 +44,6 @@ export type DistributionChartProps = Omit<React.ComponentProps<"div">, "children
 };
 
 const SIZE = 128;
-const OTHER = "__other";
 
 const fullNumber = new Intl.NumberFormat();
 const compactNumber = new Intl.NumberFormat(undefined, {
@@ -102,12 +101,16 @@ export function DistributionChart({
   const rows = [
     ...shown.map((item, index) => ({
       ...item,
+      key: `item:${item.id}`,
+      other: false,
       color: item.color ?? chartSeries[index % chartSeries.length]
     })),
     ...(rest.length
       ? [
           {
-            id: OTHER,
+            id: "other",
+            key: "other",
+            other: true,
             label: `${otherLabel} (${rest.length})`,
             value: rest.reduce((sum, item) => sum + item.value, 0),
             color: `url(#${patternId})`,
@@ -159,7 +162,7 @@ export function DistributionChart({
               {isEmpty ? (
                 <Cell fill="var(--cipher-line-soft)" />
               ) : (
-                rows.map((row) => <Cell key={row.id} fill={row.color} />)
+                rows.map((row) => <Cell key={row.key} fill={row.color} />)
               )}
             </Pie>
           </PieChart>
@@ -177,14 +180,14 @@ export function DistributionChart({
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.key}>
                   <TableCell className={styles.labelCell}>
                     <span className={styles.name}>
                       <span
                         aria-hidden="true"
                         className={styles.swatch}
-                        data-other={row.id === OTHER || undefined}
-                        style={row.id === OTHER ? undefined : { background: row.color }}
+                        data-other={row.other || undefined}
+                        style={row.other ? undefined : { background: row.color }}
                       />
                       {row.link ? (
                         <RowLink link={row.link} chevron={false} title={row.label}>
@@ -193,9 +196,7 @@ export function DistributionChart({
                       ) : (
                         <span
                           className={styles.text}
-                          title={
-                            row.id === OTHER ? rest.map((item) => item.label).join(", ") : row.label
-                          }
+                          title={row.other ? rest.map((item) => item.label).join(", ") : row.label}
                         >
                           {row.label}
                         </span>
