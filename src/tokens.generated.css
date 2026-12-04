@@ -234,6 +234,7 @@
   --cipher-kind-rotation: var(--cipher-info);
   --cipher-kind-honey-token: #98397e;
   --cipher-kind-proxy: #5e4da1;
+  --cipher-ok-icon: var(--cipher-ok);
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
@@ -494,6 +495,7 @@
   --cipher-kind-rotation: var(--cipher-info);
   --cipher-kind-honey-token: #e79bce;
   --cipher-kind-proxy: #b6aeee;
+  --cipher-ok-icon: #69d98d;
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
