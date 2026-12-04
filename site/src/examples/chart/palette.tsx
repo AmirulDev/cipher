@@ -2,7 +2,7 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "rec
 
 import * as UI from "@infisical/cipher/ui/chart";
 
-const counts = [24, 19, 15, 12, 9, 6];
+const counts = [24, 21, 18, 15, 12, 9, 6, 4];
 const data = UI.chartSeries.map((color, index) => ({
   series: `chart-${index + 1}`,
   count: counts[index],
@@ -47,12 +47,12 @@ export default function Example() {
           </BarChart>
         </UI.ChartContainer>
         <p className="text-sm">
-          Synthetic certificate counts by issuer: chart-1 24, chart-2 19, chart-3 15, chart-4 12,
-          chart-5 9, chart-6 6.
+          Synthetic certificate counts by issuer: chart-1 24, chart-2 21, chart-3 18, chart-4 15,
+          chart-5 12, chart-6 9, chart-7 6, chart-8 4.
         </p>
       </div>
       <figcaption className="text-muted-foreground text-xs">
-        {"chart-1 to chart-6 in series order"}
+        {"chart-1 to chart-8 in series order"}
       </figcaption>
     </figure>
   );

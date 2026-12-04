@@ -438,7 +438,7 @@
         "module": "chart/states"
       },
       {
-        "title": "Six-series palette",
+        "title": "Eight-series palette",
         "module": "chart/palette"
       },
       {
