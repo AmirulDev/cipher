@@ -348,6 +348,7 @@ function TabsTrigger({
       onKeyDown={(event) => event.stopPropagation()}
       onClick={(event) => {
         event.stopPropagation();
+        event.preventDefault();
         close();
       }}
     >
@@ -397,7 +398,9 @@ function TabsTrigger({
       }}
       onAuxClick={(event) => {
         onAuxClick?.(event);
-        if (closable && event.button === 1 && !event.defaultPrevented) close();
+        if (!closable || event.button !== 1 || event.defaultPrevented) return;
+        event.preventDefault();
+        close();
       }}
       {...props}
     >
