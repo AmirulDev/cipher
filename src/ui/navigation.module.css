@@ -224,6 +224,9 @@ a.tabTrigger[href] {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.tabClosable .tabCount[data-slot="count"] {
+  flex: none;
+}
 .tabClose {
   position: relative;
   z-index: 2;

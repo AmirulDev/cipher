@@ -4,7 +4,13 @@ import { Button } from "@infisical/cipher/ui/button";
 import { EmptyState } from "@infisical/cipher/ui/empty";
 import { Tabs } from "@infisical/cipher/ui/tabs";
 
-type OpenTab = { value: string; label: string; content: string };
+type OpenTab = {
+  value: string;
+  label: string;
+  content: string;
+  count?: number;
+  countTone?: "neutral" | "warn" | "bad";
+};
 
 function useOpenTabs(initial: OpenTab[], reopen: OpenTab[]) {
   const [open, setOpen] = useState(initial);
@@ -80,6 +86,8 @@ const longQueries: OpenTab[] = [
   {
     value: "syncs",
     label: "secret-syncs-with-repeated-destination-errors.sql",
+    count: 3,
+    countTone: "bad",
     content: "Syncs that failed three times in a row."
   },
   { value: "scratch", label: "scratch.sql", content: "Untitled query." }

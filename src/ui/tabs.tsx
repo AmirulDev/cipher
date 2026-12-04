@@ -264,6 +264,30 @@ function TabsList({
 }
 TabsList.displayName = "TabsList";
 
+function truncateText(children: React.ReactNode) {
+  const parts: React.ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (!text) return;
+    parts.push(
+      <span key={`label-${parts.length}`} className={styles.tabLabel} title={text}>
+        {text}
+      </span>
+    );
+    text = "";
+  };
+  for (const child of React.Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") {
+      text += child;
+      continue;
+    }
+    flush();
+    parts.push(child);
+  }
+  flush();
+  return parts;
+}
+
 function TabsTrigger({
   className,
   ref,
@@ -286,7 +310,6 @@ function TabsTrigger({
   const [triggerId, setTriggerId] = React.useState<string>();
   const closeId = React.useId();
   const closable = Boolean(onClose);
-  const [onlyChild, ...otherChildren] = React.Children.toArray(children);
   React.useLayoutEffect(() => {
     if (closable) setTriggerId(trigger.current?.id);
   }, [closable, props.value]);
@@ -348,18 +371,7 @@ function TabsTrigger({
       }}
       {...props}
     >
-      {closable ? (
-        <span
-          className={styles.tabLabel}
-          title={
-            typeof onlyChild === "string" && otherChildren.length === 0 ? onlyChild : undefined
-          }
-        >
-          {children}
-        </span>
-      ) : (
-        children
-      )}
+      {closable ? truncateText(children) : children}
     </TabsPrimitive.Trigger>
   );
   if (!closable) return tab;
