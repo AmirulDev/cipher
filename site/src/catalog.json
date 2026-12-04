@@ -2700,6 +2700,10 @@
       {
         "title": "Overflow",
         "module": "tabs/overflow"
+      },
+      {
+        "title": "Closable",
+        "module": "tabs/closable"
       }
     ]
   },

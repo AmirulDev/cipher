@@ -206,3 +206,42 @@ a.tabTrigger[href] {
   width: 100%;
   justify-content: flex-start;
 }
+.tabsList[data-width="content"][data-orientation="horizontal"] .tabTrigger[data-closable] {
+  max-width: min(320px, 85%);
+}
+.tabTrigger[data-closable] {
+  min-width: 0;
+  padding-inline-end: var(--cipher-space-4);
+}
+.tabLabel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tabTrigger[data-closable] .tabCount[data-slot="count"] {
+  flex: none;
+}
+.tabClose {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--cipher-size-control-xs);
+  height: var(--cipher-size-control-xs);
+  color: var(--cipher-muted);
+  transition-property: color, background-color;
+  transition-duration: var(--cipher-duration-fast);
+  transition-timing-function: var(--cipher-ease-standard);
+}
+.tabClose:hover {
+  background: var(--cipher-hover);
+  color: var(--cipher-ink);
+}
+.tabsList[data-orientation="vertical"] .tabClose {
+  margin-inline-start: auto;
+}
+.tabTrigger .tabClose svg {
+  width: var(--cipher-size-icon-xs);
+  height: var(--cipher-size-icon-xs);
+}
