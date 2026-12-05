@@ -721,7 +721,9 @@
   [data-slot="sheet-header"][data-tabs]:not([data-sections] *) {
   padding-bottom: 0;
 }
-.cipher [data-slot="sheet-content"]:not([data-sections]) [data-slot="sheet-footer"]:not([data-sections] *) {
+.cipher
+  [data-slot="sheet-content"]:not([data-sections])
+  [data-slot="sheet-footer"]:not([data-sections] *) {
   border-top: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 /* A form around the sections owns its footer submit; it draws no box, so the pinned layout is the same. */
