@@ -330,15 +330,17 @@ export const MultiStep = ({
     setFieldErrors(waiting ?? noErrors);
     if (waiting) refocus.current = true;
   }, [current]);
-  React.useEffect(() => {
-    if (!isOpen) routed.current.clear();
-  }, [isOpen]);
   const reset = () => {
     routed.current.clear();
     setError(undefined);
     setFieldErrors(noErrors);
     if (current !== defaultStep) setCurrent(defaultStep);
   };
+  const wasOpen = React.useRef(isOpen);
+  React.useEffect(() => {
+    if (wasOpen.current && !isOpen) reset();
+    wasOpen.current = isOpen;
+  });
   const view = useSheetView();
   React.useEffect(() => {
     if (variant !== "view" || !view || !busy) return undefined;
@@ -353,7 +355,7 @@ export const MultiStep = ({
     if (!next) {
       if (busy) return;
       onCancel?.();
-      reset();
+      if (variant === "page") reset();
     }
     setOpen(next);
   };
