@@ -1900,6 +1900,10 @@
       {
         "title": "Sheet aside: the record the flow acts on, beside the steps",
         "module": "multi-step/sheet-aside"
+      },
+      {
+        "title": "A step that fills the sheet's height",
+        "module": "multi-step/fill"
       }
     ]
   },
