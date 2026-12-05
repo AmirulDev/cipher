@@ -355,6 +355,7 @@ export const MultiStep = ({
     if (!next) {
       if (busy) return;
       onCancel?.();
+      if (variant === "page") reset();
     }
     setOpen(next);
   };
