@@ -709,11 +709,10 @@
   border-top: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 /* A header or footer rendered by a child component outside SheetSections is not a direct child, so
-   the content is not split into sections; it still gets the rules the head and foot would draw. A
-   header with tabs ends on the tab track's own rule instead. */
+   the content is not split into sections; it still gets the rules the head and foot would draw. */
 .cipher
   [data-slot="sheet-content"]:not([data-sections])
-  [data-slot="sheet-header"]:not([data-tabs], [data-sections] *) {
+  [data-slot="sheet-header"]:not([data-sections] *) {
   border-bottom: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 .cipher
