@@ -13,11 +13,12 @@
   max-height: var(--cipher-size-icon);
 }
 .count {
-  font-family: var(--cipher-type-mono-sm-font-family);
-  font-size: var(--cipher-type-mono-sm-font-size);
-  line-height: var(--cipher-type-mono-sm-line-height);
-  font-weight: var(--cipher-type-mono-sm-font-weight);
-  letter-spacing: var(--cipher-type-mono-sm-letter-spacing);
+  font-family: var(--cipher-type-caption-font-family);
+  font-size: var(--cipher-type-caption-font-size);
+  line-height: var(--cipher-type-caption-line-height);
+  font-weight: var(--cipher-type-caption-font-weight);
+  letter-spacing: var(--cipher-type-caption-letter-spacing);
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   min-width: var(--cipher-size-count);
   height: var(--cipher-size-count);
