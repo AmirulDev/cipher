@@ -1,0 +1,85 @@
+import { useState } from "react";
+
+import { hueScope } from "@infisical/cipher/lib/hue";
+import { Badge } from "@infisical/cipher/ui/badge";
+import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
+
+const sections: SidebarProps["sections"] = [
+  {
+    items: [
+      { id: "home", label: "Home", icon: "home" },
+      { id: "integrations", label: "Integrations", icon: "link" }
+    ]
+  },
+  {
+    label: "Products",
+    items: [
+      {
+        id: "secrets",
+        label: "Secrets Management",
+        icon: "key",
+        children: [
+          { id: "secrets-projects", label: "Projects" },
+          { id: "secrets-insights", label: "Insights" },
+          { id: "secrets-sharing", label: "Secret sharing" }
+        ]
+      },
+      { id: "certificates", label: "Certificates (PKI)", icon: "cert" },
+      {
+        id: "agent-vault",
+        label: "Agent Vault",
+        icon: "agent",
+        badge: (
+          <Badge size="sm" tone="soft" collapse>
+            Preview
+          </Badge>
+        )
+      }
+    ]
+  },
+  {
+    label: "Administration",
+    items: [
+      { id: "audit", label: "Audit logs", icon: "history" },
+      { id: "settings", label: "Settings", icon: "settings" }
+    ]
+  }
+];
+
+const Shell = ({ defaultCollapsed }: { defaultCollapsed?: boolean }) => {
+  const [current, setCurrent] = useState("secrets-insights");
+  return (
+    <Sidebar
+      sections={sections}
+      current={current}
+      onNavigate={(item) => setCurrent(item.id)}
+      defaultCollapsed={defaultCollapsed}
+    />
+  );
+};
+
+export default function Example() {
+  return (
+    <div
+      {...hueScope(95, "pop")}
+      className="grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] items-start gap-x-6 gap-y-8"
+    >
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
+          <Shell />
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"Expanded: hover previews the current row at half strength"}
+        </figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+        <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
+          <Shell defaultCollapsed />
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"Rail: the group holding the current page, and its flyout"}
+        </figcaption>
+      </figure>
+    </div>
+  );
+}

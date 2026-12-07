@@ -2412,6 +2412,10 @@
       {
         "title": "Long names",
         "module": "sidebar/long-names"
+      },
+      {
+        "title": "Current and hover in a hue scope",
+        "module": "sidebar/hue"
       }
     ]
   },

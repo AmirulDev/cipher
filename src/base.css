@@ -334,10 +334,10 @@
   background-color: var(--cipher-action-danger-surface);
 }
 .cipher [data-slot="sidebar"] [data-slot="list-highlight"][data-slot] {
-  background-color: var(--cipher-sidebar-current);
+  background: var(--cipher-sidebar-current-highlight);
 }
 .cipher [data-slot="sidebar"] [data-slot="list-highlight"][data-thumb="hover"] {
-  background-color: var(--cipher-sidebar-hover);
+  background: var(--cipher-sidebar-hover-highlight);
 }
 .cipher
   [data-list-highlight][data-list-highlight]
@@ -922,6 +922,21 @@ html[data-cipher-modal="gutter"] {
   --cipher-hue-tint: oklch(var(--cipher-hue-pop-tint) var(--cipher-hue));
   --cipher-hue-soft: oklch(var(--cipher-hue-pop-soft) var(--cipher-hue));
   --cipher-hue-fill: oklch(var(--cipher-hue-pop-fill) var(--cipher-hue));
+}
+/* The sidebar's current and hover rows: hue-icon fading out by 80% of the row, so they follow the
+   scope's hue (and the text color outside one). Hover is the same shape at half strength. */
+.cipher,
+.cipher [data-hue] {
+  --cipher-sidebar-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 24%, transparent),
+    transparent 80%
+  );
+  --cipher-sidebar-hover-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
+    transparent 80%
+  );
 }
 
 .cipher [data-slot="card"]:is(:hover, :focus-within) [data-icon-motion="draw"] > * {

@@ -399,7 +399,12 @@ const SidebarGroup = ({
             </button>
           </DropdownMenuTrigger>
         </Tooltip>
-        <DropdownMenuContent side="right" align="start">
+        <DropdownMenuContent
+          side="right"
+          align="start"
+          className={styles.flyout}
+          data-list-highlight-current="keep"
+        >
           <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
           {children.map((childItem) => (
             <DropdownMenuItem
@@ -893,6 +898,7 @@ const SidebarView = ({
     return (
       <aside
         data-slot="sidebar"
+        data-list-highlight-current="keep"
         data-collapsed={rail || undefined}
         data-sheet={inSheet || undefined}
         data-edge={edge || undefined}
