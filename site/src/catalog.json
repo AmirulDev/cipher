@@ -444,6 +444,10 @@
       {
         "title": "Height and aspect",
         "module": "chart/sizes"
+      },
+      {
+        "title": "Tooltip with a long series label and a large value",
+        "module": "chart/tooltip-long-label"
       }
     ]
   },
