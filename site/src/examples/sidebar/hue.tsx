@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { hueScope } from "@infisical/cipher/lib/hue";
+import { HuePortal } from "@infisical/cipher/scope";
 import { Badge } from "@infisical/cipher/ui/badge";
 import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
 
@@ -46,6 +47,8 @@ const sections: SidebarProps["sections"] = [
   }
 ];
 
+const HUE = 95;
+
 const Shell = ({ defaultCollapsed }: { defaultCollapsed?: boolean }) => {
   const [current, setCurrent] = useState("secrets-insights");
   return (
@@ -60,26 +63,28 @@ const Shell = ({ defaultCollapsed }: { defaultCollapsed?: boolean }) => {
 
 export default function Example() {
   return (
-    <div
-      {...hueScope(95, "pop")}
-      className="grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] items-start gap-x-6 gap-y-8"
-    >
-      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
-        <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
-          <Shell />
-        </div>
-        <figcaption className="text-muted-foreground text-xs">
-          {"Expanded: hover previews the current row at half strength"}
-        </figcaption>
-      </figure>
-      <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
-        <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
-          <Shell defaultCollapsed />
-        </div>
-        <figcaption className="text-muted-foreground text-xs">
-          {"Rail: the group holding the current page, and its flyout"}
-        </figcaption>
-      </figure>
-    </div>
+    <HuePortal hue={HUE} level="pop">
+      <div
+        {...hueScope(HUE, "pop")}
+        className="grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] items-start gap-x-6 gap-y-8"
+      >
+        <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+          <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
+            <Shell />
+          </div>
+          <figcaption className="text-muted-foreground text-xs">
+            {"Expanded: hover previews the current row at half strength"}
+          </figcaption>
+        </figure>
+        <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+          <div className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
+            <Shell defaultCollapsed />
+          </div>
+          <figcaption className="text-muted-foreground text-xs">
+            {"Rail: the group holding the current page, and its flyout"}
+          </figcaption>
+        </figure>
+      </div>
+    </HuePortal>
   );
 }
