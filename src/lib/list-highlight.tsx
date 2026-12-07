@@ -11,6 +11,7 @@ const SHOWN_ACTIVE = `[data-highlight-default]:is(${ACTIVE}), [data-list-item]:f
 const CURRENT =
   '[data-current], [aria-current="page"], [role="option"][data-state="checked"], [role="menuitemradio"][aria-checked="true"]';
 const HOLDS = "[data-holds-current]";
+const KEEP_CURRENT = '[data-list-highlight-current="keep"]';
 const EXPANDED = '[aria-haspopup]:is([aria-expanded="true"], [data-state="open"])';
 const DANGER = '[data-danger], [data-variant="destructive"]';
 const KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"];
@@ -72,10 +73,12 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * flyout or submenu is open (aria-haspopup with aria-expanded="true" or data-state="open"; a
  * wrapping Tooltip overwrites data-state, so aria-expanded is the reliable signal) pins the hover
  * thumb until it closes, even after the pointer leaves for the popover. The selection thumb
- * rests on the current row and shows only while the hover thumb is hidden. Arrow keys in a field
- * outside the list that names it with aria-controls move the hover thumb too. A row marked
- * data-highlight-default shows the hover thumb while it is the active row, before any key or
- * pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
+ * rests on the current row and shows only while the hover thumb is hidden, unless the list sits
+ * inside data-list-highlight-current="keep": then the selection thumb stays on the current row and
+ * the hover thumb never covers it, so the current row looks the same whatever the pointer does.
+ * Arrow keys in a field outside the list that names it with aria-controls move the hover thumb
+ * too. A row marked data-highlight-default shows the hover thumb while it is the active row,
+ * before any key or pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
  * data-list-item is a row too, highlighted while it has keyboard focus. Render it as the list's
  * last child; it measures its parent.
  */
@@ -189,8 +192,10 @@ export function ListHighlight() {
       else if (!hoverTarget && inside && hovered?.isConnected && !shut(hovered))
         hoverTarget = hovered;
       if (!yielded) hoverTarget ??= first(SHOWN_ACTIVE);
+      const keep = Boolean(list.closest(KEEP_CURRENT));
+      if (keep && hoverTarget === current) hoverTarget = null;
       measureOne("hover", hoverTarget, all, setHover, sync);
-      measureOne("selection", hoverTarget ? null : current, all, setSelection, sync);
+      measureOne("selection", hoverTarget && !keep ? null : current, all, setSelection, sync);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(() => measure());
