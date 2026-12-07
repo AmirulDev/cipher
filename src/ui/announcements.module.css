@@ -23,6 +23,16 @@
 .media > * {
   width: 100%;
 }
+.media:has(> img) {
+  height: auto;
+  padding: 0;
+}
+.media > img {
+  display: block;
+  height: auto;
+  max-height: 320px;
+  object-fit: contain;
+}
 .copy {
   display: flex;
   flex-direction: column;
