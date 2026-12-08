@@ -686,6 +686,10 @@
         "module": "combobox/icons"
       },
       {
+        "title": "Trigger icon and disabled reason",
+        "module": "combobox/trigger-icon"
+      },
+      {
         "title": "Search over keywords and group headings, with a custom search placeholder",
         "module": "combobox/keywords"
       },
