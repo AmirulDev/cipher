@@ -1246,6 +1246,10 @@
         "module": "filter-bar/url-state"
       },
       {
+        "title": "Every field filtered: disabled add buttons say why",
+        "module": "filter-bar/all-applied"
+      },
+      {
         "title": "Search only",
         "module": "filter-bar/search-only"
       },

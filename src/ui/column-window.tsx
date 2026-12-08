@@ -205,7 +205,7 @@ export function ColumnPager({
         size="icon-xs"
         icon="chev-left"
         iconOnly
-        disabled={!columnWindow.canPrevious}
+        disabledReason={columnWindow.canPrevious ? undefined : "Already at the start"}
         onClick={columnWindow.previous}
       >
         {`Previous ${noun}`}
@@ -215,7 +215,7 @@ export function ColumnPager({
         size="icon-xs"
         icon="chev-right"
         iconOnly
-        disabled={!columnWindow.canNext}
+        disabledReason={columnWindow.canNext ? undefined : "Already at the end"}
         onClick={columnWindow.next}
       >
         {`Next ${noun}`}

@@ -299,7 +299,7 @@ function SheetContent({
                   variant="ghost"
                   className={overlay.close}
                   size="icon-sm"
-                  disabled={blocked}
+                  disabledReason={blocked ? "Wait for the save to finish" : undefined}
                   onClick={host.interceptClose}
                 >
                   <Icon name="x" />
@@ -651,7 +651,7 @@ function SheetViewFrame({
           variant="ghost"
           size="icon-sm"
           aria-label={"Back to " + trail[trail.length - 1]}
-          disabled={backDisabled}
+          disabledReason={backDisabled ? "Wait for the save to finish" : undefined}
           onClick={() => onBack()}
         >
           <Icon name="chev-left" />

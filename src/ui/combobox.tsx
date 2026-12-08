@@ -242,11 +242,13 @@ export function Combobox({
   const findSelected = (value: string) =>
     options.find((option) => option.value === value) ??
     (onSearch ? seen.find((option) => option.value === value) : undefined);
-  const isLocked = (value: string) => {
+  const lockReason = (value: string) => {
     const option = findSelected(value);
-    return disabled || Boolean(option?.disabled || option?.disabledReason);
+    return option?.disabledReason || (option?.disabled ? "This one can't be removed" : undefined);
   };
+  const isLocked = (value: string) => Boolean(disabled || lockReason(value));
   const remove = (value: string) => {
+    if (isLocked(value)) return;
     const index = selected.indexOf(value);
     refocus.current =
       selected.slice(index + 1).find((item) => !isLocked(item)) ??
@@ -369,7 +371,8 @@ export function Combobox({
                 aria-label={`Remove ${chipLabel}`}
                 data-slot="combobox-chip-remove"
                 data-value={value}
-                disabled={isLocked(value)}
+                disabled={disabled}
+                disabledReason={disabled ? undefined : lockReason(value)}
                 onClick={() => remove(value)}
                 onKeyDown={(event) => {
                   if (event.key !== "Backspace" && event.key !== "Delete") return;
@@ -698,7 +701,8 @@ export function Combobox({
               ref={emptyCreateRef}
               variant="outline"
               icon="plus"
-              disabled={disabled || Boolean(creationBlocked)}
+              disabled={disabled}
+              disabledReason={disabled ? undefined : creationBlocked}
               onClick={openDialog}
             >
               {emptyCreate.label}
@@ -752,7 +756,11 @@ export function Combobox({
                 })}
               </React.Fragment>
               <DialogFooter>
-                <Button variant="outline" disabled={formPending} onClick={guard.requestDiscard}>
+                <Button
+                  variant="outline"
+                  disabledReason={formPending ? "Wait for the create to finish" : undefined}
+                  onClick={guard.requestDiscard}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" form={formId} loading={formPending}>

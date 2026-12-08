@@ -105,6 +105,8 @@ $ npx shadcn@latest add @cipher/cipher-base @cipher/button --overwrite
 
 **Links and routing.** Link components (`RowLink`, `CardLink`, `Breadcrumb`, `Sidebar` and others) take a `link` prop. By default it's `{ href: string }` and renders a plain anchor, so Cipher needs no router. To route through yours, wrap the app in `CipherRouterProvider` from `lib/link` with your router's `Link` and a match hook, and augment `CipherRegister` to type `link` as your router's link options.
 
+**Disabled controls.** A disabled control always says why. Pass the reason as `disabledReason` instead of `disabled`: the control looks and acts disabled, stays focusable, shows the reason in a tooltip on hover, keyboard focus and tap, and exposes it as the accessible description. `Button`, `DropdownMenuItem`, `AlertDialogAction`, `Input`, `Select`, `Switch`, `Combobox` and `MultiSelect` options, `TilePicker` items and `FloatingActionBar` actions take it, and Cipher's own controls follow the rule. Keep the reason short and specific to the cause or the way out ("No more filters to add", "Enter a name first", "You need admin access to rotate keys"). A loading button needs no reason: its spinner says what is happening. Reason tooltips pass the pointer through, like every tooltip, so they never block what is under them.
+
 **Cursors.** A pointer cursor means navigation. Anything that renders as a link (`a[href]`) shows one, whichever component styles it. Step buttons in a multi-step flow move to another step, so they show one too. Controls that act in place, such as buttons, menu commands, toggles, selects and in-page tabs, keep the default cursor.
 
 ## Contributing

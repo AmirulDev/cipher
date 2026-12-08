@@ -164,7 +164,9 @@ function DialogContent({
               )}
           {showCloseButton && (
             <DialogPrimitive.Close data-slot="dialog-close" asChild>
-              <Button variant="ghost" className={overlay.close} size="icon-sm" disabled={pending}>
+              <Button variant="ghost" className={overlay.close} size="icon-sm"
+                disabledReason={pending ? "Wait for the action to finish" : undefined}
+              >
                 <Icon name="x" />
                 <span className="sr-only">Close</span>
               </Button>

@@ -273,7 +273,14 @@ function DateRangePanel({
               <Button variant="outline" size="sm" onClick={onClose}>
                 Cancel
               </Button>
-              <Button variant="accent" size="sm" disabled={!canApply} onClick={() => commit(draft)}>
+              <Button
+                variant="accent"
+                size="sm"
+                disabledReason={
+                  canApply ? undefined : (timeError?.message ?? "Pick an end date")
+                }
+                onClick={() => commit(draft)}
+              >
                 Apply
               </Button>
             </div>

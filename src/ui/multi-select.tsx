@@ -515,15 +515,28 @@ export function MultiSelect({
                 : `${chosen.length} of ${options.length} selected`}
             </span>
             {[
-              { text: "Select all", disabled: allSelected || !eligible.length, run: all },
-              { text: "Deselect all", disabled: noneSelected, run: none }
+              {
+                text: "Select all",
+                reason: !eligible.length
+                  ? "No options to select"
+                  : allSelected
+                    ? "Everything is already selected"
+                    : undefined,
+                run: all
+              },
+              {
+                text: "Deselect all",
+                reason: noneSelected ? "Nothing is selected" : undefined,
+                run: none
+              }
             ].map((action) => (
               <Button
                 key={action.text}
                 type="button"
                 variant="ghost"
                 size="xs"
-                disabled={disabled || action.disabled}
+                disabled={disabled}
+                disabledReason={disabled ? undefined : action.reason}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   action.run();

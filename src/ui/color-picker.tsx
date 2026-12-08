@@ -84,6 +84,7 @@ export function ColorPicker({
                 size="icon-sm"
                 aria-label={preset ? `Preset colors, ${preset.name} selected` : "Preset colors"}
                 disabled={locked}
+                disabledReason={disabledReason}
               >
                 {swatch}
               </Button>
