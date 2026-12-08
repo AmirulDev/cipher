@@ -288,8 +288,11 @@ button.segment {
   block-size: var(--cipher-size-sidebar-icon);
 }
 .product > .entry:first-child[data-switcher] .label {
-  color: var(--cipher-ink);
+  color: var(--cipher-chrome-fg);
   font-weight: 600;
+}
+.product > .entry:first-child[data-switcher] :is(.name:hover, .segment:hover, .segment[aria-expanded="true"]) .label {
+  color: var(--cipher-ink);
 }
 .product > .entry:first-child > .segment > .name,
 .product > .entry:first-child > .segment[data-name-target="switcher"] > .label,

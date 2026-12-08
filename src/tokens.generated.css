@@ -173,6 +173,7 @@
   --cipher-inset: #faf9f6;
   --cipher-sidebar: var(--cipher-paper);
   --cipher-sidebar-label: var(--cipher-muted);
+  --cipher-chrome-fg: var(--cipher-ink);
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: var(--cipher-sidebar-current);
   --cipher-paper: #f5f3ee;
@@ -445,6 +446,7 @@
   --cipher-inset: #121315;
   --cipher-sidebar: #0b0c0d;
   --cipher-sidebar-label: var(--cipher-text2);
+  --cipher-chrome-fg: var(--cipher-sidebar-label);
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-frame));
   --cipher-paper: #1c1d1f;

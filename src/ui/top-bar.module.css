@@ -78,7 +78,7 @@
   height: var(--cipher-size-shell-bar);
   padding-inline: var(--cipher-space-16) var(--cipher-space-8);
   background: var(--cipher-sidebar);
-  color: var(--cipher-ink);
+  color: var(--cipher-chrome-fg);
 }
 .topBar[data-org-zone] {
   --cipher-crumb-root-max: calc(var(--cipher-size-sidebar) - 2 * var(--cipher-space-8));
@@ -106,6 +106,9 @@
   flex: none;
   align-items: center;
   gap: var(--cipher-space-4);
+}
+.actions > [data-variant="link"]:not(:hover, :focus-visible) {
+  color: var(--cipher-chrome-fg);
 }
 .marked {
   position: relative;
