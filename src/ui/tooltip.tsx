@@ -746,11 +746,14 @@ internalHandlers.add(forwardMiddleClick);
  * tooltip that also opens on a tap on touch devices, adding a provider where none is above it, and with
  * focusable the element becomes a TooltipText tab stop. Put
  * description inside the element and pass its aria-describedby through describedBy, so the reason is
- * its accessible description even while the tooltip is closed.
+ * its accessible description even while the tooltip is closed. Once an element has had a reason, its
+ * tooltip stays mounted, closed, after the reason clears, so a focused control is not remounted.
  */
 function useReason(reason: React.ReactNode) {
   const id = React.useId();
   const active = Boolean(reason);
+  const [kept, setKept] = React.useState(false);
+  if (active && !kept) setKept(true);
   return {
     active,
     describedBy: (own?: string) => (active ? [own, id].filter(Boolean).join(" ") : own),
@@ -764,7 +767,7 @@ function useReason(reason: React.ReactNode) {
       focusable = false,
       openOnTap = true
     ) =>
-      active ? (
+      active || (kept && !focusable) ? (
         <EnsureTooltipProvider>
           {focusable ? (
             <TooltipText
@@ -778,7 +781,12 @@ function useReason(reason: React.ReactNode) {
               {React.cloneElement(element, { onClick: skipTapClick(element.props.onClick) })}
             </TooltipText>
           ) : (
-            <Tooltip content={reason} openOnTap={openOnTap}>
+            <Tooltip
+              content={reason || " "}
+              openOnTap={openOnTap}
+              delayDuration={200}
+              {...(!active && { open: false })}
+            >
               {element}
             </Tooltip>
           )}
