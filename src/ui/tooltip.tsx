@@ -1,5 +1,5 @@
 import * as React from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Slot, Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { overlayCollisionPadding, useCollisionBoundary, usePortalContainer } from "../scope";
@@ -530,6 +530,7 @@ function Tooltip({
         <>
           <TooltipTrigger
             asChild
+            data-has-tooltip={typeof content === "string" && !content.trim() ? undefined : ""}
             {...(tap && {
               [tapAttribute]: "",
               ref: (node: HTMLButtonElement | null) => {
@@ -799,7 +800,118 @@ function useReason(reason: React.ReactNode) {
   };
 }
 
+const LABEL_TIP_GAP = 5;
+
+/**
+ * The full text of a truncated list label, above it (below when there is no room), shown by
+ * ListHighlight for the hovered or keyboard-active row. Pass-through and hidden from assistive
+ * technology, which already reads the untruncated text.
+ */
+function LabelTip({ anchor }: { anchor: HTMLElement }) {
+  const container = usePortalContainer();
+  const boundary = useCollisionBoundary();
+  const tip = React.useRef<HTMLDivElement>(null);
+  const origin = React.useRef<HTMLSpanElement>(null);
+  const text = anchor.textContent;
+  const [place, setPlace] = React.useState<{
+    left: number;
+    top: number;
+    side: "top" | "bottom";
+    arrow: number;
+  } | null>(null);
+  React.useLayoutEffect(() => {
+    const update = () => {
+      const node = tip.current;
+      const zero = origin.current?.getBoundingClientRect();
+      if (!node || !zero || !anchor.isConnected) return;
+      const rect = anchor.getBoundingClientRect();
+      const middle = rect.top + rect.height / 2;
+      for (
+        let parent = anchor.parentElement;
+        parent && parent !== document.body;
+        parent = parent.parentElement
+      ) {
+        if (getComputedStyle(parent).overflowY === "visible") continue;
+        const clip = parent.getBoundingClientRect();
+        if (middle < clip.top || middle > clip.bottom) {
+          setPlace(null);
+          return;
+        }
+      }
+      const bounds = boundary?.getBoundingClientRect();
+      const pad = overlayCollisionPadding;
+      const minX = Math.max(0, bounds?.left ?? 0) + pad;
+      const maxX = Math.min(window.innerWidth, bounds?.right ?? Infinity) - pad;
+      const minY = Math.max(0, bounds?.top ?? 0) + pad;
+      const maxY = Math.min(window.innerHeight, bounds?.bottom ?? Infinity) - pad;
+      const width = node.offsetWidth;
+      const height = node.offsetHeight;
+      const above = rect.top - LABEL_TIP_GAP - height;
+      const side = above < minY && rect.bottom + LABEL_TIP_GAP + height <= maxY ? "bottom" : "top";
+      const center = rect.left + rect.width / 2;
+      const left = Math.max(minX, Math.min(center - width / 2, maxX - width));
+      setPlace({
+        left: left - zero.left,
+        top: (side === "top" ? above : rect.bottom + LABEL_TIP_GAP) - zero.top,
+        side,
+        arrow: Math.max(8, Math.min(center - left, width - 8))
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [anchor, boundary, text]);
+  const content = (
+    <>
+      <span
+        ref={origin}
+        aria-hidden
+        style={{ position: "fixed", left: 0, top: 0, width: 0, height: 0, pointerEvents: "none" }}
+      />
+      <div
+        ref={tip}
+        aria-hidden
+        data-slot="label-tip"
+        data-side={place?.side}
+        data-state={place ? "delayed-open" : undefined}
+        className={cn("z-50", menu.tooltip, menu.motion)}
+        style={{
+          position: "fixed",
+          left: place?.left ?? 0,
+          top: place?.top ?? 0,
+          visibility: place ? undefined : "hidden",
+          ["--radix-popper-available-width" as string]: `calc(100vw - ${overlayCollisionPadding * 2}px)`
+        }}
+      >
+        <span className={menu.tooltipText}>{text}</span>
+        <svg
+          width={10}
+          height={LABEL_TIP_GAP}
+          viewBox="0 0 30 10"
+          preserveAspectRatio="none"
+          className={menu.tooltipArrow}
+          style={{
+            position: "absolute",
+            left: (place?.arrow ?? 0) - 5,
+            ...(place?.side === "bottom"
+              ? { bottom: "100%", rotate: "180deg" }
+              : { top: "100%" })
+          }}
+        >
+          <polygon points="0,0 30,0 15,10" />
+        </svg>
+      </div>
+    </>
+  );
+  return createPortal(content, container ?? document.body);
+}
+
 export {
+  LabelTip,
   Tooltip,
   TooltipContent,
   TooltipProvider,

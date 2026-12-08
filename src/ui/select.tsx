@@ -11,7 +11,7 @@ import { cn } from "../lib/utils";
 import { Icon, type IconSource } from "./icon";
 import type { FieldWidth } from "./input";
 import { useMenuInset } from "./menu-inset";
-import { Tooltip } from "./tooltip";
+import { LabelTip, Tooltip } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -393,7 +393,7 @@ function SelectContent({
           <SelectSettingsContext value={{ wrap: wrap ?? inherited.wrap }}>
             {children}
           </SelectSettingsContext>
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
@@ -465,19 +465,10 @@ function SelectItem({
   const descriptionId = React.useId();
   const metaId = React.useId();
   const hasMeta = meta != null && meta !== false && meta !== "";
-  const label = React.useRef<HTMLSpanElement>(null);
   const inherited = React.useContext(SelectSettingsContext);
   const wrapped = wrap ?? inherited.wrap;
-  React.useLayoutEffect(() => {
-    const node = label.current;
-    if (node?.title && node.title !== node.textContent) titleIfTruncated(node);
-  });
   const labelText = (
-    <span
-      ref={label}
-      className={picker.optionLabel}
-      onPointerEnter={(event) => titleIfTruncated(event.currentTarget)}
-    >
+    <span className={picker.optionLabel}>
       <SelectPrimitive.ItemText>
         {badge === undefined && !media ? (
           children
@@ -507,10 +498,7 @@ function SelectItem({
       data-wrap={wrapped || undefined}
       data-description={description ? "stacked" : undefined}
       className={cn(menu.row, picker.option, reason && picker.reasonOption, className)}
-      onFocus={(event) => {
-        onFocus?.(event);
-        titleIfTruncated(label.current);
-      }}
+      onFocus={onFocus}
       onClick={(event) => {
         onClick?.(event);
         if (!reason) return;

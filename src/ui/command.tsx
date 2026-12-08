@@ -14,6 +14,7 @@ import { ScrollBar } from "./scroll-area";
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
 import overlay from "./overlay.module.css";
+import { LabelTip } from "./tooltip";
 
 function Command({ className, ref, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
@@ -128,7 +129,7 @@ function CommandList({
           {...props}
         >
           {children}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </CommandPrimitive.List>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
@@ -250,7 +251,7 @@ function CommandFooter({
       {...props}
     >
       {children}
-      <ListHighlight />
+      <ListHighlight tip={LabelTip} />
     </div>
   );
 }

@@ -58,7 +58,11 @@ export default function Example() {
                   value: project,
                   options: [
                     { value: "payments", label: "payments" },
-                    { value: "platform", label: "platform" }
+                    { value: "platform", label: "platform" },
+                    {
+                      value: "checkly",
+                      label: "checkly-synthetic-monitoring-1737051125888-0844-us-east-1"
+                    }
                   ],
                   onChange: setProject
                 }

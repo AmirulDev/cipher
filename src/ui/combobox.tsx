@@ -31,7 +31,7 @@ import { MultiSelect, MultiSelectFooterAction } from "./multi-select";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Spinner } from "./spinner";
 import { Highlight } from "./text";
-import { Tooltip, useReason } from "./tooltip";
+import { LabelTip, Tooltip, useReason } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -734,7 +734,7 @@ export function Combobox({
         {footer && (
           <div className={cn(menu.inset, menu.actionFooter)} data-slot="combobox-footer">
             {typeof footer === "string" ? <p className={menu.footerText}>{footer}</p> : footer}
-            <ListHighlight />
+            <ListHighlight tip={LabelTip} />
           </div>
         )}
         {error && (

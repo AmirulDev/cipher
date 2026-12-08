@@ -17,7 +17,7 @@ import { Icon, type IconSource } from "./icon";
 import { menuRowContent, menuShortcutContent } from "./menu-content";
 import { useMenuInset } from "./menu-inset";
 import { useSubPlacement } from "./menu-sub-placement";
-import { useReason } from "./tooltip";
+import { LabelTip, useReason } from "./tooltip";
 
 import menu from "./menu.module.css";
 
@@ -137,7 +137,7 @@ function DropdownMenuContent({
           className={cn(menu.scroller, menu.inset)}
         >
           {children}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
@@ -621,7 +621,7 @@ function DropdownMenuSubContent({
           className={cn(menu.scroller, menu.inset)}
         >
           {children}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </Primitive.SubContent>
     </Primitive.Portal>

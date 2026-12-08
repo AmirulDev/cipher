@@ -11,6 +11,7 @@ import type { FilterBarField, FilterBarFilter, FilterBarOption } from "./filter-
 import menu from "../ui/menu.module.css";
 import picker from "../ui/picker.module.css";
 import styles from "./query-input.module.css";
+import { LabelTip } from "../ui/tooltip";
 
 export type QueryError = { start: number; end: number; message: string };
 
@@ -584,7 +585,7 @@ export function QueryInput({
               Searching…
             </p>
           )}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </PopoverContent>
     </Popover>

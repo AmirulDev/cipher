@@ -13,6 +13,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "./popover";
 import helperStyles from "./helpers.module.css";
 import menu from "./menu.module.css";
 import styles from "./picker.module.css";
+import { LabelTip } from "./tooltip";
 
 export type SecretPathInputProps = Omit<
   InputProps,
@@ -224,7 +225,7 @@ export function SecretPathInput({
               </div>
             </React.Fragment>
           ))}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </PopoverContent>
     </Popover>
