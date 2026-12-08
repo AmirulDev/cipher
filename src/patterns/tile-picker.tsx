@@ -50,6 +50,8 @@ export type TilePickerProps = Omit<React.ComponentPropsWithoutRef<"div">, "onSel
   density?: "comfortable" | "compact";
   /** The frame around each icon or logo: md (40px) by default, lg (48px) for logos that need room, such as an app catalog. Compact tiles always use sm. */
   mediaSize?: "md" | "lg";
+  /** frame boxes each icon or logo. logo drops the box so provider logos fill the slot, and icons show bare. */
+  mediaStyle?: "frame" | "logo";
   /** Heads each category with its count. A search flattens the groups and shows the category under each title. */
   groupBy?: "category";
   /** section lists popular items under their own label and again below. featured shows them as a strip of larger tiles, with the description in mono, that are not repeated below. Grid only. */
@@ -107,6 +109,7 @@ export function TilePicker({
   layout = "grid",
   density = "comfortable",
   mediaSize = "md",
+  mediaStyle = "frame",
   groupBy,
   popular: popularStyle = "section",
   pinnedLabel,
@@ -130,7 +133,7 @@ export function TilePicker({
   const compact = layout === "grid" && density === "compact";
   const media = (item: TilePickerItem) =>
     (item.icon || item.media) && (
-      <Media icon={item.icon} size={compact ? "sm" : mediaSize}>
+      <Media icon={item.icon} size={compact ? "sm" : mediaSize} variant={mediaStyle}>
         {item.media}
       </Media>
     );

@@ -1318,6 +1318,10 @@
         "module": "tile-picker/large-media"
       },
       {
+        "title": "Logos without a frame, filling the media slot",
+        "module": "tile-picker/logos"
+      },
+      {
         "title": "A label in each tile's corner, such as the provider",
         "module": "tile-picker/corner"
       },

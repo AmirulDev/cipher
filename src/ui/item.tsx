@@ -451,6 +451,7 @@ export {
 export function Media({
   icon,
   size = "md",
+  variant = "frame",
   tone,
   children,
   className,
@@ -461,13 +462,18 @@ export function Media({
   icon?: IconSource;
   /** sm is 24px, md 40px and lg 48px, such as a provider logo in a TilePicker. A number sets the frame in pixels. */
   size?: "sm" | "md" | "lg" | number;
+  /** frame draws a bordered box around the icon or image. logo drops the box so a provider logo fills the whole slot. */
+  variant?: "frame" | "logo";
   tone?: "ok" | "warn" | "bad" | "info";
 } & { ref?: React.Ref<HTMLSpanElement> }) {
+  const logo = variant === "logo";
+  const px = typeof size === "number" ? size : size === "sm" ? 24 : size === "lg" ? 48 : 40;
   return (
     <span
       ref={ref}
       data-slot="media"
       data-size={typeof size === "number" ? undefined : size}
+      data-variant={logo ? "logo" : undefined}
       data-tone={tone}
       className={cn(
         helperStyles.media,
@@ -483,7 +489,13 @@ export function Media({
         <Icon
           icon={icon}
           size={
-            size === "sm" || (typeof size === "number" && size <= 28) ? 14 : size === "lg" ? 24 : 18
+            logo
+              ? Math.round((px * 0.6) / 2) * 2
+              : size === "sm" || (typeof size === "number" && size <= 28)
+                ? 14
+                : size === "lg"
+                  ? 24
+                  : 18
           }
         />
       ) : (
