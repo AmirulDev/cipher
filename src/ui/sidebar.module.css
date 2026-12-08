@@ -439,9 +439,13 @@ a.row[href] {
 .row[data-current]:active {
   background: var(--cipher-sidebar-current);
 }
+.row[data-current],
+.sidebar[data-collapsed] .nav .row[data-holds-current] {
+  --sidebar-row-icon: var(--cipher-sidebar-current-icon);
+}
 .row[data-current] > .icon,
 .sidebar[data-collapsed] .nav .row[data-holds-current] > .icon {
-  color: var(--cipher-sidebar-filled-icon, var(--cipher-sidebar-current-icon));
+  color: var(--sidebar-row-icon);
 }
 .footer .row[data-current],
 .footer .row[data-current] > .icon {
