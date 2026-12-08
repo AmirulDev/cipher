@@ -31,7 +31,7 @@ import { MultiSelect, MultiSelectFooterAction } from "./multi-select";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Spinner } from "./spinner";
 import { Highlight } from "./text";
-import { Tooltip } from "./tooltip";
+import { Tooltip, useReason } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -153,6 +153,10 @@ export type ComboboxProps = SharedComboboxProps &
         creation?: ComboboxCreation;
         /** The stored label for a value that isn't in options, such as a saved choice whose option hasn't loaded or is no longer listed. Without it, the trigger shows Loading… while loading and Unavailable after, never the raw value. */
         selectedLabel?: string;
+        /** A glyph at the trigger's start, such as the kind of value it picks. The selected option's own icon or media takes its place. */
+        icon?: IconSource;
+        /** Blocks choosing and says why: the trigger looks disabled but stays focusable, shows the reason in a tooltip on hover and focus, and exposes it as the accessible description. */
+        disabledReason?: string;
       }
     | {
         multiple: true;
@@ -196,6 +200,10 @@ export function Combobox({
   const inlineCreate = creationConfig?.mode === "inline" ? creationConfig.onCreate : onCreate;
   const creationBlocked = creationConfig?.disabledReason || undefined;
   const field = useFieldControlAttributes(props);
+  const triggerIcon = props.multiple ? undefined : props.icon;
+  const reason = (!props.multiple && !disabled && props.disabledReason) || undefined;
+  const reasonTooltip = useReason(reason);
+  const blocked = Boolean(disabled || reason);
   const fieldEdit = useFieldEdit();
   const [internal, setInternal] = React.useState<string | string[]>(
     props.defaultValue ?? (props.multiple ? [] : "")
@@ -335,7 +343,8 @@ export function Combobox({
   React.useLayoutEffect(() => {
     latestApply.current = apply;
   });
-  const canClear = Boolean(props.clearable) && selected.some((value) => !isLocked(value));
+  const canClear =
+    Boolean(props.clearable) && !reason && selected.some((value) => !isLocked(value));
   if (props.multiple)
     return (
       <div
@@ -456,17 +465,19 @@ export function Combobox({
         aria-expanded={open}
         aria-controls={open ? contentId : undefined}
         aria-invalid={invalid || field["aria-invalid"] || undefined}
+        aria-disabled={reason ? true : undefined}
+        aria-describedby={reasonTooltip.describedBy(field["aria-describedby"])}
         disabled={disabled}
         onKeyDown={(event) => {
-          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+          if (reason || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
           event.preventDefault();
           changeOpen(true);
         }}
         className={cn(controlStyles.field, controlStyles.trigger, mono && styles.mono, className)}
       >
-        {selectedOption?.icon && (
+        {(selectedOption?.icon || (triggerIcon && !selectedOption?.media)) && (
           <span className={controlStyles.leading} data-slot="combobox-icon">
-            <Icon icon={selectedOption.icon} />
+            <Icon icon={selectedOption?.icon ?? triggerIcon} />
           </span>
         )}
         {Boolean(selectedOption?.media) && !selectedOption?.icon && (
@@ -496,6 +507,7 @@ export function Combobox({
           </span>
         )}
         <Icon name="chev-down" className={controlStyles.chevron} data-chevron="" />
+        {reasonTooltip.description}
       </button>
     </PopoverTrigger>
   );
@@ -506,7 +518,7 @@ export function Combobox({
       data-clear={canClear || undefined}
       className={styles.comboboxControl}
     >
-      {trigger}
+      {reasonTooltip.wrap(trigger)}
       {canClear && (
         <Button
           type="button"
@@ -525,13 +537,13 @@ export function Combobox({
       )}
     </div>
   ) : (
-    trigger
+    reasonTooltip.wrap(trigger)
   );
   return (
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (!disabled) changeOpen(next);
+        if (!blocked) changeOpen(next);
       }}
     >
       {control}
