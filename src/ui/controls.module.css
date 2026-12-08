@@ -424,7 +424,7 @@ input:is(.field, .bare)[type="number"]::-webkit-outer-spin-button {
   gap: 0;
   min-width: 0;
   padding: 0;
-  background: var(--cipher-pop);
+  background: var(--cipher-surface);
   border: var(--cipher-size-control-border) solid var(--cipher-line-soft);
   border-radius: 0;
   box-shadow: none;
