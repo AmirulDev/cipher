@@ -2159,8 +2159,9 @@ td.tableSelectionCell {
   overflow-x: auto;
 }
 .nativeTableContainer[data-raised] {
-  --cipher-surface: var(--cipher-pop);
-  background-color: var(--cipher-pop);
+  --cipher-surface: var(--cipher-table-raised);
+  --cipher-paper: var(--cipher-table-raised-head);
+  background-color: var(--cipher-table-raised);
 }
 @media (hover: hover) {
   .nativeTableContainer[data-scrolling] > .nativeTable::after {
