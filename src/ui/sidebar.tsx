@@ -49,8 +49,10 @@ export interface SidebarLink {
   drillIn?: boolean;
   link?: CipherLinkTarget;
   level?: string;
-  /** A product hue in degrees for the row's icon, such as each product's row at the organization level. Light only: dark keeps every rest icon neutral. */
+  /** A product hue in degrees for the row's icon, such as each product's row at the organization level. At rest only light shows it; dark keeps every rest icon neutral. Hovering or focusing the row shows it in both. */
   hue?: number;
+  /** draw redraws the row's icon strokes when the row is hovered or focused, like a product Card's icon. Cipher glyphs only; off under reduced motion. */
+  iconMotion?: "draw";
 }
 export interface SidebarItem extends SidebarLink {
   children?: readonly SidebarLink[];
@@ -230,6 +232,7 @@ const RowContent = ({
             icon={item.icon}
             size="var(--cipher-size-sidebar-icon)"
             className={styles.icon}
+            motion={item.iconMotion}
             {...(item.hue === undefined ? undefined : hueScope(item.hue))}
           />
         ) : (
