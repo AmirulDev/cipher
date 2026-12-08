@@ -481,6 +481,7 @@ function Tooltip({
 }) {
   const store = React.useContext(TooltipScopeContext);
   const [tapOpen, setTapOpen] = React.useState(props.defaultOpen ?? false);
+  if (props.open === false && tapOpen) setTapOpen(false);
   const tapOpenRef = React.useRef(tapOpen);
   React.useLayoutEffect(() => {
     tapOpenRef.current = tapOpen;
