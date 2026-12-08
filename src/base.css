@@ -948,7 +948,9 @@ html[data-cipher-modal="gutter"] {
    scope's hue (and the text color outside one). Hover is the same shape at half strength. The
    collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
    as an artifact. In light, a subtle scope washes the current row in the accent and a pop scope
-   fills it with the accent, the primary button's color, with on-accent text and icon. */
+   fills it with the accent, the primary button's color, with on-accent text and icon. Only a pop
+   scope declares sidebar-filled-icon, so a row icon's own subtle hue scope inherits it and can't
+   repaint the icon on the fill, while elsewhere the icon keeps its own hue. */
 .cipher,
 .cipher [data-hue] {
   --cipher-kind-secret: var(--cipher-hue-icon);
@@ -994,6 +996,7 @@ html[data-cipher-modal="gutter"] {
 .cipher:not([data-scheme="dark"]) [data-hue="pop"] {
   --cipher-sidebar-current-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-icon: var(--cipher-on-accent);
+  --cipher-sidebar-filled-icon: var(--cipher-on-accent);
   --cipher-sidebar-current-count: var(--cipher-ink);
   --cipher-sidebar-current-count-fg: var(--cipher-surface);
   --cipher-sidebar-current-highlight: var(--cipher-accent);
