@@ -291,7 +291,8 @@ button.segment {
   color: var(--cipher-chrome-fg);
   font-weight: 600;
 }
-.product > .entry:first-child[data-switcher] :is(.name:hover, .segment:hover, .segment[aria-expanded="true"]) .label {
+.product > .entry:first-child[data-switcher]:is([data-current], :has([aria-expanded="true"])) .label,
+.product > .entry:first-child[data-switcher] :is(.name:hover, .segment:hover) .label {
   color: var(--cipher-ink);
 }
 .product > .entry:first-child > .segment > .name,
