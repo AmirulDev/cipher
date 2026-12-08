@@ -85,7 +85,7 @@ export const accentRamp = (hue: number, lightness?: number) => {
 
 const ICON_CONTRAST = 3.6;
 const TEXT_CONTRAST = 4.6;
-const inks = new Map<number, { icon: string; text: string }>();
+const inks = new Map<number, { icon: string; text: string; dark: string }>();
 
 const lightestAt = (hue: number, target: number) => {
   for (let l = 0.9; l > 0.3; l -= 0.0025) {
@@ -95,11 +95,15 @@ const lightestAt = (hue: number, target: number) => {
   return `0.300 ${Math.min(BRAND.c, maxChroma(0.3, hue) * 0.97).toFixed(3)}`;
 };
 
-/** Light hue-icon and hue-text for a hue: the lightest oklch point, at the brand chroma or the hue's gamut limit, that holds 3.6:1 (icon) and 4.6:1 (text) on surface. Fixing contrast instead of chroma lets every hue reach its full color at the same weight. */
+/** hue-icon and hue-text for a hue. Light: the lightest oklch point, at the brand chroma or the hue's gamut limit, that holds 3.6:1 (icon) and 4.6:1 (text) on surface. Fixing contrast instead of chroma lets every hue reach its full color at the same weight. Dark: the hue's default accent, ignoring a pinned accent lightness so a dark button accent never darkens the ink. */
 export const inkRamp = (hue: number) => {
   const cached = inks.get(hue);
   if (cached) return cached;
-  const ramp = { icon: lightestAt(hue, ICON_CONTRAST), text: lightestAt(hue, TEXT_CONTRAST) };
+  const ramp = {
+    icon: lightestAt(hue, ICON_CONTRAST),
+    text: lightestAt(hue, TEXT_CONTRAST),
+    dark: accentRamp(hue).accent
+  };
   inks.set(hue, ramp);
   return ramp;
 };
@@ -120,7 +124,8 @@ export const hueScope = (
       "--cipher-accent-2-lc": accent2,
       "--cipher-accent-on": on,
       "--cipher-hue-icon-lc": ink.icon,
-      "--cipher-hue-text-lc": ink.text
+      "--cipher-hue-text-lc": ink.text,
+      "--cipher-hue-dark-lc": ink.dark
     } as React.CSSProperties
   };
 };

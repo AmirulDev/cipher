@@ -916,9 +916,9 @@ html[data-cipher-modal="gutter"] {
   --cipher-hue-soft: var(--cipher-tint);
   --cipher-hue-fill: currentColor;
 }
-/* hueScope sets --cipher-hue-icon-lc and --cipher-hue-text-lc per hue (inkRamp: fixed contrast, full
-   chroma), and dark reads the scope's accent instead. A scope set by hand falls back to the fixed
-   per-level pair. */
+/* hueScope sets --cipher-hue-icon-lc and --cipher-hue-text-lc per hue (inkRamp: fixed contrast,
+   full chroma), and dark reads --cipher-hue-dark-lc, the hue's unpinned accent. A scope set by hand
+   falls back to the fixed per-level pair. */
 .cipher[data-hue],
 .cipher [data-hue] {
   --cipher-hue-icon: oklch(var(--cipher-hue-icon-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
@@ -937,12 +937,12 @@ html[data-cipher-modal="gutter"] {
 }
 .cipher[data-scheme="dark"][data-hue],
 .cipher[data-scheme="dark"] [data-hue] {
-  --cipher-hue-icon: oklch(var(--cipher-accent-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
+  --cipher-hue-icon: oklch(var(--cipher-hue-dark-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
   --cipher-hue-text: var(--cipher-hue-icon);
 }
 .cipher[data-scheme="dark"][data-hue="pop"],
 .cipher[data-scheme="dark"] [data-hue="pop"] {
-  --cipher-hue-icon: oklch(var(--cipher-accent-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
+  --cipher-hue-icon: oklch(var(--cipher-hue-dark-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
 }
 /* The sidebar's current and hover rows: hue-icon fading out by 80% of the row, so they follow the
    scope's hue (and the text color outside one). Hover is the same shape at half strength. The
@@ -954,6 +954,8 @@ html[data-cipher-modal="gutter"] {
   --cipher-kind-secret: var(--cipher-hue-icon);
   --cipher-sidebar-current-fg: var(--cipher-ink);
   --cipher-sidebar-current-icon: var(--cipher-hue-icon);
+  --cipher-sidebar-current-count: var(--cipher-accent);
+  --cipher-sidebar-current-count-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-highlight: linear-gradient(
     to right,
     color-mix(in oklab, var(--cipher-hue-icon) 24%, transparent),
@@ -992,6 +994,8 @@ html[data-cipher-modal="gutter"] {
 .cipher:not([data-scheme="dark"]) [data-hue="pop"] {
   --cipher-sidebar-current-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-icon: var(--cipher-on-accent);
+  --cipher-sidebar-current-count: var(--cipher-ink);
+  --cipher-sidebar-current-count-fg: var(--cipher-surface);
   --cipher-sidebar-current-highlight: var(--cipher-accent);
   --cipher-sidebar-rail-current-highlight: var(--cipher-accent);
 }
