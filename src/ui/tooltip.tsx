@@ -530,7 +530,7 @@ function Tooltip({
         <>
           <TooltipTrigger
             asChild
-            data-has-tooltip=""
+            data-has-tooltip={typeof content === "string" && !content.trim() ? undefined : ""}
             {...(tap && {
               [tapAttribute]: "",
               ref: (node: HTMLButtonElement | null) => {
