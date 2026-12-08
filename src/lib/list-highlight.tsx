@@ -17,6 +17,18 @@ const EXPANDED = '[aria-haspopup]:is([aria-expanded="true"], [data-state="open"]
 const DANGER = '[data-danger], [data-variant="destructive"]';
 const KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"];
 const SETTLE_MS = 120;
+const TIP_DELAY_MS = 200;
+const TIP_SKIP_MS = 300;
+const TIPLESS = "[data-disabled-reason], [data-cipher-tooltip], [data-has-tooltip]";
+
+/** The innermost single-line label in a row that is cut off with an ellipsis. */
+const truncatedLabel = (row: HTMLElement) => {
+  const cut = [row, ...row.querySelectorAll<HTMLElement>("*")].filter(
+    (node) =>
+      node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).textOverflow === "ellipsis"
+  );
+  return cut.find((node) => !cut.some((other) => other !== node && node.contains(other))) ?? null;
+};
 
 type Thumb = {
   x: number;
@@ -83,14 +95,21 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * too. A row marked data-highlight-default shows the hover thumb while it is the active row,
  * before any key or pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
  * data-list-item is a row too, highlighted while it has keyboard focus. Render it as the list's
- * last child; it measures its parent. A row with data-highlight-hue (degrees) gives the hover thumb
- * that hue's scope while it rests there, so a list can tint one row's hover in its own hue.
+ * last child; it measures its parent. While the hovered or keyboard-active row's label is cut off
+ * with an ellipsis, tip renders its full text in a pass-through tooltip anchored to that label. A
+ * row with data-highlight-hue (degrees) gives the hover thumb that hue's scope while it rests
+ * there, so a list can tint one row's hover in its own hue.
  */
-export function ListHighlight() {
+export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor: HTMLElement }> }) {
   const self = React.useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const [hover, setHover] = React.useState<Thumb>(hidden);
   const [selection, setSelection] = React.useState<Thumb>(hidden);
+  const [tip, setTip] = React.useState<{ anchor: HTMLElement } | null>(null);
+  const tips = React.useRef(Boolean(Tip));
+  React.useLayoutEffect(() => {
+    tips.current = Boolean(Tip);
+  });
 
   React.useLayoutEffect(() => {
     const list = self.current?.parentElement;
@@ -106,14 +125,28 @@ export function ListHighlight() {
     let yielded = false;
     let frame = 0;
     let settle = 0;
+    let tipTimer = 0;
+    let tipClosedAt = 0;
+    let wantedTip: HTMLElement | null = null;
+    let wantedText: string | null = null;
+    let shownTip: HTMLElement | null = null;
+    const showTip = (label: HTMLElement | null) => {
+      if (shownTip && !label) tipClosedAt = performance.now();
+      shownTip = label;
+      setTip(label && { anchor: label });
+    };
+    const offerTip = (label: HTMLElement | null) => {
+      const text = label?.textContent ?? null;
+      if (label === wantedTip && text === wantedText) return;
+      wantedTip = label;
+      wantedText = text;
+      window.clearTimeout(tipTimer);
+      if (!label || shownTip || performance.now() - tipClosedAt < TIP_SKIP_MS) showTip(label);
+      else tipTimer = window.setTimeout(() => showTip(label), TIP_DELAY_MS);
+    };
     const placed = new Map<
       string,
-      {
-        target: HTMLElement;
-        index: number;
-        danger: boolean;
-        hue: number | undefined;
-      }
+      { target: HTMLElement; index: number; danger: boolean; hue: number | undefined }
     >();
     const own = (element: Element | null) =>
       element instanceof HTMLElement && element.closest("[data-list-highlight]") === list
@@ -211,6 +244,18 @@ export function ListHighlight() {
       if (!yielded) hoverTarget ??= first(SHOWN_ACTIVE);
       const keep = Boolean(list.closest(KEEP_CURRENT));
       if (keep && hoverTarget === current) hoverTarget = null;
+      const tipRow =
+        tips.current &&
+        hoverTarget &&
+        hoverTarget !== expanded &&
+        (keyboard ||
+          hoverTarget === hovered ||
+          hoverTarget.matches("[data-list-item]:focus-visible")) &&
+        !blocked(hoverTarget) &&
+        !hoverTarget.matches(TIPLESS)
+          ? hoverTarget
+          : null;
+      offerTip(tipRow && truncatedLabel(tipRow));
       measureOne("hover", hoverTarget, all, setHover, sync);
       measureOne("selection", hoverTarget && !keep ? null : current, all, setSelection, sync);
     };
@@ -293,6 +338,7 @@ export function ListHighlight() {
     mutations.observe(list, {
       subtree: true,
       childList: true,
+      characterData: true,
       attributes: true,
       attributeFilter: [
         "data-highlighted",
@@ -311,6 +357,7 @@ export function ListHighlight() {
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settle);
+      window.clearTimeout(tipTimer);
       zone.removeEventListener("pointerover", over);
       zone.removeEventListener("pointerleave", leave);
       zone.removeEventListener("focusin", focusIn);
@@ -358,6 +405,7 @@ export function ListHighlight() {
     <span ref={self} data-slot="list-highlight-layer" style={{ display: "contents" }}>
       {thumb(selection, "selection")}
       {thumb(hover, "hover")}
+      {tip && Tip && <Tip anchor={tip.anchor} />}
     </span>
   );
 }

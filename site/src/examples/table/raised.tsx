@@ -7,10 +7,12 @@ import {
   TableRow
 } from "@infisical/cipher/ui/table";
 
+const environments = ["Development", "Staging", "QA", "Production", "Disaster recovery"];
+
 const secrets = [
-  { key: "API_BASE_URL", development: "Set", staging: "Set", production: "Set" },
-  { key: "STRIPE_SECRET_KEY", development: "Set", staging: "Set", production: "Missing" },
-  { key: "SENTRY_DSN", development: "Set", staging: "Missing", production: "Set" }
+  { key: "API_BASE_URL", missing: [] as string[] },
+  { key: "STRIPE_SECRET_KEY", missing: ["Production"] },
+  { key: "SENTRY_DSN", missing: ["Staging", "QA"] }
 ];
 
 export default function RaisedTable() {
@@ -21,26 +23,32 @@ export default function RaisedTable() {
           <Table aria-label="Fabricated secrets overview" raised>
             <TableHeader ground="paper">
               <TableRow>
-                <TableHead scope="col">Key</TableHead>
-                <TableHead scope="col">Development</TableHead>
-                <TableHead scope="col">Staging</TableHead>
-                <TableHead scope="col">Production</TableHead>
+                <TableHead scope="col" pin="start">
+                  Key
+                </TableHead>
+                {environments.map((environment) => (
+                  <TableHead key={environment} scope="col">
+                    {environment}
+                  </TableHead>
+                ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {secrets.map((secret) => (
-                <TableRow key={secret.key}>
-                  <TableCell>{secret.key}</TableCell>
-                  <TableCell>{secret.development}</TableCell>
-                  <TableCell>{secret.staging}</TableCell>
-                  <TableCell>{secret.production}</TableCell>
+              {secrets.map((secret, index) => (
+                <TableRow key={secret.key} data-state={index === 1 ? "selected" : undefined}>
+                  <TableCell pin="start">{secret.key}</TableCell>
+                  {environments.map((environment) => (
+                    <TableCell key={environment}>
+                      {secret.missing.includes(environment) ? "Missing" : "Set"}
+                    </TableCell>
+                  ))}
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </div>
         <figcaption className="text-muted-foreground text-xs">
-          {"Raised onto pop, for a table that sits directly on the page"}
+          {"Raised, with a pinned key column and a selected row"}
         </figcaption>
       </figure>
     </div>

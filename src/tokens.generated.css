@@ -177,6 +177,8 @@
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: var(--cipher-sidebar-current);
   --cipher-paper: #f5f3ee;
+  --cipher-table-raised: var(--cipher-surface);
+  --cipher-table-raised-head: var(--cipher-paper);
   --cipher-tint: #faf8f5;
   --cipher-well: var(--cipher-paper);
   --cipher-row-done: var(--cipher-paper);
@@ -450,6 +452,8 @@
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-frame));
   --cipher-paper: #1c1d1f;
+  --cipher-table-raised: #1a1b1e;
+  --cipher-table-raised-head: var(--cipher-table-raised);
   --cipher-tint: #1e1f21;
   --cipher-well: var(--cipher-tint);
   --cipher-row-done: var(--cipher-surface);

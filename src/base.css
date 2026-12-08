@@ -368,7 +368,15 @@
 .cipher [data-cipher-switcher] [cmdk-item]:not([data-has-meta]) > span.inline-flex:last-child {
   margin-inline-start: auto;
 }
+.cipher [data-cipher-switcher] [cmdk-item] > span.inline-flex:last-child {
+  flex: none;
+}
 .cipher [data-cipher-switcher] [data-switcher-meta] {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--cipher-muted);
   font-weight: var(--cipher-type-body-font-weight);
 }

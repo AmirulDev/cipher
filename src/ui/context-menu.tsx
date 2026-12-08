@@ -18,6 +18,7 @@ import { useMenuInset } from "./menu-inset";
 import { useSubPlacement } from "./menu-sub-placement";
 
 import menu from "./menu.module.css";
+import { LabelTip } from "./tooltip";
 
 /**
  * Whether a pointer has pressed inside the open menu. Radix selects the item under a pointerup that
@@ -217,7 +218,7 @@ function ContextMenuContent({
           className={cn(menu.scroller, menu.inset)}
         >
           <MenuKindContext value="context">{children}</MenuKindContext>
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </ContextMenuPrimitive.Content>
     </ContextMenuPrimitive.Portal>
@@ -296,7 +297,7 @@ function ContextMenuSubContent({
           className={cn(menu.scroller, menu.inset)}
         >
           <MenuKindContext value="context">{children}</MenuKindContext>
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
       </ContextMenuPrimitive.SubContent>
     </ContextMenuPrimitive.Portal>

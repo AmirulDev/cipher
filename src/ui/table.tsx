@@ -137,7 +137,7 @@ function Table({
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
-  /** Lifts the table onto pop, a step above the page ground, for a data table that sits directly on the page such as a secrets overview. */
+  /** Lifts the table onto table-raised, one quiet step above the page ground in Dark, for a data table that sits directly on the page such as a secrets overview. Every cell, pinned column and header takes it; Light is unchanged. */
   raised?: boolean;
   /** Layout classes for the scroll container (height caps, flex sizing). ref targets the table element itself. */
   containerClassName?: string;
