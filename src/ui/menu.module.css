@@ -431,6 +431,9 @@ a.row[href],
   font-weight: var(--cipher-type-small-font-weight);
   letter-spacing: var(--cipher-type-small-letter-spacing);
 }
+.row:is([data-highlighted], [data-selected="true"], a:hover, a:focus-visible) :is(.description, .meta, .shortcut) {
+  color: var(--cipher-text2);
+}
 .shortcut {
   display: inline-flex;
   flex: none;

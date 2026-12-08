@@ -20,6 +20,9 @@
     var(--cipher-shadow-pop);
   outline: none;
 }
+.pop:is(.sheet, .dialog) {
+  background-color: var(--cipher-sheet);
+}
 .dialog > *,
 .sheet > * {
   --cipher-size-measure-field: 100%;

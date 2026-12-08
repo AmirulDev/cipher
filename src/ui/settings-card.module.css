@@ -43,6 +43,7 @@
   line-height: var(--cipher-type-title-sm-line-height);
   font-weight: var(--cipher-type-title-sm-font-weight);
   letter-spacing: var(--cipher-type-title-sm-letter-spacing);
+  color: var(--cipher-heading);
 }
 .badges {
   display: flex;

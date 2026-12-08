@@ -55,7 +55,7 @@
   white-space: nowrap;
 }
 .triggerValue[data-placeholder] {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .summary {
   display: flex;
@@ -101,7 +101,7 @@
   color: var(--cipher-muted);
 }
 .chip > [data-placeholder] {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .chip.mono {
   font-family: var(--cipher-font-mono, monospace);
@@ -298,6 +298,9 @@
   line-height: var(--cipher-type-caption-line-height);
   font-weight: var(--cipher-type-body-font-weight);
   letter-spacing: var(--cipher-type-caption-letter-spacing);
+}
+.option:is([data-highlighted], [data-selected="true"]) .optionMeta {
+  color: var(--cipher-text2);
 }
 .option[data-description="stacked"] {
   align-items: flex-start;

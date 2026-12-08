@@ -64,7 +64,7 @@
   color: transparent;
 }
 .placeholder {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .bad {
   text-decoration: underline wavy var(--cipher-bad);

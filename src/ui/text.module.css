@@ -151,7 +151,7 @@
 }
 .heading {
   margin: 0;
-  color: var(--cipher-ink, var(--foreground));
+  color: var(--cipher-heading, var(--foreground));
   font-family: var(--cipher-heading-family);
   font-size: var(--cipher-heading-size);
   line-height: var(--cipher-heading-line);

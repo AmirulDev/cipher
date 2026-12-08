@@ -2614,6 +2614,10 @@
         "module": "table/variants"
       },
       {
+        "title": "Raised",
+        "module": "table/raised"
+      },
+      {
         "title": "Empty and protected selection",
         "module": "table/states"
       },

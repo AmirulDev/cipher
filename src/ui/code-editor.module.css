@@ -48,7 +48,7 @@
   outline: none;
 }
 .fallback::placeholder {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .comment {
   color: var(--cipher-muted);
