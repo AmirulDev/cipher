@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 
+import { hueScope } from "./hue";
 import { fade, snap, spring } from "./motion";
 
 export const LIST_HIGHLIGHT_ITEM =
@@ -24,6 +25,7 @@ type Thumb = {
   height: number;
   radius: string;
   danger: boolean;
+  hue: number | undefined;
   target: number;
   visible: boolean;
   placed: boolean;
@@ -37,6 +39,7 @@ const hidden: Thumb = {
   height: 0,
   radius: "0px",
   danger: false,
+  hue: undefined,
   target: -1,
   visible: false,
   placed: false,
@@ -80,7 +83,8 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * too. A row marked data-highlight-default shows the hover thumb while it is the active row,
  * before any key or pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
  * data-list-item is a row too, highlighted while it has keyboard focus. Render it as the list's
- * last child; it measures its parent.
+ * last child; it measures its parent. A row with data-highlight-hue (degrees) gives its thumb that
+ * hue's scope, so a list can tint one row's highlight in its own hue.
  */
 export function ListHighlight() {
   const self = React.useRef<HTMLSpanElement>(null);
@@ -102,7 +106,15 @@ export function ListHighlight() {
     let yielded = false;
     let frame = 0;
     let settle = 0;
-    const placed = new Map<string, { target: HTMLElement; index: number; danger: boolean }>();
+    const placed = new Map<
+      string,
+      {
+        target: HTMLElement;
+        index: number;
+        danger: boolean;
+        hue: number | undefined;
+      }
+    >();
     const own = (element: Element | null) =>
       element instanceof HTMLElement && element.closest("[data-list-highlight]") === list
         ? element
@@ -132,16 +144,19 @@ export function ListHighlight() {
       const height = target.offsetHeight;
       const radius = getComputedStyle(target).borderRadius;
       const danger = target.matches(DANGER);
+      const hueAttribute = target.getAttribute("data-highlight-hue");
+      const hue = hueAttribute === null ? undefined : Number(hueAttribute);
       const index = all.indexOf(target);
       const last = placed.get(kind);
       const node = self.current?.querySelector<HTMLElement>(`[data-thumb="${kind}"]`);
-      placed.set(kind, { target, index, danger });
+      placed.set(kind, { target, index, danger, hue });
       if (
         !sync &&
         node &&
         last?.target === target &&
         last.index === index &&
-        last.danger === danger
+        last.danger === danger &&
+        last.hue === hue
       ) {
         Object.assign(node.style, {
           left: `${x}px`,
@@ -163,6 +178,7 @@ export function ListHighlight() {
         current.height === height &&
         current.radius === radius &&
         current.danger === danger &&
+        current.hue === hue &&
         current.target === index
           ? current
           : {
@@ -172,6 +188,7 @@ export function ListHighlight() {
               height,
               radius,
               danger,
+              hue,
               target: index,
               visible: true,
               placed: true,
@@ -306,31 +323,36 @@ export function ListHighlight() {
     };
   }, []);
 
-  const thumb = (state: Thumb, kind: "hover" | "selection") => (
-    <motion.span
-      aria-hidden
-      data-slot="list-highlight"
-      data-thumb={kind}
-      data-visible={state.visible || undefined}
-      data-target={state.target}
-      data-danger={state.danger || undefined}
-      initial={false}
-      layout
-      layoutDependency={`${state.x},${state.y},${state.width},${state.height}`}
-      style={{
-        left: state.x,
-        top: state.y,
-        width: state.width,
-        height: state.height,
-        borderRadius: state.radius
-      }}
-      animate={{ opacity: state.visible ? 1 : 0 }}
-      transition={{
-        layout: state.jump || reduced ? snap : spring.moderate,
-        opacity: reduced || state.first ? snap : fade.enter
-      }}
-    />
-  );
+  const thumb = (state: Thumb, kind: "hover" | "selection") => {
+    const scope = state.hue === undefined ? undefined : hueScope(state.hue);
+    return (
+      <motion.span
+        aria-hidden
+        data-slot="list-highlight"
+        data-thumb={kind}
+        data-visible={state.visible || undefined}
+        data-target={state.target}
+        data-danger={state.danger || undefined}
+        data-hue={scope?.["data-hue"]}
+        initial={false}
+        layout
+        layoutDependency={`${state.x},${state.y},${state.width},${state.height}`}
+        style={{
+          ...scope?.style,
+          left: state.x,
+          top: state.y,
+          width: state.width,
+          height: state.height,
+          borderRadius: state.radius
+        }}
+        animate={{ opacity: state.visible ? 1 : 0 }}
+        transition={{
+          layout: state.jump || reduced ? snap : spring.moderate,
+          opacity: reduced || state.first ? snap : fade.enter
+        }}
+      />
+    );
+  };
   return (
     <span ref={self} data-slot="list-highlight-layer" style={{ display: "contents" }}>
       {thumb(selection, "selection")}

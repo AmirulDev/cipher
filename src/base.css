@@ -345,6 +345,12 @@
 .cipher [data-slot="sidebar"][data-collapsed] [data-slot="list-highlight"][data-thumb="hover"] {
   background: var(--cipher-sidebar-rail-hover-highlight);
 }
+.cipher [data-slot="sidebar"] [data-slot="list-highlight"][data-thumb="hover"][data-hue] {
+  background: var(--cipher-sidebar-hue-hover-highlight);
+}
+.cipher [data-slot="sidebar"][data-collapsed] [data-slot="list-highlight"][data-thumb="hover"][data-hue] {
+  background: var(--cipher-sidebar-rail-hue-hover-highlight);
+}
 .cipher
   [data-list-highlight][data-list-highlight]
   :is(
@@ -946,9 +952,9 @@ html[data-cipher-modal="gutter"] {
   --cipher-hue-icon: oklch(var(--cipher-hue-dark-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
 }
 /* The sidebar's current row: hue-icon fading out by 80% of the row, so it follows the scope's hue
-   (and the text color outside one). Hover is the same shape in a neutral mix-ink, so only the
-   current row carries the hue. The
-   collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
+   (and the text color outside one). Hover is the same shape in a neutral mix-ink, except on a row
+   given its own hue (a product row), whose hover thumb takes that hue's scope and washes hue-icon
+   at half the current row's strength. The collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
    as an artifact. In light, a subtle scope washes the current row in the accent and a pop scope
    fills it with the accent, the primary button's color. A light current row's icon matches its
    label, since a hue icon drops under 3:1 on any of those washes; dark keeps the hue icon. */
@@ -978,6 +984,16 @@ html[data-cipher-modal="gutter"] {
     to right,
     color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-sidebar-hover-mix), transparent),
     color-mix(in oklab, var(--cipher-mix-ink) calc(var(--cipher-sidebar-hover-mix) / 3), transparent)
+  );
+  --cipher-sidebar-hue-hover-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
+    transparent 80%
+  );
+  --cipher-sidebar-rail-hue-hover-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
+    color-mix(in oklab, var(--cipher-hue-icon) 4%, transparent)
   );
 }
 .cipher:not([data-scheme="dark"]),
