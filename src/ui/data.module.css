@@ -262,7 +262,7 @@
   padding: var(--cipher-space-6) var(--cipher-space-8);
   min-width: var(--cipher-space-40);
   text-align: right;
-  color: var(--cipher-faint);
+  color: var(--cipher-muted);
   border-right: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 .gridHead > .gutter {
@@ -297,7 +297,7 @@
   background: var(--cipher-accent-wash);
 }
 .gridNull {
-  color: var(--cipher-faint);
+  color: var(--cipher-muted);
   font-style: italic;
 }
 .gridCell[data-dirty] {
@@ -959,6 +959,9 @@ button.rowTitle::after {
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.listRow:is([data-selected], [data-current]) .description {
+  color: var(--cipher-text2);
 }
 .rowError {
   color: var(--cipher-bad);

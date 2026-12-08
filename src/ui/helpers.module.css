@@ -59,8 +59,8 @@
   color: var(--cipher-text2);
 }
 .count[data-tone="hue"] {
-  background: color-mix(in oklab, var(--cipher-hue-text) 16%, transparent);
-  color: var(--cipher-hue-text);
+  background: color-mix(in oklab, var(--cipher-hue-text) 12%, transparent);
+  color: color-mix(in oklab, var(--cipher-hue-text) 70%, var(--cipher-ink));
 }
 .count[data-tone="warn"] {
   background: var(--cipher-warn-bg);

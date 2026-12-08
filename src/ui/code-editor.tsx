@@ -130,7 +130,7 @@ async function loadEditor() {
     ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--cipher-mark)" },
     "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
       { backgroundColor: "var(--cipher-selected-surface)" },
-    ".cm-placeholder": { color: "var(--cipher-muted)" },
+    ".cm-placeholder": { color: "var(--cipher-placeholder)" },
     ".cm-gutters": {
       backgroundColor: "transparent",
       border: "none",
