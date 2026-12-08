@@ -443,7 +443,7 @@ a.row[href] {
 .sidebar[data-collapsed] .nav .row[data-holds-current] {
   --sidebar-row-icon: var(--cipher-sidebar-current-icon);
 }
-.row:not([data-current], :disabled, [aria-disabled="true"]):is(:hover, :focus-visible) > .icon[data-hue] {
+.row:not([data-current], :disabled, [aria-disabled="true"]):is(:hover, :focus-visible) > .icon {
   color: var(--cipher-hue-icon);
 }
 .row[data-current] > .icon,

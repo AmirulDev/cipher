@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "motion/react";
 
+import { hueScope } from "./hue";
 import { fade, snap, spring } from "./motion";
 
 export const LIST_HIGHLIGHT_ITEM =
@@ -36,6 +37,7 @@ type Thumb = {
   height: number;
   radius: string;
   danger: boolean;
+  hue: number | undefined;
   target: number;
   visible: boolean;
   placed: boolean;
@@ -49,6 +51,7 @@ const hidden: Thumb = {
   height: 0,
   radius: "0px",
   danger: false,
+  hue: undefined,
   target: -1,
   visible: false,
   placed: false,
@@ -93,7 +96,9 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * before any key or pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
  * data-list-item is a row too, highlighted while it has keyboard focus. Render it as the list's
  * last child; it measures its parent. While the hovered or keyboard-active row's label is cut off
- * with an ellipsis, tip renders its full text in a pass-through tooltip anchored to that label.
+ * with an ellipsis, tip renders its full text in a pass-through tooltip anchored to that label. A
+ * row with data-highlight-hue (degrees) gives the hover thumb that hue's scope while it rests
+ * there, so a list can tint one row's hover in its own hue.
  */
 export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor: HTMLElement }> }) {
   const self = React.useRef<HTMLSpanElement>(null);
@@ -139,7 +144,10 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
       if (!label || shownTip || performance.now() - tipClosedAt < TIP_SKIP_MS) showTip(label);
       else tipTimer = window.setTimeout(() => showTip(label), TIP_DELAY_MS);
     };
-    const placed = new Map<string, { target: HTMLElement; index: number; danger: boolean }>();
+    const placed = new Map<
+      string,
+      { target: HTMLElement; index: number; danger: boolean; hue: number | undefined }
+    >();
     const own = (element: Element | null) =>
       element instanceof HTMLElement && element.closest("[data-list-highlight]") === list
         ? element
@@ -169,16 +177,19 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
       const height = target.offsetHeight;
       const radius = getComputedStyle(target).borderRadius;
       const danger = target.matches(DANGER);
+      const hueAttribute = target.getAttribute("data-highlight-hue");
+      const hue = hueAttribute === null ? undefined : Number(hueAttribute);
       const index = all.indexOf(target);
       const last = placed.get(kind);
       const node = self.current?.querySelector<HTMLElement>(`[data-thumb="${kind}"]`);
-      placed.set(kind, { target, index, danger });
+      placed.set(kind, { target, index, danger, hue });
       if (
         !sync &&
         node &&
         last?.target === target &&
         last.index === index &&
-        last.danger === danger
+        last.danger === danger &&
+        last.hue === hue
       ) {
         Object.assign(node.style, {
           left: `${x}px`,
@@ -200,6 +211,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
         current.height === height &&
         current.radius === radius &&
         current.danger === danger &&
+        current.hue === hue &&
         current.target === index
           ? current
           : {
@@ -209,6 +221,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
               height,
               radius,
               danger,
+              hue,
               target: index,
               visible: true,
               placed: true,
@@ -334,6 +347,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
         "data-current",
         "aria-current",
         "data-holds-current",
+        "data-highlight-hue",
         "data-state",
         "aria-expanded",
         "aria-checked"
@@ -357,31 +371,36 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
     };
   }, []);
 
-  const thumb = (state: Thumb, kind: "hover" | "selection") => (
-    <motion.span
-      aria-hidden
-      data-slot="list-highlight"
-      data-thumb={kind}
-      data-visible={state.visible || undefined}
-      data-target={state.target}
-      data-danger={state.danger || undefined}
-      initial={false}
-      layout
-      layoutDependency={`${state.x},${state.y},${state.width},${state.height}`}
-      style={{
-        left: state.x,
-        top: state.y,
-        width: state.width,
-        height: state.height,
-        borderRadius: state.radius
-      }}
-      animate={{ opacity: state.visible ? 1 : 0 }}
-      transition={{
-        layout: state.jump || reduced ? snap : spring.moderate,
-        opacity: reduced || state.first ? snap : fade.enter
-      }}
-    />
-  );
+  const thumb = (state: Thumb, kind: "hover" | "selection") => {
+    const scope = kind === "hover" && state.hue !== undefined ? hueScope(state.hue) : undefined;
+    return (
+      <motion.span
+        aria-hidden
+        data-slot="list-highlight"
+        data-thumb={kind}
+        data-visible={state.visible || undefined}
+        data-target={state.target}
+        data-danger={state.danger || undefined}
+        data-hue={scope?.["data-hue"]}
+        initial={false}
+        layout
+        layoutDependency={`${state.x},${state.y},${state.width},${state.height}`}
+        style={{
+          ...scope?.style,
+          left: state.x,
+          top: state.y,
+          width: state.width,
+          height: state.height,
+          borderRadius: state.radius
+        }}
+        animate={{ opacity: state.visible ? 1 : 0 }}
+        transition={{
+          layout: state.jump || reduced ? snap : spring.moderate,
+          opacity: reduced || state.first ? snap : fade.enter
+        }}
+      />
+    );
+  };
   return (
     <span ref={self} data-slot="list-highlight-layer" style={{ display: "contents" }}>
       {thumb(selection, "selection")}

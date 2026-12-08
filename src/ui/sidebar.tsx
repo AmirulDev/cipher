@@ -293,6 +293,7 @@ const SidebarRow = ({
     "data-sidebar-back": back || undefined,
     "data-sidebar-drill": back || drillIn || undefined,
     "data-sidebar-target": "",
+    "data-highlight-hue": back ? undefined : item.hue,
     "data-current": isCurrent || undefined,
     "data-holds-current": (holdsCurrent && !isCurrent) || undefined,
     "data-child": child || undefined,
@@ -392,6 +393,7 @@ const SidebarGroup = ({
               type="button"
               className={styles.row}
               data-sidebar-target=""
+              data-highlight-hue={item.hue}
               data-holds-current={holdsCurrent || undefined}
               aria-label={nameIds.length > 1 ? undefined : item.label}
               aria-labelledby={nameIds.length > 1 ? nameIds.join(" ") : undefined}
@@ -466,6 +468,7 @@ const SidebarGroup = ({
       type="button"
       className={styles.row}
       data-sidebar-target=""
+      data-highlight-hue={item.hue}
       data-holds-current={holdsCurrent || undefined}
       aria-expanded={open}
       aria-controls={listId}

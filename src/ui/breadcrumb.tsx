@@ -25,6 +25,7 @@ export type BreadcrumbCrumb = {
   /** Runs on click beside `link` or `href`. On its own the crumb renders as a button, which can't open in a new tab, and development builds warn. */
   onNavigate?: React.MouseEventHandler<HTMLElement>;
   mono?: boolean;
+  /** Leading icon. An icon given a hue scope (hueScope) shows in that hue's hue-icon, such as the organization's own hue on its root crumb. */
   media?: React.ReactNode;
   switcher?: BreadcrumbSwitcher;
   /** DropdownMenuItems for a menu on the current crumb, such as Copy path. The crumb becomes the menu's trigger. */
