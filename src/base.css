@@ -965,7 +965,9 @@ html[data-cipher-modal="gutter"] {
    at half the current row's strength. The collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
    as an artifact. In light, inside any hue scope, the current row holds the accent, the primary
    button's color, solid for the first 35% of the row and then fades out (on the rail, to 60%), with
-   its label and icon in on-accent ink, so a light hue such as yellow keeps its true color. Dark
+   its label and icon in on-accent ink, so a light hue such as yellow keeps its true color. An
+   accent dark enough to take white on-accent ink stays solid across the row (hueScope sets
+   --cipher-accent-fade to the accent), since white text would vanish over the fade. Dark
    keeps the hue icon. */
 .cipher,
 .cipher [data-hue] {
@@ -1014,11 +1016,15 @@ html[data-cipher-modal="gutter"] {
   --cipher-sidebar-current-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-count: var(--cipher-ink);
   --cipher-sidebar-current-count-fg: var(--cipher-surface);
-  --cipher-sidebar-current-highlight: linear-gradient(to right, var(--cipher-accent) 35%, transparent);
+  --cipher-sidebar-current-highlight: linear-gradient(
+    to right,
+    var(--cipher-accent) 35%,
+    var(--cipher-accent-fade, transparent)
+  );
   --cipher-sidebar-rail-current-highlight: linear-gradient(
     to right,
     var(--cipher-accent) 35%,
-    color-mix(in oklab, var(--cipher-accent) 60%, transparent)
+    color-mix(in oklab, var(--cipher-accent) 60%, var(--cipher-accent-fade, transparent))
   );
 }
 
