@@ -199,7 +199,7 @@
   --cipher-heading: #1b1a17;
   --cipher-placeholder: #8b8981;
   --cipher-sheet: #fcfaf5;
-  --cipher-mix-ink: #2b2820;
+  --cipher-mix-ink: #2d281c;
   --cipher-on-ink: var(--cipher-white);
   --cipher-accent: #e3f047;
   --cipher-accent-2: #d3df29;
@@ -474,7 +474,7 @@
   --cipher-heading: #ededed;
   --cipher-placeholder: #6e6e6e;
   --cipher-sheet: #141518;
-  --cipher-mix-ink: #eef0f4;
+  --cipher-mix-ink: #eef0f6;
   --cipher-on-ink: var(--cipher-black);
   --cipher-accent: #e3f047;
   --cipher-accent-2: #d1de23;
