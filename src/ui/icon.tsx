@@ -16,7 +16,7 @@ type IconProps = Omit<React.ComponentPropsWithoutRef<"svg">, "name"> & {
   icon?: IconSource;
   size?: number | string;
   label?: string;
-  /** draw redraws the icon's strokes when the Card around it is hovered or focused. Ignored for Lucide fallbacks and under reduced motion. */
+  /** draw redraws the icon's strokes when the Card or sidebar row around it is hovered or focused. Ignored for Lucide fallbacks and under reduced motion. */
   motion?: "draw";
   /** Fills the glyph, for the on state of a toggle such as a favorite star. The fill takes the product hue inside a hue scope, else the current color. */
   filled?: boolean;
