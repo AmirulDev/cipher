@@ -301,6 +301,7 @@ export function ListHighlight() {
         "data-current",
         "aria-current",
         "data-holds-current",
+        "data-highlight-hue",
         "data-state",
         "aria-expanded",
         "aria-checked"
