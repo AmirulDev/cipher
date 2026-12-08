@@ -299,6 +299,9 @@
   font-weight: var(--cipher-type-body-font-weight);
   letter-spacing: var(--cipher-type-caption-letter-spacing);
 }
+.option:is([data-highlighted], [data-selected="true"]) .optionMeta {
+  color: var(--cipher-text2);
+}
 .option[data-description="stacked"] {
   align-items: flex-start;
 }

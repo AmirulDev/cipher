@@ -92,7 +92,7 @@
   font-variant-numeric: tabular-nums;
 }
 .day[data-outside] .dayNumber {
-  color: var(--cipher-faint);
+  color: var(--cipher-muted);
 }
 .day[data-today] .dayNumber {
   background: var(--cipher-ink);
