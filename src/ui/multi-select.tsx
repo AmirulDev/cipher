@@ -10,7 +10,7 @@ import { Icon, type IconSource } from "./icon";
 import { useMenuInset } from "./menu-inset";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover";
 import { Spinner } from "./spinner";
-import { Tooltip } from "./tooltip";
+import { LabelTip, Tooltip } from "./tooltip";
 
 import controlStyles from "./controls.module.css";
 import menu from "./menu.module.css";
@@ -692,7 +692,7 @@ export function MultiSelect({
               </span>
             </div>
           )}
-          <ListHighlight />
+          <ListHighlight tip={LabelTip} />
         </div>
         {createAction && (
           <div className={cn(menu.inset, menu.actionFooter)} data-slot="multi-select-create-footer">
@@ -716,13 +716,13 @@ export function MultiSelect({
               <span className={styles.optionLabel}>{createAction.label}</span>
               {createBlocked && <span className={styles.optionMeta}>{createBlocked}</span>}
             </div>
-            <ListHighlight />
+            <ListHighlight tip={LabelTip} />
           </div>
         )}
         {footer && (
           <div className={cn(menu.inset, menu.actionFooter)} data-slot="multi-select-footer">
             {typeof footer === "string" ? <p className={menu.footerText}>{footer}</p> : footer}
-            <ListHighlight />
+            <ListHighlight tip={LabelTip} />
           </div>
         )}
         {createError && (

@@ -2,7 +2,7 @@ import { type ReactElement, type ReactNode, useCallback, useEffect, useRef, useS
 
 import { CipherLink, type CipherLinkTarget } from "../lib/link";
 import { useControllableState } from "../lib/use-controllable-state";
-import { titleIfClamped } from "../lib/utils";
+import { cn, titleIfClamped } from "../lib/utils";
 import {
   Command,
   CommandEmpty,
@@ -15,6 +15,8 @@ import {
 import { Icon, type IconSource } from "./icon";
 import { Kbd } from "./kbd";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "./popover";
+
+import menu from "./menu.module.css";
 
 export interface SwitcherOption {
   value: string;
@@ -78,7 +80,7 @@ const SwitcherActionItem = ({
   const content = (
     <>
       {action.icon && <Icon icon={action.icon} />}
-      {action.label}
+      <span className={menu.title}>{action.label}</span>
       {action.shortcut && <Kbd>{action.shortcut}</Kbd>}
     </>
   );
@@ -269,17 +271,23 @@ export const Switcher = ({
                       }}
                     >
                       {option.media}
-                      <span className={option.mono ? "font-mono" : undefined}>
-                        {option.label}
-                        {option.description && (
+                      {option.description ? (
+                        <span className={menu.text}>
+                          <span className={cn(menu.title, option.mono && "font-mono")}>
+                            {option.label}
+                          </span>
                           <span
                             className="cipher-switcher-description"
                             onPointerEnter={(event) => titleIfClamped(event.currentTarget)}
                           >
                             {option.description}
                           </span>
-                        )}
-                      </span>
+                        </span>
+                      ) : (
+                        <span className={cn(menu.title, option.mono && "font-mono")}>
+                          {option.label}
+                        </span>
+                      )}
                       {option.meta && (
                         <span
                           data-switcher-meta=""
