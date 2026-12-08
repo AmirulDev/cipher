@@ -263,14 +263,39 @@ const activatesRow = (event: React.MouseEvent<HTMLTableRowElement>) => {
   return !(selection && !selection.isCollapsed && row.contains(selection.anchorNode));
 };
 
+let rowsHoldOverlays: boolean | undefined;
+
+/**
+ * Whether a positioned row contains its absolutely positioned descendants. WebKit before its 2026
+ * table rewrite skips the row and sizes them to the next positioned ancestor, so every RowLink cover
+ * spans the table and the last row's, painted on top, takes the hover and clicks of every row.
+ */
+const rowsContainOverlays = () => {
+  if (rowsHoldOverlays !== undefined) return rowsHoldOverlays;
+  const table = document.createElement("table");
+  table.style.cssText = "position:absolute;top:0;left:0;visibility:hidden;border-spacing:0";
+  const body = table.createTBody();
+  body.insertRow().insertCell().style.cssText = "height:8px;padding:0";
+  const row = body.insertRow();
+  row.style.position = "relative";
+  const cell = row.insertCell();
+  cell.style.cssText = "height:8px;padding:0";
+  const probe = cell.appendChild(document.createElement("span"));
+  probe.style.cssText = "position:absolute;top:0";
+  document.body.append(table);
+  rowsHoldOverlays = probe.getBoundingClientRect().top - table.getBoundingClientRect().top >= 4;
+  table.remove();
+  return rowsHoldOverlays;
+};
+
 const setFlag = (element: Element, name: string, on: boolean) => {
   if (element.hasAttribute(name) !== on) element.toggleAttribute(name, on);
 };
 
 /**
  * Marks what the row's styles depend on in its own DOM: a lone full-width cell, an open popup trigger,
- * the last leading pinned cell and cells that hold only text. Rows render arbitrary cells, so the DOM is
- * the only place this is known.
+ * a RowLink cover the row has to clip, the last leading pinned cell and cells that hold only text. Rows
+ * render arbitrary cells, so the DOM is the only place this is known.
  */
 const markRow = (row: HTMLTableRowElement): Record<PinKind, boolean> => {
   const cells = [...row.children];
@@ -282,6 +307,11 @@ const markRow = (row: HTMLTableRowElement): Record<PinKind, boolean> => {
     row.querySelector(
       ':is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"])[aria-expanded="true"]'
     ) !== null
+  );
+  setFlag(
+    row,
+    "data-clip-overlay",
+    row.hasAttribute("data-stretched-link") && !rowsContainOverlays()
   );
   const starts = cells.filter((cell) => cell.getAttribute("data-pin") === "start");
   const edge = starts.at(-1);

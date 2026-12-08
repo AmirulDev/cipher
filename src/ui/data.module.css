@@ -1237,12 +1237,16 @@ button.rowTitle::after {
   border: var(--cipher-size-focus-ring) solid var(--cipher-ink);
   pointer-events: none;
 }
-/* A table row draws the same ring from its cells: a box on the tr itself becomes an extra column in table layout. Zero specificity keeps pinned cells sticky. */
-:where(.nativeTableRow[data-focus-ring]) > :where(td, th) {
+/* A table row draws the same ring from its cells: a box on the tr itself becomes an extra column in table layout. Zero specificity keeps pinned cells sticky. A row that clips its RowLink cover draws the link's ring here too. */
+:where(
+    .nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
+  )
+  > :where(td, th) {
   position: relative;
   isolation: isolate;
 }
-.nativeTableRow[data-focus-ring] > :is(td, th)::after {
+.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
+  > :is(td, th)::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -1252,10 +1256,12 @@ button.rowTitle::after {
   border-block-width: var(--cipher-size-focus-ring);
   pointer-events: none;
 }
-.nativeTableRow[data-focus-ring] > :is(td, th):first-child::after {
+.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
+  > :is(td, th):first-child::after {
   border-inline-start-width: var(--cipher-size-focus-ring);
 }
-.nativeTableRow[data-focus-ring] > :is(td, th):last-child::after {
+.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
+  > :is(td, th):last-child::after {
   inset-inline-end: 0;
   border-inline-end-width: var(--cipher-size-focus-ring);
 }
