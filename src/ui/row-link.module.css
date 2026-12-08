@@ -122,10 +122,10 @@
   cursor: pointer;
 }
 /* Where the engine sizes a row's cover to the table instead of the row (rowsContainOverlays in table.tsx), the row clips it so it can't take another row's hover or clicks. That clips its ring too, so the row's cells draw one (data.module.css). */
-:global(tr)[data-clip-overlay] {
+:global(tr)[data-clip-overlay]:not(:global([data-stacked]) *) {
   clip-path: inset(0);
 }
-:global(tr)[data-clip-overlay] .stretched:focus-visible::after {
+:global(tr)[data-clip-overlay]:not(:global([data-stacked]) *) .stretched:focus-visible::after {
   outline: none;
 }
 :global([data-slot="card"])[data-stretched-link]:hover {

@@ -1259,8 +1259,8 @@ button.rowTitle::after {
   inset-inline-end: 0;
   border-inline-end-width: var(--cipher-size-focus-ring);
 }
-/* A row that clips its RowLink cover (row-link.module.css) draws the link's ring with inset shadows over the cell's own (drop, pinned edge and frame cover): positioning the cells would shrink the cover to one cell. */
-.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th) {
+/* A row that clips its RowLink cover (row-link.module.css) draws the link's ring with inset shadows over the cell's own (drop, pinned edge and frame cover): positioning the cells would shrink the cover to one cell. A stacked row is a grid, which contains the cover, so it keeps the link's own ring. */
+.tableScroll:not([data-stacked]) .nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th) {
   --cipher-row-ring-edges:
     inset 0 var(--cipher-size-focus-ring) 0 var(--cipher-ink),
     inset 0 calc(-1 * var(--cipher-size-focus-ring)) 0 var(--cipher-ink);
@@ -1269,15 +1269,22 @@ button.rowTitle::after {
     var(--cipher-pin-frame, 0 0 transparent);
   box-shadow: var(--cipher-row-ring-edges), var(--cipher-row-cell-shadows);
 }
-.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):first-child {
+.tableScroll:not([data-stacked]) .nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):first-child {
   box-shadow:
     var(--cipher-row-ring-edges),
     inset var(--cipher-size-focus-ring) 0 0 var(--cipher-ink),
     var(--cipher-row-cell-shadows);
 }
-.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):last-child {
+.tableScroll:not([data-stacked]) .nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):last-child {
   box-shadow:
     var(--cipher-row-ring-edges),
+    inset calc(-1 * var(--cipher-size-focus-ring)) 0 0 var(--cipher-ink),
+    var(--cipher-row-cell-shadows);
+}
+.tableScroll:not([data-stacked]) .nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):only-child {
+  box-shadow:
+    var(--cipher-row-ring-edges),
+    inset var(--cipher-size-focus-ring) 0 0 var(--cipher-ink),
     inset calc(-1 * var(--cipher-size-focus-ring)) 0 0 var(--cipher-ink),
     var(--cipher-row-cell-shadows);
 }
