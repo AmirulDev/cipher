@@ -172,6 +172,7 @@
   --cipher-pop-line: var(--cipher-line-soft);
   --cipher-inset: var(--cipher-surface);
   --cipher-sidebar: var(--cipher-paper);
+  --cipher-sidebar-label: var(--cipher-muted);
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: var(--cipher-sidebar-current);
   --cipher-paper: #f5f3ee;
@@ -227,14 +228,16 @@
   --cipher-info-bg: #dfe7ef;
   --cipher-info-wash: #eef3f8;
   --cipher-info-line: #c3d1df;
-  --cipher-folder: #80661f;
-  --cipher-kind-import: #1d6670;
-  --cipher-kind-dynamic-secret: #a24d17;
+  --cipher-folder: #a68110;
+  --cipher-kind-import: #1394a4;
+  --cipher-kind-dynamic-secret: #d96410;
   --cipher-kind-folder: var(--cipher-folder);
-  --cipher-kind-rotation: var(--cipher-info);
-  --cipher-kind-honey-token: #98397e;
-  --cipher-kind-proxy: #5e4da1;
-  --cipher-ok-icon: var(--cipher-ok);
+  --cipher-kind-rotation: var(--cipher-info-icon);
+  --cipher-kind-honey-token: #d258b0;
+  --cipher-kind-proxy: #8d72f1;
+  --cipher-ok-icon: #13996c;
+  --cipher-warn-icon: #b37d10;
+  --cipher-info-icon: #128be6;
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
@@ -332,6 +335,7 @@
   --cipher-toggle-pressed-line-accent-2: 100%;
   --cipher-selected-ink: var(--cipher-ink);
   --cipher-halftone-peak: 42%;
+  --cipher-halftone-accent-peak: 85%;
   --cipher-halftone-peak-hover: 90%;
   --cipher-halftone-gamma: 1;
   --cipher-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -435,6 +439,7 @@
   --cipher-pop-line: var(--cipher-line-soft);
   --cipher-inset: #121212;
   --cipher-sidebar: #090909;
+  --cipher-sidebar-label: var(--cipher-text2);
   --cipher-sidebar-current: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-sidebar));
   --cipher-sidebar-hover: color-mix(in srgb, var(--cipher-mix-ink) var(--cipher-current-mix), var(--cipher-frame));
   --cipher-paper: #161616;
@@ -498,6 +503,8 @@
   --cipher-kind-honey-token: #e79bce;
   --cipher-kind-proxy: #b6aeee;
   --cipher-ok-icon: #69d98d;
+  --cipher-warn-icon: var(--cipher-warn);
+  --cipher-info-icon: var(--cipher-info);
   --cipher-chart-1: var(--cipher-ink);
   --cipher-chart-2: var(--cipher-muted);
   --cipher-chart-3: var(--cipher-accent);
@@ -595,6 +602,7 @@
   --cipher-toggle-pressed-line-accent-2: 0%;
   --cipher-selected-ink: var(--cipher-ink);
   --cipher-halftone-peak: 20%;
+  --cipher-halftone-accent-peak: 50%;
   --cipher-halftone-peak-hover: 90%;
   --cipher-halftone-gamma: 1.3;
   --cipher-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-0.5'/%3E%3CfeFuncG type='linear' slope='2' intercept='-0.5'/%3E%3CfeFuncB type='linear' slope='2' intercept='-0.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");

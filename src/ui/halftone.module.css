@@ -10,6 +10,7 @@
   transition: opacity var(--cipher-duration-slow) var(--cipher-ease-fade);
 }
 .halftone[data-tone="accent"] {
+  opacity: calc(var(--cipher-halftone-accent-peak) * var(--halftone-intensity, 1));
   color: var(--cipher-accent);
 }
 .halftone[data-tone="ink"] {
