@@ -269,6 +269,10 @@ export function Combobox({
   };
   const contentId = React.useId();
   const [query, setQuery] = React.useState("");
+  if (blocked && open) {
+    setOpen(false);
+    setQuery("");
+  }
   const creation = useOptionCreation(inlineCreate, () => changeOpen(false));
   const { creating, error } = creation;
   const changeQuery = (next: string) => {
@@ -543,7 +547,7 @@ export function Combobox({
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (!blocked) changeOpen(next);
+        if (!next || !blocked) changeOpen(next);
       }}
     >
       {control}
@@ -598,7 +602,7 @@ export function Combobox({
                         <ReasonCommandItem
                           key={option.value}
                           value={option.value}
-                          disabled={option.disabled || Boolean(reason) || disabled}
+                          disabled={option.disabled || Boolean(reason) || blocked}
                           aria-describedby={reason && reasonId}
                           data-disabled-reason={reason ? "" : undefined}
                           className={reason && styles.reasonOption}
