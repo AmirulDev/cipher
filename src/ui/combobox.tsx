@@ -338,6 +338,7 @@ export function Combobox({
     blockedRef.current = blocked;
     if (!blocked) return;
     changeOpen(false);
+    guard.setIsDiscardDialogOpen(false);
     closeDialog();
   }, [blocked]);
   const complete = (id: number, option: ComboboxOption) => {
