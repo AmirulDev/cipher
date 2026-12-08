@@ -83,8 +83,8 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * too. A row marked data-highlight-default shows the hover thumb while it is the active row,
  * before any key or pointer moves it, so a lone Create row reads as what Enter does. A plain button marked
  * data-list-item is a row too, highlighted while it has keyboard focus. Render it as the list's
- * last child; it measures its parent. A row with data-highlight-hue (degrees) gives its thumb that
- * hue's scope, so a list can tint one row's highlight in its own hue.
+ * last child; it measures its parent. A row with data-highlight-hue (degrees) gives the hover thumb
+ * that hue's scope while it rests there, so a list can tint one row's hover in its own hue.
  */
 export function ListHighlight() {
   const self = React.useRef<HTMLSpanElement>(null);
@@ -324,7 +324,7 @@ export function ListHighlight() {
   }, []);
 
   const thumb = (state: Thumb, kind: "hover" | "selection") => {
-    const scope = state.hue === undefined ? undefined : hueScope(state.hue);
+    const scope = kind === "hover" && state.hue !== undefined ? hueScope(state.hue) : undefined;
     return (
       <motion.span
         aria-hidden
