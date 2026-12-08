@@ -128,6 +128,10 @@ a.button[href]:not([aria-busy="true"]) {
   box-shadow: 0 0 0 var(--cipher-space-2) var(--cipher-surface);
   pointer-events: none;
 }
+.iconOnly > .cornerBadge {
+  inset-inline-start: calc(100% - var(--cipher-space-8));
+  inset-inline-end: auto;
+}
 [data-framed] .cornerBadge {
   background: var(--cipher-tint);
   box-shadow: 0 0 0 var(--cipher-space-2) var(--cipher-tint);

@@ -12,6 +12,7 @@ From [Lucide](https://lucide.dev) 1.75.0, under the ISC License.
 | `cable` | cable |
 | `cert` | certificate |
 | `clipboard-list` | clipboard-list |
+| `columns` | columns-3-cog |
 | `file-badge` | file-badge |
 | `funnel` | funnel |
 | `id-card` | id-card |
