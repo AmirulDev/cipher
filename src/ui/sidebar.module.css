@@ -333,7 +333,7 @@
   background: var(--cipher-sidebar-hover-highlight);
 }
 .flyoutCurrent.flyoutCurrent {
-  font-weight: 600;
+  color: var(--cipher-sidebar-current-fg);
 }
 .section {
   display: flex;
@@ -400,7 +400,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--cipher-text2);
+  color: var(--cipher-sidebar-label);
   font-family: var(--cipher-type-row-title-font-family);
   font-size: var(--cipher-type-row-title-font-size);
   line-height: var(--cipher-type-row-title-line-height);
@@ -430,10 +430,34 @@ a.row[href] {
 }
 .row[data-current],
 .row[data-current]:hover,
+.row[data-current]:active,
+.sidebar[data-collapsed] .nav .row[data-holds-current] {
+  color: var(--cipher-sidebar-current-fg);
+}
+.row[data-current],
+.row[data-current]:hover,
 .row[data-current]:active {
   background: var(--cipher-sidebar-current);
+}
+.row[data-current],
+.sidebar[data-collapsed] .nav .row[data-holds-current] {
+  --sidebar-row-icon: var(--cipher-sidebar-current-icon);
+}
+.row[data-current] > .icon,
+.sidebar[data-collapsed] .nav .row[data-holds-current] > .icon {
+  color: var(--sidebar-row-icon);
+}
+.footer .row[data-current],
+.footer .row[data-current] > .icon {
   color: var(--cipher-ink);
-  font-weight: 600;
+}
+.row[data-current] .count[data-tone="accent"],
+.flyoutCurrent [data-slot="count"][data-tone="accent"] {
+  background: var(--cipher-sidebar-current-count);
+  color: var(--cipher-sidebar-current-count-fg);
+}
+:where(:global(.cipher:not([data-scheme="dark"]))) .icon[data-hue] {
+  color: var(--cipher-hue-icon);
 }
 .row[data-holds-current] {
   color: var(--cipher-ink);

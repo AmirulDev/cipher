@@ -2,6 +2,7 @@ import * as React from "react";
 import { CircleHelp } from "lucide-react";
 
 import { CipherLink, type CipherLinkTarget, useCipherLinkMatch } from "../lib/link";
+import { hueScope } from "../lib/hue";
 import { ListHighlight } from "../lib/list-highlight";
 import { useReportPresence } from "../lib/presence-count";
 import { useControllableState } from "../lib/use-controllable-state";
@@ -48,6 +49,8 @@ export interface SidebarLink {
   drillIn?: boolean;
   link?: CipherLinkTarget;
   level?: string;
+  /** A product hue in degrees for the row's icon, such as each product's row at the organization level. Light only: dark keeps every rest icon neutral. */
+  hue?: number;
 }
 export interface SidebarItem extends SidebarLink {
   children?: readonly SidebarLink[];
@@ -223,7 +226,12 @@ const RowContent = ({
     <>
       {!child &&
         (item.icon ? (
-          <Icon icon={item.icon} size="var(--cipher-size-sidebar-icon)" className={styles.icon} />
+          <Icon
+            icon={item.icon}
+            size="var(--cipher-size-sidebar-icon)"
+            className={styles.icon}
+            {...(item.hue === undefined ? undefined : hueScope(item.hue))}
+          />
         ) : (
           <span className={styles.monogram} aria-hidden="true">
             {item.label.charAt(0)}

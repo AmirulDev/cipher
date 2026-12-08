@@ -19,17 +19,19 @@ const sections: SidebarProps["sections"] = [
         id: "secrets",
         label: "Secrets Management",
         icon: "key",
+        hue: 95,
         children: [
           { id: "secrets-projects", label: "Projects" },
           { id: "secrets-insights", label: "Insights" },
           { id: "secrets-sharing", label: "Secret sharing" }
         ]
       },
-      { id: "certificates", label: "Certificates (PKI)", icon: "cert" },
+      { id: "certificates", label: "Certificates (PKI)", icon: "cert", hue: 56 },
       {
         id: "agent-vault",
         label: "Agent Vault",
         icon: "agent",
+        hue: 152,
         badge: (
           <Badge size="sm" tone="soft" collapse>
             Preview

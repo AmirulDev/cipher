@@ -911,30 +911,52 @@ html[data-cipher-modal="gutter"] {
    is declared, so colors built on .cipher would never see a nested --cipher-hue. */
 .cipher {
   --cipher-hue-icon: currentColor;
+  --cipher-hue-text: currentColor;
   --cipher-hue-tint: var(--cipher-faint);
   --cipher-hue-soft: var(--cipher-tint);
   --cipher-hue-fill: currentColor;
 }
+/* hueScope sets --cipher-hue-icon-lc and --cipher-hue-text-lc per hue (inkRamp: fixed contrast,
+   full chroma), and dark reads --cipher-hue-dark-lc, the hue's unpinned accent. A scope set by hand
+   falls back to the fixed per-level pair. */
 .cipher[data-hue],
 .cipher [data-hue] {
-  --cipher-hue-icon: oklch(var(--cipher-hue-subtle-icon) var(--cipher-hue));
+  --cipher-hue-icon: oklch(var(--cipher-hue-icon-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
+  --cipher-hue-text: oklch(var(--cipher-hue-text-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
   --cipher-hue-tint: oklch(var(--cipher-hue-subtle-tint) var(--cipher-hue));
   --cipher-hue-soft: oklch(var(--cipher-hue-subtle-soft) var(--cipher-hue));
   --cipher-hue-fill: oklch(var(--cipher-hue-subtle-fill) var(--cipher-hue));
 }
 .cipher[data-hue="pop"],
 .cipher [data-hue="pop"] {
-  --cipher-hue-icon: oklch(var(--cipher-hue-pop-icon) var(--cipher-hue));
+  --cipher-hue-icon: oklch(var(--cipher-hue-icon-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
+  --cipher-hue-text: oklch(var(--cipher-hue-text-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
   --cipher-hue-tint: oklch(var(--cipher-hue-pop-tint) var(--cipher-hue));
   --cipher-hue-soft: oklch(var(--cipher-hue-pop-soft) var(--cipher-hue));
   --cipher-hue-fill: oklch(var(--cipher-hue-pop-fill) var(--cipher-hue));
 }
+.cipher[data-scheme="dark"][data-hue],
+.cipher[data-scheme="dark"] [data-hue] {
+  --cipher-hue-icon: oklch(var(--cipher-hue-dark-lc, var(--cipher-hue-subtle-icon)) var(--cipher-hue));
+  --cipher-hue-text: var(--cipher-hue-icon);
+}
+.cipher[data-scheme="dark"][data-hue="pop"],
+.cipher[data-scheme="dark"] [data-hue="pop"] {
+  --cipher-hue-icon: oklch(var(--cipher-hue-dark-lc, var(--cipher-hue-pop-icon)) var(--cipher-hue));
+}
 /* The sidebar's current and hover rows: hue-icon fading out by 80% of the row, so they follow the
    scope's hue (and the text color outside one). Hover is the same shape at half strength. The
    collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
-   as an artifact. */
+   as an artifact. In light, a subtle scope washes the current row in the accent and a pop scope
+   fills it with the accent, the primary button's color. A light current row's icon matches its
+   label, since a hue icon drops under 3:1 on any of those washes; dark keeps the hue icon. */
 .cipher,
 .cipher [data-hue] {
+  --cipher-kind-secret: var(--cipher-hue-icon);
+  --cipher-sidebar-current-fg: var(--cipher-ink);
+  --cipher-sidebar-current-icon: var(--cipher-hue-icon);
+  --cipher-sidebar-current-count: var(--cipher-accent);
+  --cipher-sidebar-current-count-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-highlight: linear-gradient(
     to right,
     color-mix(in oklab, var(--cipher-hue-icon) 24%, transparent),
@@ -955,6 +977,31 @@ html[data-cipher-modal="gutter"] {
     color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
     color-mix(in oklab, var(--cipher-hue-icon) 4%, transparent)
   );
+}
+.cipher:not([data-scheme="dark"]),
+.cipher:not([data-scheme="dark"]) [data-hue] {
+  --cipher-sidebar-current-icon: var(--cipher-sidebar-current-fg);
+}
+.cipher:not([data-scheme="dark"])[data-hue],
+.cipher:not([data-scheme="dark"]) [data-hue] {
+  --cipher-sidebar-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-accent) 55%, transparent),
+    transparent 80%
+  );
+  --cipher-sidebar-rail-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-accent) 55%, transparent),
+    color-mix(in oklab, var(--cipher-accent) 18%, transparent)
+  );
+}
+.cipher:not([data-scheme="dark"])[data-hue="pop"],
+.cipher:not([data-scheme="dark"]) [data-hue="pop"] {
+  --cipher-sidebar-current-fg: var(--cipher-on-accent);
+  --cipher-sidebar-current-count: var(--cipher-ink);
+  --cipher-sidebar-current-count-fg: var(--cipher-surface);
+  --cipher-sidebar-current-highlight: var(--cipher-accent);
+  --cipher-sidebar-rail-current-highlight: var(--cipher-accent);
 }
 
 .cipher [data-slot="card"]:is(:hover, :focus-within) [data-icon-motion="draw"] > * {

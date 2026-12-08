@@ -83,20 +83,49 @@ export const accentRamp = (hue: number, lightness?: number) => {
   return ramp;
 };
 
-/** Props that make an element a hue scope: its descendants read --cipher-hue-icon, --cipher-hue-tint, --cipher-hue-soft and --cipher-hue-fill built from this hue, and the accent (accent, accent-2, accent-wash, accent-line, accent-fg and the accent button material) follows it too. Use subtle where several hues share a page and pop inside a single-hue scope. Outside every scope the accent is Infisical yellow. */
+const ICON_CONTRAST = 3.6;
+const TEXT_CONTRAST = 4.6;
+const inks = new Map<number, { icon: string; text: string; dark: string }>();
+
+const lightestAt = (hue: number, target: number) => {
+  for (let l = 0.9; l > 0.3; l -= 0.0025) {
+    const c = Math.min(BRAND.c, maxChroma(l, hue) * 0.97);
+    if (contrast(luminance(l, c, hue), 1) >= target) return `${l.toFixed(3)} ${c.toFixed(3)}`;
+  }
+  return `0.300 ${Math.min(BRAND.c, maxChroma(0.3, hue) * 0.97).toFixed(3)}`;
+};
+
+/** hue-icon and hue-text for a hue. Light: the lightest oklch point, at the brand chroma or the hue's gamut limit, that holds 3.6:1 (icon) and 4.6:1 (text) on surface. Fixing contrast instead of chroma lets every hue reach its full color at the same weight. Dark: the hue's default accent, ignoring a pinned accent lightness so a dark button accent never darkens the ink. */
+export const inkRamp = (hue: number) => {
+  const cached = inks.get(hue);
+  if (cached) return cached;
+  const ramp = {
+    icon: lightestAt(hue, ICON_CONTRAST),
+    text: lightestAt(hue, TEXT_CONTRAST),
+    dark: accentRamp(hue).accent
+  };
+  inks.set(hue, ramp);
+  return ramp;
+};
+
+/** Props that make an element a hue scope: its descendants read --cipher-hue-icon, --cipher-hue-text, --cipher-hue-tint, --cipher-hue-soft and --cipher-hue-fill built from this hue, and the accent (accent, accent-2, accent-wash, accent-line, accent-fg and the accent button material) follows it too. Use subtle where several hues share a page and pop inside a single-hue scope. Outside every scope the accent is Infisical yellow. */
 export const hueScope = (
   hue: number,
   level: HueLevel = "subtle",
   options: { lightness?: number } = {}
 ) => {
   const { accent, accent2, on } = accentRamp(hue, options.lightness);
+  const ink = inkRamp(hue);
   return {
     "data-hue": level,
     style: {
       "--cipher-hue": hue,
       "--cipher-accent-lc": accent,
       "--cipher-accent-2-lc": accent2,
-      "--cipher-accent-on": on
+      "--cipher-accent-on": on,
+      "--cipher-hue-icon-lc": ink.icon,
+      "--cipher-hue-text-lc": ink.text,
+      "--cipher-hue-dark-lc": ink.dark
     } as React.CSSProperties
   };
 };
