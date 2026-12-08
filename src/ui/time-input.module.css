@@ -24,7 +24,7 @@
   caret-color: transparent;
 }
 .segment[data-placeholder] {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .segment::selection {
   background: transparent;

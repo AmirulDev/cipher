@@ -455,7 +455,7 @@
   box-shadow: 0 0 0 var(--cipher-size-focus-glow) var(--cipher-focus-ring);
 }
 .editorInput::placeholder {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .editorSlot {
   flex: none;
@@ -2125,6 +2125,10 @@ td.tableSelectionCell {
 
 .nativeTableContainer {
   overflow-x: auto;
+}
+.nativeTableContainer[data-raised] {
+  --cipher-surface: var(--cipher-pop);
+  background-color: var(--cipher-pop);
 }
 @media (hover: hover) {
   .nativeTableContainer[data-scrolling] > .nativeTable::after {

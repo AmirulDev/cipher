@@ -345,8 +345,8 @@ export function Count({
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<"span"> & {
-  /** warn and bad reuse the soft Badge tones, for a count that flags trouble rather than volume. */
-  tone?: "accent" | "ink" | "neutral" | "warn" | "bad";
+  /** hue is the scope's product color on a tint of it, for the count beside a card or section title. warn and bad reuse the soft Badge tones, for a count that flags trouble rather than volume. */
+  tone?: "accent" | "ink" | "neutral" | "hue" | "warn" | "bad";
 } & {
   ref?: React.Ref<HTMLSpanElement>;
 }) {

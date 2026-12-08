@@ -132,10 +132,13 @@ function Table({
   containerClassName,
   containerRef,
   columnWindow,
+  raised,
   children,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
+  /** Lifts the table onto pop, a step above the page ground, for a data table that sits directly on the page such as a secrets overview. */
+  raised?: boolean;
   /** Layout classes for the scroll container (height caps, flex sizing). ref targets the table element itself. */
   containerClassName?: string;
   /** The horizontal scroll container. */
@@ -177,6 +180,7 @@ function Table({
       data-has-start-pin={pins.start > 0 || undefined}
       data-has-end-pin={pins.end > 0 || undefined}
       data-has-viewport-cell={pins.viewport > 0 || undefined}
+      data-raised={raised || undefined}
       className={cn("relative w-full", styles.nativeTableContainer, containerClassName)}
     >
       <TablePinContext value={reportPin}>

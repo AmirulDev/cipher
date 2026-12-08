@@ -394,6 +394,7 @@
     [data-slot="alert-dialog-title"],
     [data-slot="sheet-title"]
   ) {
+  color: var(--cipher-title);
   font-family: var(--cipher-type-title-font-family);
   font-size: var(--cipher-type-title-font-size);
   line-height: var(--cipher-type-title-line-height);

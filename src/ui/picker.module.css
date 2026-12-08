@@ -55,7 +55,7 @@
   white-space: nowrap;
 }
 .triggerValue[data-placeholder] {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .summary {
   display: flex;
@@ -101,7 +101,7 @@
   color: var(--cipher-muted);
 }
 .chip > [data-placeholder] {
-  color: var(--cipher-muted);
+  color: var(--cipher-placeholder);
 }
 .chip.mono {
   font-family: var(--cipher-font-mono, monospace);

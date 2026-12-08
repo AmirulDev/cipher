@@ -1028,7 +1028,7 @@ function SheetTitle({
     <SheetPrimitive.Title
       ref={ref}
       data-slot="sheet-title"
-      className={cn("text-foreground", className)}
+      className={className}
       {...props}
     />
   );
