@@ -1,5 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
+import { Badge, Count } from "@infisical/cipher/ui/badge";
 import { Button } from "@infisical/cipher/ui/button";
+import { Tooltip } from "@infisical/cipher/ui/tooltip";
 
 const lastUsed = (
   <Badge tone="accent" size="sm">
@@ -28,6 +29,18 @@ export default function Example() {
         </div>
         <figcaption className="text-muted-foreground text-xs">
           {"accent with an accent Badge"}
+        </figcaption>
+      </figure>
+      <figure className="m-0 flex w-full min-w-0 flex-col items-center gap-3 text-center">
+        <div className="flex min-h-8 w-full min-w-0 flex-col items-center gap-3">
+          <Tooltip content="Columns: 4 of 6 shown" side="bottom">
+            <Button variant="outline" size="icon" icon="columns" iconOnly cornerBadge={<Count>4</Count>}>
+              Columns: 4 of 6 shown
+            </Button>
+          </Tooltip>
+        </div>
+        <figcaption className="text-muted-foreground text-xs">
+          {"icon-only with a Count"}
         </figcaption>
       </figure>
     </div>
