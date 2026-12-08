@@ -259,6 +259,17 @@
   border-color: var(--cipher-info-line);
   color: var(--cipher-info);
 }
+.media[data-variant="logo"] {
+  border-width: 0;
+  background: none;
+}
+/* Zero specificity, so a logo component can still size its own image inside the slot. */
+:where(.media[data-variant="logo"]) > :where(img, picture, svg:not([data-slot="icon"])),
+:where(.media[data-variant="logo"]) > :where(picture) > :where(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .tileTitle {
   font-family: var(--cipher-type-row-title-font-family);
   font-size: var(--cipher-type-row-title-font-size);
