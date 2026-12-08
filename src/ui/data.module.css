@@ -1237,16 +1237,12 @@ button.rowTitle::after {
   border: var(--cipher-size-focus-ring) solid var(--cipher-ink);
   pointer-events: none;
 }
-/* A table row draws the same ring from its cells: a box on the tr itself becomes an extra column in table layout. Zero specificity keeps pinned cells sticky. A row that clips its RowLink cover draws the link's ring here too. */
-:where(
-    .nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
-  )
-  > :where(td, th) {
+/* A table row draws the same ring from its cells: a box on the tr itself becomes an extra column in table layout. Zero specificity keeps pinned cells sticky. */
+:where(.nativeTableRow[data-focus-ring]) > :where(td, th) {
   position: relative;
   isolation: isolate;
 }
-.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
-  > :is(td, th)::after {
+.nativeTableRow[data-focus-ring] > :is(td, th)::after {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -1256,14 +1252,29 @@ button.rowTitle::after {
   border-block-width: var(--cipher-size-focus-ring);
   pointer-events: none;
 }
-.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
-  > :is(td, th):first-child::after {
+.nativeTableRow[data-focus-ring] > :is(td, th):first-child::after {
   border-inline-start-width: var(--cipher-size-focus-ring);
 }
-.nativeTableRow:is([data-focus-ring], [data-clip-overlay]:has([data-row-link]:focus-visible))
-  > :is(td, th):last-child::after {
+.nativeTableRow[data-focus-ring] > :is(td, th):last-child::after {
   inset-inline-end: 0;
   border-inline-end-width: var(--cipher-size-focus-ring);
+}
+/* A row that clips its RowLink cover (row-link.module.css) draws the link's ring with inset shadows: positioning the cells would shrink the cover to one cell. */
+.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th) {
+  --cipher-row-ring-edges:
+    inset 0 var(--cipher-size-focus-ring) 0 var(--cipher-ink),
+    inset 0 calc(-1 * var(--cipher-size-focus-ring)) 0 var(--cipher-ink);
+  box-shadow: var(--cipher-row-ring-edges);
+}
+.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):first-child {
+  box-shadow:
+    var(--cipher-row-ring-edges),
+    inset var(--cipher-size-focus-ring) 0 0 var(--cipher-ink);
+}
+.nativeTableRow[data-clip-overlay]:has([data-row-link]:focus-visible) > :is(td, th):last-child {
+  box-shadow:
+    var(--cipher-row-ring-edges),
+    inset calc(-1 * var(--cipher-size-focus-ring)) 0 0 var(--cipher-ink);
 }
 .tableScroll tbody tr[data-activatable] {
   cursor: pointer;
