@@ -18,7 +18,7 @@ const KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"];
 const SETTLE_MS = 120;
 const TIP_DELAY_MS = 200;
 const TIP_SKIP_MS = 300;
-const TIPLESS = "[data-disabled-reason], [data-cipher-tooltip]";
+const TIPLESS = "[data-disabled-reason], [data-cipher-tooltip], [data-has-tooltip]";
 
 /** The innermost single-line label in a row that is cut off with an ellipsis. */
 const truncatedLabel = (row: HTMLElement) => {
@@ -100,7 +100,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
   const reduced = useReducedMotion();
   const [hover, setHover] = React.useState<Thumb>(hidden);
   const [selection, setSelection] = React.useState<Thumb>(hidden);
-  const [tip, setTip] = React.useState<HTMLElement | null>(null);
+  const [tip, setTip] = React.useState<{ anchor: HTMLElement } | null>(null);
   const tips = React.useRef(Boolean(Tip));
   React.useLayoutEffect(() => {
     tips.current = Boolean(Tip);
@@ -123,15 +123,18 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
     let tipTimer = 0;
     let tipClosedAt = 0;
     let wantedTip: HTMLElement | null = null;
+    let wantedText: string | null = null;
     let shownTip: HTMLElement | null = null;
     const showTip = (label: HTMLElement | null) => {
       if (shownTip && !label) tipClosedAt = performance.now();
       shownTip = label;
-      setTip(label);
+      setTip(label && { anchor: label });
     };
     const offerTip = (label: HTMLElement | null) => {
-      if (label === wantedTip) return;
+      const text = label?.textContent ?? null;
+      if (label === wantedTip && text === wantedText) return;
       wantedTip = label;
+      wantedText = text;
       window.clearTimeout(tipTimer);
       if (!label || shownTip || performance.now() - tipClosedAt < TIP_SKIP_MS) showTip(label);
       else tipTimer = window.setTimeout(() => showTip(label), TIP_DELAY_MS);
@@ -232,7 +235,9 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
         tips.current &&
         hoverTarget &&
         hoverTarget !== expanded &&
-        (keyboard || hoverTarget === hovered) &&
+        (keyboard ||
+          hoverTarget === hovered ||
+          hoverTarget.matches("[data-list-item]:focus-visible")) &&
         !blocked(hoverTarget) &&
         !hoverTarget.matches(TIPLESS)
           ? hoverTarget
@@ -320,6 +325,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
     mutations.observe(list, {
       subtree: true,
       childList: true,
+      characterData: true,
       attributes: true,
       attributeFilter: [
         "data-highlighted",
@@ -380,7 +386,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
     <span ref={self} data-slot="list-highlight-layer" style={{ display: "contents" }}>
       {thumb(selection, "selection")}
       {thumb(hover, "hover")}
-      {tip && Tip && <Tip anchor={tip} />}
+      {tip && Tip && <Tip anchor={tip.anchor} />}
     </span>
   );
 }
