@@ -176,7 +176,7 @@ export const Announcements = ({
             <Button
               variant="ghost"
               size="sm"
-              disabled={!loop && current === 0}
+              disabledReason={!loop && current === 0 ? "This is the first one" : undefined}
               onClick={() => go(current - 1)}
             >
               Back

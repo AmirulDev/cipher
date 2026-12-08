@@ -33,15 +33,11 @@ export default function Example() {
       </figure>
       <figure className="m-0 flex w-full min-w-0 flex-col items-center gap-3 text-center">
         <div className="flex min-h-8 w-full min-w-0 flex-col items-center gap-3">
-          <Button disabled>Save changes</Button>
-        </div>
-        <figcaption className="text-muted-foreground text-xs">{"Disabled"}</figcaption>
-      </figure>
-      <figure className="m-0 flex w-full min-w-0 flex-col items-center gap-3 text-center">
-        <div className="flex min-h-8 w-full min-w-0 flex-col items-center gap-3">
           <Button disabledReason="Only project admins can rotate this key.">Rotate key</Button>
         </div>
-        <figcaption className="text-muted-foreground text-xs">{"Disabled with reason"}</figcaption>
+        <figcaption className="text-muted-foreground text-xs">
+          {"Disabled, with its reason"}
+        </figcaption>
       </figure>
     </div>
   );

@@ -143,7 +143,9 @@ export const AccessList = ({
                       size="icon-sm"
                       icon="more"
                       iconOnly
-                      disabled={member.owner}
+                      disabledReason={
+                        member.owner ? "The owner's access can't be changed" : undefined
+                      }
                     >
                       {`Actions for ${member.name}`}
                     </Button>

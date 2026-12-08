@@ -95,7 +95,17 @@ function Pagination({
         variant="ghost"
         icon={direction === "previous" ? "chev-left" : undefined}
         iconRight={direction === "next" ? "chev-right" : undefined}
-        disabled={loading || (direction === "previous" ? current <= 1 : current >= pages)}
+        disabledReason={
+          loading
+            ? "Wait for the page to load"
+            : direction === "previous"
+              ? current <= 1
+                ? "Already on the first page"
+                : undefined
+              : current >= pages
+                ? "Already on the last page"
+                : undefined
+        }
         aria-label={direction === "previous" ? "Go to previous page" : "Go to next page"}
         className={styles.step}
         onClick={() => change(direction === "previous" ? current - 1 : current + 1)}
@@ -140,7 +150,7 @@ function Pagination({
                   size="icon"
                   aria-label={`Page ${value}`}
                   aria-current={value === current ? "page" : undefined}
-                  disabled={loading}
+                  disabledReason={loading ? "Wait for the page to load" : undefined}
                   onClick={() => change(value)}
                 >
                   {value}

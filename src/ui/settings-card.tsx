@@ -170,8 +170,14 @@ function Footer({
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={!saveDisabledReason && (!dirty || loading)}
-                  disabledReason={saveDisabledReason}
+                  disabledReason={
+                    saveDisabledReason ||
+                    (loading
+                      ? "Wait for the settings to load"
+                      : dirty
+                        ? undefined
+                        : "No changes to save")
+                  }
                   loading={saving}
                 >
                   {saveLabel}

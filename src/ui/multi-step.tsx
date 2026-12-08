@@ -656,7 +656,7 @@ export const MultiStep = ({
             variant="ghost"
             size="sm"
             onClick={() => changeOpen(false)}
-            disabled={busy}
+            disabledReason={busy ? "Wait for this step to finish" : undefined}
           >
             {entry.cancel?.label ?? cancelLabel}
           </Button>

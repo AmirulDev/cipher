@@ -308,7 +308,9 @@ const KeyValuePairs = ({
               variant="ghost"
               icon="x"
               iconOnly
-              disabled={pairs.length === 1 && !pair.key && !pair.value}
+              disabledReason={
+                pairs.length === 1 && !pair.key && !pair.value ? "Nothing to remove yet" : undefined
+              }
               onClick={() => {
                 const rest = pairs.filter((entry) => entry.id !== pair.id);
                 const next = rest.length ? rest : [{ id: nextId.current++, key: "", value: "" }];
@@ -322,7 +324,7 @@ const KeyValuePairs = ({
       <Button
         variant="ghost"
         icon="plus"
-        disabled={full}
+        disabledReason={full ? `Up to ${field.max} pairs` : undefined}
         onClick={() => {
           const id = nextId.current++;
           focusId.current = id;
@@ -390,7 +392,11 @@ const EditorRow = ({
   const field = fields.find((entry) => entry.key === row.field);
   const set = (values: string[]) => onChange({ values });
   let control: React.ReactNode = (
-    <Input aria-label="Value" placeholder="Choose a field first" disabled />
+    <Input
+      aria-label="Value"
+      placeholder="Choose a field first"
+      disabledReason="Choose a field first"
+    />
   );
   if (field?.type === "select" || field?.type === "multi-select") {
     const shared = {
@@ -731,8 +737,8 @@ export const FilterBar = ({
           return (
             <DropdownMenuItem
               key={field.key}
-              disabled={applied}
               description={applied ? "Already applied" : undefined}
+              disabledReason={applied ? "Edit it from its chip instead" : undefined}
               onSelect={() => add(field)}
             >
               {field.label}
@@ -1047,7 +1053,7 @@ export const FilterBar = ({
                       variant="ghost"
                       icon="plus"
                       iconOnly
-                      disabled={allUsed}
+                      disabledReason={allUsed ? "No more filters to add" : undefined}
                       className={styles.bandAdd}
                       aria-haspopup="dialog"
                       aria-expanded={editing?.from === "band"}
@@ -1062,7 +1068,7 @@ export const FilterBar = ({
                         variant="ghost"
                         icon="plus"
                         iconOnly
-                        disabled={allUsed}
+                        disabledReason={allUsed ? "No more filters to add" : undefined}
                         className={styles.bandAdd}
                       >
                         Add another filter
@@ -1093,7 +1099,7 @@ export const FilterBar = ({
           const row = panel.querySelector(`[data-editor-row="${editing?.focus}"]`);
           const target =
             row?.querySelector<HTMLElement>(
-              '[data-slot="filter-editor-value"] :is(button, input):not(:disabled)'
+              '[data-slot="filter-editor-value"] :is(button, input):not(:disabled, [aria-disabled="true"])'
             ) ??
             row?.querySelector<HTMLElement>("button") ??
             panel.querySelector<HTMLElement>("button");
@@ -1141,7 +1147,9 @@ export const FilterBar = ({
                 ref={editorAdd}
                 variant="ghost"
                 icon="plus"
-                disabled={taken.length >= fields.length}
+                disabledReason={
+                  taken.length >= fields.length ? "No more filters to add" : undefined
+                }
                 onClick={() => {
                   const row = blankRow();
                   refocus.current = row.id;

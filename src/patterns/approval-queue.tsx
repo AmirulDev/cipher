@@ -64,7 +64,12 @@ function itemRow({
     actions = (
       <>
         {onView && (
-          <Button variant="outline" size="sm" disabled={pending} onClick={() => onView(request.id)}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabledReason={pending ? "Wait for the approval to finish" : undefined}
+            onClick={() => onView(request.id)}
+          >
             View diff
           </Button>
         )}

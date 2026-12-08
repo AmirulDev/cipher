@@ -166,7 +166,9 @@ function ClipboardControl({
               Couldn't send to the remote clipboard. Try again.
             </StatusText>
           )}
-          <Button type="submit" size="sm" loading={sending} disabled={!text}>
+          <Button type="submit" size="sm" loading={sending}
+            disabledReason={text ? undefined : "Enter text to send"}
+          >
             Send
           </Button>
         </form>

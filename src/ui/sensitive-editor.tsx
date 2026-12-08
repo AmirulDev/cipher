@@ -398,16 +398,13 @@ function SensitiveEditorSession({
             className={geometry.nestedAction}
             iconOnly
             icon={view.kind === "revealed" ? "eye-off" : "eye"}
-            title={
+            disabledReason={
               !onReveal
                 ? "You do not have permission to view this value"
                 : !stored.hasValue
                   ? "No stored value"
-                  : view.kind === "revealed"
-                    ? "Hide value"
-                    : "Reveal value"
+                  : undefined
             }
-            disabled={!onReveal || !stored.hasValue}
             loading={view.kind === "loading"}
             aria-pressed={view.kind === "revealed"}
             onClick={() => (view.kind === "revealed" ? hide() : reveal())}
@@ -439,7 +436,7 @@ function SensitiveEditorSession({
               <Button
                 type="button"
                 variant="outline"
-                disabled={saving}
+                disabledReason={saving ? "Wait for the save to finish" : undefined}
                 onClick={() => {
                   setDraft(null);
                   hide();
@@ -457,8 +454,7 @@ function SensitiveEditorSession({
             <Button
               type="button"
               variant="outline"
-              disabled={readOnly || !onSave}
-              title={
+              disabledReason={
                 readOnly || !onSave ? "You do not have permission to change this value" : undefined
               }
               onClick={() => {

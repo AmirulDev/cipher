@@ -59,10 +59,10 @@ export type NewGridColumn = {
 };
 const AddColumn = ({
   onAdd,
-  disabled
+  disabledReason
 }: {
   onAdd: (column: NewGridColumn) => void;
-  disabled?: boolean;
+  disabledReason?: string;
 }) => {
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
@@ -90,7 +90,7 @@ const AddColumn = ({
           iconOnly
           icon="plus"
           aria-label="Add column"
-          disabled={disabled}
+          disabledReason={disabledReason}
           className={styles.gridAddColumn}
         />
       </PopoverTrigger>
@@ -138,7 +138,7 @@ const AddColumn = ({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!name.trim()}>
+            <Button type="submit" disabledReason={name.trim() ? undefined : "Enter a column name"}>
               Add column
             </Button>
           </div>
@@ -180,6 +180,11 @@ export function DataGrid<Row>({
   const [edit, setEdit] = React.useState<Edit | null>(null);
   const [status, setStatus] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const addReason = busy
+    ? "Wait for the save to finish"
+    : edit
+      ? "Finish editing the cell first"
+      : undefined;
   const [widths, setWidths] = React.useState<Readonly<Record<string, number>>>({});
   const [scrollTop, setScrollTop] = React.useState(0);
   const history = React.useRef<(readonly GridChange<Row>[])[]>([]);
@@ -798,7 +803,7 @@ export function DataGrid<Row>({
                   aria-label={`Sort ${column.header}`}
                   data-active={sort?.columnId === column.id || undefined}
                   className={styles.gridSort}
-                  disabled={busy}
+                  disabledReason={busy ? "Wait for the save to finish" : undefined}
                   onClick={() =>
                     onSortChange({
                       columnId: column.id,
@@ -871,7 +876,7 @@ export function DataGrid<Row>({
           ))}
           {onAddColumn && (
             <div role="columnheader" className={styles.gridAddHeader}>
-              <AddColumn onAdd={onAddColumn} disabled={busy || !!edit} />
+              <AddColumn onAdd={onAddColumn} disabledReason={addReason} />
             </div>
           )}
         </div>
@@ -891,10 +896,19 @@ export function DataGrid<Row>({
       </div>
       {edit && (
         <div className={styles.actions}>
-          <Button type="button" variant="outline" disabled={busy} onClick={cancelEdit}>
+          <Button
+            type="button"
+            variant="outline"
+            disabledReason={busy ? "Wait for the save to finish" : undefined}
+            onClick={cancelEdit}
+          >
             Cancel edit
           </Button>
-          <Button type="button" disabled={busy} onClick={() => commit()}>
+          <Button
+            type="button"
+            disabledReason={busy ? "Wait for the save to finish" : undefined}
+            onClick={() => commit()}
+          >
             Apply cell
           </Button>
           <span id={`${uid}-error`} role="alert">
@@ -926,7 +940,7 @@ export function DataGrid<Row>({
               variant="ghost"
               size="xs"
               icon="plus"
-              disabled={busy || !!edit}
+              disabledReason={addReason}
               onClick={() => {
                 const id = onAddRow();
                 if (id) added.current = { id, started: false, committed: false };

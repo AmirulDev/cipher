@@ -117,7 +117,7 @@ function Button({
     iconRight?: IconSource;
     iconOnly?: boolean;
     selected?: boolean;
-    /** Disables the action and says why: it stays focusable, shows the reason in a tooltip and exposes it as the accessible description. */
+    /** Disables the action and says why: it stays focusable, shows the reason in a tooltip and exposes it as the accessible description. Use it instead of disabled, which says nothing about why. */
     disabledReason?: string;
     /** A small Badge pinned to the top-right corner, straddling the border. It is part of the accessible name and never changes the button's size or hit area. */
     cornerBadge?: React.ReactNode;

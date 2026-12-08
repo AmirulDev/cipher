@@ -25,7 +25,7 @@ const OpeningContext = React.createContext<{
   current: () => number;
   close: (opening: number) => void;
 }>({ current: () => 0, close: () => {} });
-const ConfirmContext = React.createContext<{ ready: boolean }>({ ready: true });
+const ConfirmContext = React.createContext<{ ready: boolean; reason?: string }>({ ready: true });
 const PendingClaimContext = React.createContext<(delta: number) => void>(() => {});
 const ToneContext = React.createContext<{
   tone?: "danger" | "neutral";
@@ -236,7 +236,12 @@ function AlertDialogContent({
       >
         <OverlayPendingContext value={busy}>
           <PendingClaimContext value={claimPending}>
-            <ConfirmContext value={{ ready: confirmText === undefined || typed === confirmText }}>
+            <ConfirmContext
+              value={{
+                ready: confirmText === undefined || typed === confirmText,
+                reason: `Type ${confirmText} to confirm`
+              }}
+            >
               <ToneContext value={toneValue}>
                 {sections ? (
                   <>
@@ -362,6 +367,7 @@ function AlertDialogAction({
   size = "default",
   asChild,
   disabled,
+  disabledReason,
   loading,
   onClick,
   ref,
@@ -370,9 +376,11 @@ function AlertDialogAction({
   Pick<React.ComponentPropsWithoutRef<typeof Button>, "variant" | "size"> & {
     /** Button's loading: the spinner takes the label's place at the same width and the action stays focusable but cannot fire again. With asChild the composed child gets the same guard, aria-busy and aria-disabled; pass loading to the child too for the spinner. While true, the dialog is pending (Escape and Cancel blocked). Passing loading at all, even false, means the host closes the dialog: a click runs onClick and does not close it. Without loading, an onClick that returns a Promise is loading until it settles: the dialog closes when it resolves, unless onClick called preventDefault or the dialog was closed or reopened meanwhile, and stays open when it rejects. */
     loading?: boolean;
+    /** Button's disabledReason: blocks the action and says why in a tooltip. Without it, a type-to-confirm dialog explains what to type until it matches. Ignored with asChild. */
+    disabledReason?: string;
     ref?: React.Ref<React.ComponentRef<typeof AlertDialogPrimitive.Action>>;
   }) {
-  const { ready } = React.useContext(ConfirmContext);
+  const { ready, reason: confirmReason } = React.useContext(ConfirmContext);
   const claimPending = React.useContext(PendingClaimContext);
   const opening = React.useContext(OpeningContext);
   const [settling, setSettling] = React.useState(false);
@@ -436,7 +444,8 @@ function AlertDialogAction({
     <Button
       variant={variant}
       size={size}
-      disabled={disabled || !ready}
+      disabled={disabled}
+      disabledReason={disabledReason || (ready ? undefined : confirmReason)}
       loading={loading ?? (settling || undefined)}
       asChild
     >
@@ -477,7 +486,13 @@ function AlertDialogCancel({
       />
     );
   return (
-    <Button variant={variant} size={size} disabled={disabled || pending} asChild>
+    <Button
+      variant={variant}
+      size={size}
+      disabled={disabled}
+      disabledReason={pending ? "Wait for the action to finish" : undefined}
+      asChild
+    >
       <AlertDialogPrimitive.Cancel
         ref={ref}
         data-slot="alert-dialog-cancel"
