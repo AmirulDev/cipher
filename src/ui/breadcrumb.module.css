@@ -95,7 +95,8 @@
   width: var(--cipher-space-20);
   height: var(--cipher-space-20);
 }
-.media > [data-hue] {
+.media > [data-hue],
+.hiddenMenu [data-hue] {
   color: var(--cipher-hue-icon);
 }
 .badges {
