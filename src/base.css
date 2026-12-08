@@ -339,6 +339,12 @@
 .cipher [data-slot="sidebar"] [data-slot="list-highlight"][data-thumb="hover"] {
   background: var(--cipher-sidebar-hover-highlight);
 }
+.cipher [data-slot="sidebar"][data-collapsed] [data-slot="list-highlight"][data-thumb="selection"] {
+  background: var(--cipher-sidebar-rail-current-highlight);
+}
+.cipher [data-slot="sidebar"][data-collapsed] [data-slot="list-highlight"][data-thumb="hover"] {
+  background: var(--cipher-sidebar-rail-hover-highlight);
+}
 .cipher
   [data-list-highlight][data-list-highlight]
   :is(
@@ -924,7 +930,9 @@ html[data-cipher-modal="gutter"] {
   --cipher-hue-fill: oklch(var(--cipher-hue-pop-fill) var(--cipher-hue));
 }
 /* The sidebar's current and hover rows: hue-icon fading out by 80% of the row, so they follow the
-   scope's hue (and the text color outside one). Hover is the same shape at half strength. */
+   scope's hue (and the text color outside one). Hover is the same shape at half strength. The
+   collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
+   as an artifact. */
 .cipher,
 .cipher [data-hue] {
   --cipher-sidebar-current-highlight: linear-gradient(
@@ -936,6 +944,16 @@ html[data-cipher-modal="gutter"] {
     to right,
     color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
     transparent 80%
+  );
+  --cipher-sidebar-rail-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 24%, transparent),
+    color-mix(in oklab, var(--cipher-hue-icon) 8%, transparent)
+  );
+  --cipher-sidebar-rail-hover-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-hue-icon) 12%, transparent),
+    color-mix(in oklab, var(--cipher-hue-icon) 4%, transparent)
   );
 }
 
