@@ -746,8 +746,9 @@ internalHandlers.add(forwardMiddleClick);
  * tooltip that also opens on a tap on touch devices, adding a provider where none is above it, and with
  * focusable the element becomes a TooltipText tab stop. Put
  * description inside the element and pass its aria-describedby through describedBy, so the reason is
- * its accessible description even while the tooltip is closed. Once an element has had a reason, its
- * tooltip stays mounted, closed, after the reason clears, so a focused control is not remounted.
+ * its accessible description even while the tooltip is closed. Once a control (not a focusable text) has
+ * had a reason, its tooltip stays mounted, closed, after the reason clears, so a focused control is not
+ * remounted. Its explicit delay keeps it off a surrounding TooltipScope so the tree stays the same.
  */
 function useReason(reason: React.ReactNode) {
   const id = React.useId();
