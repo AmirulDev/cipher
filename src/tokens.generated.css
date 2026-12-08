@@ -299,6 +299,7 @@
   --cipher-hover-mix: 4%;
   --cipher-press-mix: 7%;
   --cipher-current-mix: 5.5%;
+  --cipher-sidebar-hover-mix: 8%;
   --cipher-selected-mix: 30%;
   --cipher-hover: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-hover-mix), transparent);
   --cipher-press: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-press-mix), transparent);
@@ -566,6 +567,7 @@
   --cipher-hover-mix: 8%;
   --cipher-press-mix: 12%;
   --cipher-current-mix: 10%;
+  --cipher-sidebar-hover-mix: 12%;
   --cipher-selected-mix: 33%;
   --cipher-hover: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-hover-mix), transparent);
   --cipher-press: color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-press-mix), transparent);
