@@ -269,10 +269,6 @@ export function Combobox({
   };
   const contentId = React.useId();
   const [query, setQuery] = React.useState("");
-  if (blocked && open) {
-    setOpen(false);
-    setQuery("");
-  }
   const creation = useOptionCreation(inlineCreate, () => changeOpen(false));
   const { creating, error } = creation;
   const changeQuery = (next: string) => {
@@ -337,8 +333,15 @@ export function Combobox({
     setFormSubmitLabel(undefined);
     changeOpen(false);
   };
+  const blockedRef = React.useRef(blocked);
+  React.useLayoutEffect(() => {
+    blockedRef.current = blocked;
+    if (!blocked) return;
+    changeOpen(false);
+    closeDialog();
+  }, [blocked]);
   const complete = (id: number, option: ComboboxOption) => {
-    if (id !== sessionRef.current) return;
+    if (id !== sessionRef.current || blockedRef.current) return;
     setPicked(option);
     apply([option.value]);
     closeDialog();
@@ -694,6 +697,7 @@ export function Combobox({
                         rowCreation.onSelect({
                           query: query.trim(),
                           complete: (option) => {
+                            if (blockedRef.current) return;
                             setPicked(option);
                             latestApply.current([option.value]);
                           }
