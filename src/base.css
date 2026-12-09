@@ -968,7 +968,10 @@ html[data-cipher-modal="gutter"] {
    its label and icon in on-accent ink, so a light hue such as yellow keeps its true color. An
    accent dark enough to take white on-accent ink stays solid across the row (hueScope sets
    --cipher-accent-fade to the accent), since white text would vanish over the fade. Dark
-   keeps the hue icon. */
+   keeps the hue icon. A subtle scope (the organization level, where several hues share the
+   sidebar) overrides both themes: its current row holds a neutral mix-ink tint in the same 35%
+   shape, its label stays ink and its icon takes hue-icon (hue-text in light, since hue-icon drops under 3:1
+   on the tint). */
 .cipher,
 .cipher [data-hue] {
   --cipher-kind-secret: var(--cipher-hue-icon);
@@ -1026,6 +1029,29 @@ html[data-cipher-modal="gutter"] {
     var(--cipher-accent) 35%,
     color-mix(in oklab, var(--cipher-accent) 60%, var(--cipher-accent-fade, transparent))
   );
+}
+.cipher[data-hue="subtle"],
+.cipher [data-hue="subtle"],
+.cipher:not([data-scheme="dark"])[data-hue="subtle"],
+.cipher:not([data-scheme="dark"]) [data-hue="subtle"] {
+  --cipher-sidebar-current-fg: var(--cipher-ink);
+  --cipher-sidebar-current-icon: var(--cipher-hue-icon);
+  --cipher-sidebar-current-count: var(--cipher-accent);
+  --cipher-sidebar-current-count-fg: var(--cipher-on-accent);
+  --cipher-sidebar-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-sidebar-current-mix), transparent) 35%,
+    transparent
+  );
+  --cipher-sidebar-rail-current-highlight: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--cipher-mix-ink) var(--cipher-sidebar-current-mix), transparent) 35%,
+    color-mix(in oklab, var(--cipher-mix-ink) calc(var(--cipher-sidebar-current-mix) * 0.6), transparent)
+  );
+}
+.cipher:not([data-scheme="dark"])[data-hue="subtle"],
+.cipher:not([data-scheme="dark"]) [data-hue="subtle"] {
+  --cipher-sidebar-current-icon: var(--cipher-hue-text);
 }
 
 .cipher :is(
