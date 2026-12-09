@@ -124,6 +124,58 @@ function useScrollShield(container: React.RefObject<HTMLDivElement | null>) {
     };
   }, [container]);
 }
+const scrollAreas = (node: HTMLElement) => {
+  const areas: HTMLElement[] = [];
+  for (let element = node.parentElement; element; element = element.parentElement) {
+    if (/auto|scroll|overlay/.test(getComputedStyle(element).overflowY)) areas.push(element);
+  }
+  return areas;
+};
+
+/**
+ * The table container scrolls sideways, which makes it the scroll container position: sticky
+ * attaches to, so a sticky header would never follow the page. Instead the header is translated by
+ * how far the nearest area that scrolls vertically has carried it past that area's top, clamped to
+ * the table. It stays in the table, so it keeps the body's column widths, pinned cells and sideways
+ * scroll, and a transform moves nothing else, so nothing shifts when it engages.
+ */
+function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enabled: boolean) {
+  React.useLayoutEffect(() => {
+    const node = container.current;
+    if (!enabled || !node) return undefined;
+    const areas = scrollAreas(node);
+    let shift = 0;
+    const update = () => {
+      const table = node.querySelector<HTMLTableElement>(":scope > table");
+      const head = table?.tHead;
+      if (!table || !head) return;
+      const area = areas.find((element) => element.scrollHeight > element.clientHeight);
+      const edge =
+        (area ? area.getBoundingClientRect().top + area.clientTop : 0) +
+        (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
+      const top = table.getBoundingClientRect().top + head.offsetTop;
+      const bottom = node.getBoundingClientRect().bottom;
+      const next = Math.round(Math.max(0, Math.min(edge - top, bottom - top - head.offsetHeight)));
+      if (next === shift) return;
+      shift = next;
+      node.style.setProperty("--cipher-table-head-shift", `${next}px`);
+      node.toggleAttribute("data-head-stuck", next > 0);
+    };
+    update();
+    document.addEventListener("scroll", update, { capture: true, passive: true });
+    window.addEventListener("resize", update);
+    const resize = new ResizeObserver(update);
+    resize.observe(node);
+    areas.forEach((element) => resize.observe(element));
+    return () => {
+      document.removeEventListener("scroll", update, { capture: true });
+      window.removeEventListener("resize", update);
+      resize.disconnect();
+      node.style.removeProperty("--cipher-table-head-shift");
+      node.removeAttribute("data-head-stuck");
+    };
+  }, [container, enabled]);
+}
 const BodyFocusContext = React.createContext<PresenceReport | null>(null);
 const RowFocusContext = React.createContext<PresenceReport | null>(null);
 
@@ -133,10 +185,13 @@ function Table({
   containerRef,
   columnWindow,
   raised,
+  stickyHeader,
   children,
   ref,
   ...props
 }: React.ComponentProps<"table"> & {
+  /** Keeps the header row in view while the page or scroll area around the table scrolls, under the area's top edge or --cipher-table-sticky-top below it, while it still scrolls sideways with the body. For long tables on a page. */
+  stickyHeader?: boolean;
   /** Lifts the table onto table-raised, one quiet step above the page ground in Dark, for a data table that sits directly on the page such as a secrets overview. Every cell, pinned column and header takes it; Light is unchanged. */
   raised?: boolean;
   /** Layout classes for the scroll container (height caps, flex sizing). ref targets the table element itself. */
@@ -165,6 +220,7 @@ function Table({
     [containerRef, windowRef]
   );
   useScrollShield(node);
+  useStickyHeader(node, Boolean(stickyHeader));
   const [pins, setPins] = React.useState<PinCounts>({ start: 0, end: 0, viewport: 0 });
   const reportPin = React.useCallback(
     (kind: PinKind, delta: number) =>
@@ -181,6 +237,7 @@ function Table({
       data-has-end-pin={pins.end > 0 || undefined}
       data-has-viewport-cell={pins.viewport > 0 || undefined}
       data-raised={raised || undefined}
+      data-sticky-header={stickyHeader || undefined}
       className={cn("relative w-full", styles.nativeTableContainer, containerClassName)}
     >
       <TablePinContext value={reportPin}>
