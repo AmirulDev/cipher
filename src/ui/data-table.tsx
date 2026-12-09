@@ -245,6 +245,8 @@ interface DataTableBaseProps<Row> {
   columnWindow?: ColumnWindow;
   /** paper sets the header row on its own ground, for a table with a toolbar or notice band stacked above it. */
   headerGround?: "paper";
+  /** Keeps the header row in view while the page or scroll area around the table scrolls, for a table without height whose rows flow with the page. See Table's stickyHeader. */
+  stickyHeader?: boolean;
 }
 export type DataTableProps<Row> = DataTableBaseProps<Row> &
   (
@@ -301,7 +303,8 @@ export function DataTable<Row>({
   reorder,
   stackBelow,
   columnWindow,
-  headerGround
+  headerGround,
+  stickyHeader
 }: DataTableProps<Row>) {
   const embedded = useInFrame("DataTable");
   const frameFoot = useFrameFoot();
@@ -1488,6 +1491,7 @@ export function DataTable<Row>({
       {stackBand}
       <Table
         aria-label={label}
+        stickyHeader={stickyHeader && !stacked}
         aria-rowcount={rowCount + (showFooter ? 1 : 0)}
         aria-colcount={
           stacked ? columns.length + bodyStart - 1 + (actionsColumn ? 1 : 0) : undefined

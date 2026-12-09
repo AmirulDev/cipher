@@ -2158,6 +2158,26 @@ td.tableSelectionCell {
 .nativeTableContainer {
   overflow-x: auto;
 }
+.nativeTableContainer[data-sticky-header] {
+  scroll-margin-top: var(--cipher-table-sticky-top, 0px);
+}
+/* Each header cell moves and paints its row's ground itself: WebKit ignores a transform on thead and leaves the row's background where the table laid it out. Plain header cells sit at 5, over pinned body cells and under pinned header cells. */
+.nativeTableContainer[data-sticky-header] > table > thead > tr > th {
+  transform: translateY(var(--cipher-table-head-shift, 0px));
+}
+:where(.nativeTableContainer[data-sticky-header] > table > thead > tr > th) {
+  position: relative;
+  z-index: 5;
+  background-color: var(--cipher-table-row-ground);
+  background-image: var(--cipher-table-row-layers);
+}
+/* The header's border stays where the table laid it out, so the stuck header draws its rule as an inset edge on every cell; pinned cells already compose this edge into their own shadow. */
+.nativeTableContainer[data-head-stuck] > table > thead > tr {
+  --cipher-drop-edge: inset 0 calc(-1 * var(--cipher-size-control-border)) 0 var(--cipher-line);
+}
+:where(.nativeTableContainer[data-head-stuck] > table > thead > tr > th) {
+  box-shadow: var(--cipher-drop-edge);
+}
 .nativeTableContainer[data-raised] {
   --cipher-surface: var(--cipher-table-raised);
   --cipher-paper: var(--cipher-table-raised-head);

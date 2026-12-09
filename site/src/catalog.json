@@ -2618,6 +2618,10 @@
         "module": "table/raised"
       },
       {
+        "title": "Sticky header on a long page",
+        "module": "table/sticky-header"
+      },
+      {
         "title": "Empty and protected selection",
         "module": "table/states"
       },
