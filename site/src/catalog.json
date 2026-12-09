@@ -3028,6 +3028,18 @@
     ]
   },
   {
+    "id": "grid-fade",
+    "title": "Grid Fade",
+    "summary": "A hairline square grid that fades out across a surface. Decorative only.",
+    "group": "Utilities",
+    "examples": [
+      {
+        "title": "Anchors",
+        "module": "grid-fade/default"
+      }
+    ]
+  },
+  {
     "id": "hue",
     "title": "Hue scope",
     "summary": "Set one hue on any element and its descendants get icon, tint and soft colors on a shared ramp, subtle where hues mix and pop inside a single-hue scope. The accent and the text on it follow the hue.",

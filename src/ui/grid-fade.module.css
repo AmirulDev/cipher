@@ -1,0 +1,96 @@
+.gridFade {
+  --grid-fade-length: 100%;
+  --grid-fade-color: color-mix(
+    in oklab,
+    var(--cipher-line) var(--grid-fade-strength, 100%),
+    transparent
+  );
+  --grid-fade-ramp: black 0%, rgb(0 0 0 / 0.72) 30%, rgb(0 0 0 / 0.36) 60%, rgb(0 0 0 / 0.1) 85%,
+    transparent 100%;
+  --grid-fade-shape: linear-gradient(black, black);
+  --grid-fade-hole: linear-gradient(black, black);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: clip;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      var(--grid-fade-color) var(--cipher-size-control-border),
+      transparent var(--cipher-size-control-border)
+    ),
+    linear-gradient(
+      to bottom,
+      var(--grid-fade-color) var(--cipher-size-control-border),
+      transparent var(--cipher-size-control-border)
+    );
+  background-size: var(--grid-fade-cell) var(--grid-fade-cell);
+  background-position: var(--grid-fade-x) var(--grid-fade-y);
+  mask-image: var(--grid-fade-shape), var(--grid-fade-hole);
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+.gridFade[data-tone="hue"] {
+  --grid-fade-color: color-mix(
+    in oklab,
+    var(--cipher-hue-tint) var(--grid-fade-strength, 100%),
+    transparent
+  );
+}
+.gridFade[data-clear] {
+  --grid-fade-hole: radial-gradient(
+    ellipse calc(var(--cipher-size-measure-field) / 2 + 2 * var(--cipher-space-48)) 50% at center,
+    transparent 60%,
+    black 100%
+  );
+}
+.gridFade[data-anchor="top"] {
+  --grid-fade-shape: linear-gradient(to bottom, var(--grid-fade-ramp));
+  mask-size: 100% var(--grid-fade-length), 100% 100%;
+  mask-position: top, center;
+}
+.gridFade[data-anchor="bottom"] {
+  --grid-fade-shape: linear-gradient(to top, var(--grid-fade-ramp));
+  mask-size: 100% var(--grid-fade-length), 100% 100%;
+  mask-position: bottom, center;
+}
+.gridFade[data-anchor="left"] {
+  --grid-fade-shape: linear-gradient(to right, var(--grid-fade-ramp));
+  mask-size: var(--grid-fade-length) 100%, 100% 100%;
+  mask-position: left, center;
+}
+.gridFade[data-anchor="right"] {
+  --grid-fade-shape: linear-gradient(to left, var(--grid-fade-ramp));
+  mask-size: var(--grid-fade-length) 100%, 100% 100%;
+  mask-position: right, center;
+}
+.gridFade:is(
+    [data-anchor="top-left"],
+    [data-anchor="top-right"],
+    [data-anchor="bottom-left"],
+    [data-anchor="bottom-right"],
+    [data-anchor="center"]
+  ) {
+  --grid-fade-shape: radial-gradient(
+    var(--grid-fade-length) var(--grid-fade-length) at var(--grid-fade-at),
+    var(--grid-fade-ramp)
+  );
+}
+.gridFade[data-anchor="top-left"] {
+  --grid-fade-at: left top;
+}
+.gridFade[data-anchor="top-right"] {
+  --grid-fade-at: right top;
+}
+.gridFade[data-anchor="bottom-left"] {
+  --grid-fade-at: left bottom;
+}
+.gridFade[data-anchor="bottom-right"] {
+  --grid-fade-at: right bottom;
+}
+.gridFade[data-anchor="center"] {
+  --grid-fade-length: 50%;
+  --grid-fade-at: center;
+}
