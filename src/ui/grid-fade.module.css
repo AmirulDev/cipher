@@ -101,3 +101,24 @@
     --grid-fade-clear-y: 40%;
   }
 }
+.gridFade:not([data-pattern="lines"]) {
+  background-image: none;
+}
+.gridFade:not([data-pattern="lines"])::before,
+.gridFade[data-pattern="ticks"]::after {
+  position: absolute;
+  inset: 0;
+  background: var(--grid-fade-color);
+  content: "";
+  mask-image: var(--grid-fade-tile);
+  mask-position: var(--grid-fade-x) var(--grid-fade-y);
+}
+.gridFade[data-pattern="ticks"]::before {
+  mask-position: var(--grid-fade-x) 0;
+  mask-repeat: repeat-x;
+}
+.gridFade[data-pattern="ticks"]::after {
+  mask-image: var(--grid-fade-side);
+  mask-position: 0 var(--grid-fade-y);
+  mask-repeat: repeat-y;
+}
