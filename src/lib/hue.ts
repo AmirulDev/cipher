@@ -123,6 +123,7 @@ export const hueScope = (
       "--cipher-accent-lc": accent,
       "--cipher-accent-2-lc": accent2,
       "--cipher-accent-on": on,
+      "--cipher-accent-fade": on === "#ffffff" ? "var(--cipher-accent)" : "transparent",
       "--cipher-hue-icon-lc": ink.icon,
       "--cipher-hue-text-lc": ink.text,
       "--cipher-hue-dark-lc": ink.dark

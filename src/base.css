@@ -963,9 +963,12 @@ html[data-cipher-modal="gutter"] {
    (and the text color outside one). Hover is the same shape in a neutral mix-ink, except on a row
    given its own hue (a product row), whose hover thumb takes that hue's scope and washes hue-icon
    at half the current row's strength. The collapsed rail's square rows fade only to a third, since a fade to nothing inside a square reads
-   as an artifact. In light, a subtle scope washes the current row in the accent and a pop scope
-   fills it with the accent, the primary button's color. A light current row's icon matches its
-   label, since a hue icon drops under 3:1 on any of those washes; dark keeps the hue icon. */
+   as an artifact. In light, inside any hue scope, the current row holds the accent, the primary
+   button's color, solid for the first 35% of the row and then fades out (on the rail, to 60%), with
+   its label and icon in on-accent ink, so a light hue such as yellow keeps its true color. An
+   accent dark enough to take white on-accent ink stays solid across the row (hueScope sets
+   --cipher-accent-fade to the accent), since white text would vanish over the fade. Dark
+   keeps the hue icon. */
 .cipher,
 .cipher [data-hue] {
   --cipher-kind-secret: var(--cipher-hue-icon);
@@ -1010,24 +1013,19 @@ html[data-cipher-modal="gutter"] {
 }
 .cipher:not([data-scheme="dark"])[data-hue],
 .cipher:not([data-scheme="dark"]) [data-hue] {
-  --cipher-sidebar-current-highlight: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--cipher-accent) 55%, transparent),
-    transparent 80%
-  );
-  --cipher-sidebar-rail-current-highlight: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--cipher-accent) 55%, transparent),
-    color-mix(in oklab, var(--cipher-accent) 18%, transparent)
-  );
-}
-.cipher:not([data-scheme="dark"])[data-hue="pop"],
-.cipher:not([data-scheme="dark"]) [data-hue="pop"] {
   --cipher-sidebar-current-fg: var(--cipher-on-accent);
   --cipher-sidebar-current-count: var(--cipher-ink);
   --cipher-sidebar-current-count-fg: var(--cipher-surface);
-  --cipher-sidebar-current-highlight: var(--cipher-accent);
-  --cipher-sidebar-rail-current-highlight: var(--cipher-accent);
+  --cipher-sidebar-current-highlight: linear-gradient(
+    to right,
+    var(--cipher-accent) 35%,
+    var(--cipher-accent-fade, transparent)
+  );
+  --cipher-sidebar-rail-current-highlight: linear-gradient(
+    to right,
+    var(--cipher-accent) 35%,
+    color-mix(in oklab, var(--cipher-accent) 60%, var(--cipher-accent-fade, transparent))
+  );
 }
 
 .cipher :is(
