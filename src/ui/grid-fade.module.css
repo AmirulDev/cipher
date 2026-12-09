@@ -41,7 +41,7 @@
 }
 .gridFade[data-clear] {
   --grid-fade-hole: radial-gradient(
-    ellipse min(calc(var(--cipher-size-measure-field) / 2 + 2 * var(--cipher-space-48)), 36%) 50% at center,
+    ellipse max(36%, min(calc(var(--cipher-size-measure-field) / 2 + 2 * var(--cipher-space-48)), 75%)) 40% at center,
     transparent 60%,
     black 100%
   );
