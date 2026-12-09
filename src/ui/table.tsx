@@ -150,8 +150,10 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
       const head = table?.tHead;
       if (!table || !head) return;
       const area = areas.find((element) => element.scrollHeight > element.clientHeight);
+      const viewport =
+        !area || area === document.scrollingElement || area === document.documentElement;
       const edge =
-        (area ? area.getBoundingClientRect().top + area.clientTop : 0) +
+        (viewport ? 0 : area.getBoundingClientRect().top + area.clientTop) +
         (parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
       const top = table.getBoundingClientRect().top + head.offsetTop;
       const bottom = node.getBoundingClientRect().bottom;
