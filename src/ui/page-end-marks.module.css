@@ -4,6 +4,7 @@
   flex: none;
   width: 100%;
   height: calc(4 * var(--page-end-cell));
+  margin-block-start: auto;
   pointer-events: none;
   background: color-mix(in oklab, var(--cipher-faint) 40%, var(--cipher-line));
   mask-image:

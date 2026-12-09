@@ -11,7 +11,7 @@ export default function Example() {
         <div className="relative isolate h-[560px] w-full min-w-0 [transform:translateZ(0)] overflow-auto">
           <AppShell>
             <AppInset>
-              <PageGutter className="flex-[1_0_auto]">
+              <PageGutter>
                 <PageHeader title="Webhooks" actions={<Button variant="accent">Add webhook</Button>} />
                 <EmptyState
                   media="bare"
