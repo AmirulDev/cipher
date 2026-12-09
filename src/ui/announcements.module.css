@@ -70,12 +70,13 @@
   letter-spacing: var(--cipher-type-title-letter-spacing);
 }
 .description.description {
-  color: var(--cipher-text2);
+  color: var(--cipher-muted);
   font-family: var(--cipher-type-small-font-family);
   font-size: var(--cipher-type-small-font-size);
   line-height: var(--cipher-type-small-line-height);
   font-weight: var(--cipher-type-small-font-weight);
   letter-spacing: var(--cipher-type-small-letter-spacing);
+  overflow-wrap: anywhere;
 }
 .copy:only-child {
   margin-block: auto;
