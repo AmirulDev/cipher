@@ -22,7 +22,7 @@ export type GridFadeProps = Omit<React.ComponentPropsWithoutRef<"span">, "childr
   cell?: number;
   /** How far the grid reaches before it has faded out: pixels, or any CSS length such as "60%". Defaults to the whole surface, or half of it from the center. */
   fade?: number | string;
-  /** Strength of the lines at the anchor, from 0 to 1, as a mix of the line color toward the surface. */
+  /** Strength of the lines at the anchor. 0 to 1 mixes the line color toward the surface; 1 to 2 mixes it toward the faint text color, for surfaces where the line token barely reads. */
   intensity?: number;
   tone?: "line" | "hue";
   /** Keeps an ellipse in the middle clear, so a message and action centered on the surface never sit on a line. */
@@ -60,6 +60,7 @@ export function GridFade({
 }: GridFadeProps) {
   const size = Math.max(2 * step, Math.round(cell / step) * step);
   const strength = Math.min(1, Math.max(0, intensity));
+  const boost = Math.min(1, Math.max(0, intensity - 1));
   const ref = React.useRef<HTMLSpanElement>(null);
   const [origin, setOrigin] = React.useState({ x: 0, y: 0 });
 
@@ -90,6 +91,7 @@ export function GridFade({
         {
           "--grid-fade-cell": `${size}px`,
           "--grid-fade-strength": `${strength * 100}%`,
+          "--grid-fade-boost": `${boost * 100}%`,
           "--grid-fade-x": `${origin.x}px`,
           "--grid-fade-y": `${origin.y}px`,
           ...(fade === undefined

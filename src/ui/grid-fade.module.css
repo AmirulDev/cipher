@@ -2,7 +2,8 @@
   --grid-fade-length: 100%;
   --grid-fade-color: color-mix(
     in oklab,
-    var(--cipher-line) var(--grid-fade-strength, 100%),
+    color-mix(in oklab, var(--cipher-faint) var(--grid-fade-boost, 0%), var(--cipher-line))
+      var(--grid-fade-strength, 100%),
     transparent
   );
   --grid-fade-ramp: black 0%, rgb(0 0 0 / 0.72) 30%, rgb(0 0 0 / 0.36) 60%, rgb(0 0 0 / 0.1) 85%,
