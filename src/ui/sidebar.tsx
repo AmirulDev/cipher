@@ -51,6 +51,8 @@ export interface SidebarLink {
   level?: string;
   /** A product hue in degrees for the row's icon, such as each product's row at the organization level. At rest only light shows it; dark keeps every rest icon neutral. Hovering or focusing the row shows it in both. */
   hue?: number;
+  /** A hue in degrees whose subtle scope the row keeps whatever scope surrounds the sidebar, for a row that is not a product row, such as an organization-level row inside a product's route. Its icon takes that hue on hover and when current, and its current highlight follows that scope instead of the route's. Children of a group inherit it. */
+  scopeHue?: number;
   /** draw redraws the row's icon strokes when the row is hovered or focused, like a product Card's icon. Cipher glyphs only; off under reduced motion. */
   iconMotion?: "draw";
 }
@@ -294,6 +296,8 @@ const SidebarRow = ({
     "data-sidebar-drill": back || drillIn || undefined,
     "data-sidebar-target": "",
     "data-highlight-hue": back ? undefined : item.hue,
+    "data-highlight-scope": back ? undefined : item.scopeHue,
+    ...(back || item.scopeHue === undefined ? undefined : hueScope(item.scopeHue)),
     "data-current": isCurrent || undefined,
     "data-holds-current": (holdsCurrent && !isCurrent) || undefined,
     "data-child": child || undefined,
@@ -368,7 +372,12 @@ const SidebarGroup = ({
   rail: boolean;
   onNavigate?: SidebarProps["onNavigate"];
 }) => {
-  const children = item.children ?? [];
+  const children = (item.children ?? []).map((childItem) =>
+    item.scopeHue === undefined || childItem.scopeHue !== undefined
+      ? childItem
+      : { ...childItem, scopeHue: item.scopeHue }
+  );
+  const scope = item.scopeHue === undefined ? undefined : hueScope(item.scopeHue);
   const holdsCurrent = children.some((childItem) => childItem.id === current);
   const [open, setOpen] = React.useState(item.defaultOpen ?? holdsCurrent);
   const listId = React.useId();
@@ -394,6 +403,8 @@ const SidebarGroup = ({
               className={styles.row}
               data-sidebar-target=""
               data-highlight-hue={item.hue}
+              data-highlight-scope={item.scopeHue}
+              {...scope}
               data-holds-current={holdsCurrent || undefined}
               aria-label={nameIds.length > 1 ? undefined : item.label}
               aria-labelledby={nameIds.length > 1 ? nameIds.join(" ") : undefined}
@@ -426,6 +437,8 @@ const SidebarGroup = ({
               data-current={childItem.id === current || undefined}
               aria-current={childItem.id === current ? "page" : undefined}
               className={childItem.id === current ? styles.flyoutCurrent : undefined}
+              data-highlight-scope={childItem.scopeHue}
+              {...(childItem.scopeHue === undefined ? undefined : hueScope(childItem.scopeHue))}
               onSelect={() => {
                 childItem.onClick?.();
                 onNavigate?.(childItem);
@@ -469,6 +482,8 @@ const SidebarGroup = ({
       className={styles.row}
       data-sidebar-target=""
       data-highlight-hue={item.hue}
+      data-highlight-scope={item.scopeHue}
+      {...scope}
       data-holds-current={holdsCurrent || undefined}
       aria-expanded={open}
       aria-controls={listId}

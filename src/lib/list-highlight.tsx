@@ -98,7 +98,8 @@ const offsetIn = (element: HTMLElement, list: HTMLElement) => {
  * last child; it measures its parent. While the hovered or keyboard-active row's label is cut off
  * with an ellipsis, tip renders its full text in a pass-through tooltip anchored to that label. A
  * row with data-highlight-hue (degrees) gives the hover thumb that hue's scope while it rests
- * there, so a list can tint one row's hover in its own hue.
+ * there, so a list can tint one row's hover in its own hue; data-highlight-scope does the same for
+ * the selection thumb, so a current row can keep a scope other than the list's.
  */
 export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor: HTMLElement }> }) {
   const self = React.useRef<HTMLSpanElement>(null);
@@ -177,7 +178,9 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
       const height = target.offsetHeight;
       const radius = getComputedStyle(target).borderRadius;
       const danger = target.matches(DANGER);
-      const hueAttribute = target.getAttribute("data-highlight-hue");
+      const hueAttribute = target.getAttribute(
+        kind === "hover" ? "data-highlight-hue" : "data-highlight-scope"
+      );
       const hue = hueAttribute === null ? undefined : Number(hueAttribute);
       const index = all.indexOf(target);
       const last = placed.get(kind);
@@ -348,6 +351,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
         "aria-current",
         "data-holds-current",
         "data-highlight-hue",
+        "data-highlight-scope",
         "data-state",
         "aria-expanded",
         "aria-checked"
@@ -372,7 +376,7 @@ export function ListHighlight({ tip: Tip }: { tip?: React.ComponentType<{ anchor
   }, []);
 
   const thumb = (state: Thumb, kind: "hover" | "selection") => {
-    const scope = kind === "hover" && state.hue !== undefined ? hueScope(state.hue) : undefined;
+    const scope = state.hue === undefined ? undefined : hueScope(state.hue);
     return (
       <motion.span
         aria-hidden
