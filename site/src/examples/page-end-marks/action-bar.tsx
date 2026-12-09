@@ -18,31 +18,33 @@ export default function Example() {
   return (
     <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
       <OverlayStage height={560}>
-        <AppShell>
-          <AppInset>
-            <PageGutter>
-              <PageHeader title="Secrets" />
-              <List
-                label="Secrets"
-                selection="multiple"
-                selectedIds={selected}
-                onSelectionChange={setSelected}
-              >
-                {secrets.map((key) => (
-                  <ListRow key={key} value={key} label={key} title={<code>{key}</code>} />
-                ))}
-              </List>
-            </PageGutter>
-            <PageEndMarks />
-            <FloatingActionBar
-              count={selected.length}
-              total={secrets.length}
-              onSelectAll={() => setSelected(secrets)}
-              onClear={() => setSelected([])}
-              actions={[{ label: "Delete", icon: "trash", danger: true, onClick: () => setSelected([]) }]}
-            />
-          </AppInset>
-        </AppShell>
+        <div className="h-[560px]">
+          <AppShell>
+            <AppInset>
+              <PageGutter>
+                <PageHeader title="Secrets" />
+                <List
+                  label="Secrets"
+                  selection="multiple"
+                  selectedIds={selected}
+                  onSelectionChange={setSelected}
+                >
+                  {secrets.map((key) => (
+                    <ListRow key={key} value={key} label={key} title={<code>{key}</code>} />
+                  ))}
+                </List>
+              </PageGutter>
+              <PageEndMarks />
+              <FloatingActionBar
+                count={selected.length}
+                total={secrets.length}
+                onSelectAll={() => setSelected(secrets)}
+                onClear={() => setSelected([])}
+                actions={[{ label: "Delete", icon: "trash", danger: true, onClick: () => setSelected([]) }]}
+              />
+            </AppInset>
+          </AppShell>
+        </div>
       </OverlayStage>
       <figcaption className="text-muted-foreground text-xs">
         {"The action bar floats over the marks without moving them"}
