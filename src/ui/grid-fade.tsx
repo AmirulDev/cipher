@@ -108,10 +108,10 @@ const startOf = (anchor: GridFadeAnchor, axis: "x" | "y") => {
   return side === sides[0] ? "start" : "end";
 };
 
-const offset = (length: number, cell: number, start: "start" | "end" | "center") => {
+const offset = (length: number, cell: number, start: "start" | "end" | "center", inset: number) => {
   const rest = length % cell;
-  if (start === "start") return 0;
-  if (start === "end") return Math.round(rest / step) * step;
+  if (start === "start") return inset;
+  if (start === "end") return (Math.round(rest / step) * step - inset + cell) % cell;
   return Math.floor(rest / 2 / step) * step;
 };
 
@@ -133,21 +133,22 @@ export function GridFade({
   const boost = Math.min(1, Math.max(0, intensity - 1));
   const ref = React.useRef<HTMLSpanElement>(null);
   const art = React.useMemo(() => tiles(pattern, size), [pattern, size]);
+  const inset = pattern === "dots" || pattern === "crosses" ? Math.round(size / 2 / step) * step : 0;
   const [origin, setOrigin] = React.useState({ x: 0, y: 0 });
 
   React.useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
     const measure = () => {
-      const x = offset(node.clientWidth, size, startOf(anchor, "x"));
-      const y = offset(node.clientHeight, size, startOf(anchor, "y"));
+      const x = offset(node.clientWidth, size, startOf(anchor, "x"), inset);
+      const y = offset(node.clientHeight, size, startOf(anchor, "y"), inset);
       setOrigin((last) => (last.x === x && last.y === y ? last : { x, y }));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [anchor, size]);
+  }, [anchor, size, inset]);
 
   return (
     <span
