@@ -5,11 +5,13 @@ import { HuePortal } from "@infisical/cipher/scope";
 import { Badge } from "@infisical/cipher/ui/badge";
 import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
 
+const ORG_HUE = 250;
+
 const sections: SidebarProps["sections"] = [
   {
     items: [
-      { id: "home", label: "Home", icon: "home" },
-      { id: "integrations", label: "Integrations", icon: "link" }
+      { id: "home", label: "Home", icon: "home", scopeHue: ORG_HUE },
+      { id: "integrations", label: "Integrations", icon: "link", scopeHue: ORG_HUE }
     ]
   },
   {
@@ -51,16 +53,31 @@ const sections: SidebarProps["sections"] = [
   {
     label: "Administration",
     items: [
-      { id: "audit", label: "Audit logs", icon: "history" },
-      { id: "settings", label: "Settings", icon: "settings" }
+      { id: "audit", label: "Audit logs", icon: "history", scopeHue: ORG_HUE },
+      {
+        id: "settings",
+        label: "Settings",
+        icon: "settings",
+        scopeHue: ORG_HUE,
+        children: [
+          { id: "settings-general", label: "General" },
+          { id: "settings-members", label: "Members" }
+        ]
+      }
     ]
   }
 ];
 
 const HUE = 95;
 
-const Shell = ({ defaultCollapsed }: { defaultCollapsed?: boolean }) => {
-  const [current, setCurrent] = useState("secrets-insights");
+const Shell = ({
+  defaultCollapsed,
+  defaultCurrent = "secrets-insights"
+}: {
+  defaultCollapsed?: boolean;
+  defaultCurrent?: string;
+}) => {
+  const [current, setCurrent] = useState(defaultCurrent);
   return (
     <Sidebar
       sections={sections}
@@ -92,6 +109,28 @@ export default function Example() {
           </div>
           <figcaption className="text-muted-foreground text-xs">
             {"Rail: the group holding the current page, and its flyout"}
+          </figcaption>
+        </figure>
+        <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+          <div
+            {...hueScope(ORG_HUE)}
+            className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto"
+          >
+            <Shell defaultCurrent="settings-general" />
+          </div>
+          <figcaption className="text-muted-foreground text-xs">
+            {"A subtle scope: the current row holds a neutral tint and its icon takes the hue"}
+          </figcaption>
+        </figure>
+        <figure className="m-0 flex w-full min-w-0 flex-col gap-3">
+          <div
+            {...hueScope(ORG_HUE)}
+            className="relative isolate h-[520px] w-full min-w-0 [transform:translateZ(0)] overflow-auto"
+          >
+            <Shell defaultCollapsed defaultCurrent="settings-general" />
+          </div>
+          <figcaption className="text-muted-foreground text-xs">
+            {"A subtle scope on the rail"}
           </figcaption>
         </figure>
       </div>
