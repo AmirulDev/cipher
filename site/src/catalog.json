@@ -3044,6 +3044,10 @@
       {
         "title": "Long page with pagination",
         "module": "page-end-marks/long-page"
+      },
+      {
+        "title": "With the action bar open",
+        "module": "page-end-marks/action-bar"
       }
     ]
   },
