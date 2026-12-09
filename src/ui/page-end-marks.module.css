@@ -26,3 +26,6 @@
     0 0;
   mask-composite: intersect;
 }
+:global([data-slot="app-inset"])[data-action-bar-reserve] > .marks {
+  margin-block-end: calc(-1 * (var(--cipher-size-action-bar) + var(--cipher-space-action-bar-offset)));
+}
