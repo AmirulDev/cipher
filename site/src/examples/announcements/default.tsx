@@ -4,7 +4,10 @@ import { Announcements } from "@infisical/cipher/ui/announcements";
 import { Count } from "@infisical/cipher/ui/badge";
 import { Button } from "@infisical/cipher/ui/button";
 import { List, ListRow } from "@infisical/cipher/ui/list";
-import { Snippet } from "@infisical/cipher/ui/snippet";
+
+const banner = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#1F6FEB"/><circle cx="8" cy="4.5" r="2.5" fill="#fff"/></svg>'
+)}`;
 
 const items = [
   {
@@ -26,11 +29,11 @@ const items = [
     action: { label: "Share a secret", onClick: () => undefined }
   },
   {
-    id: "cli",
-    eyebrow: "CLI, Sep 18",
-    title: "Run any command with your secrets injected",
-    description: "The CLI now reads the environment from your project's default.",
-    media: <Snippet label="Run command" value="infisical run -- npm start" />
+    id: "recordings",
+    eyebrow: "PAM, Sep 14",
+    title: "Replay a session from its detail page",
+    description: "Database and SSH sessions keep a recording you can scrub through.",
+    media: <img src={banner} alt="" />
   },
   {
     id: "approvals",

@@ -1,7 +1,5 @@
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-import { exit, snap, spring } from "../lib/motion";
 import { useControllableState } from "../lib/use-controllable-state";
 import { Button } from "./button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
@@ -32,11 +30,7 @@ export type AnnouncementsProps = {
   label?: string;
 };
 
-const Inert = ({ children }: { children: React.ReactNode }) => (
-  <div className={styles.media} aria-hidden="true" ref={(node) => node?.setAttribute("inert", "")}>
-    {children}
-  </div>
-);
+const isImage = (media: React.ReactNode) => React.isValidElement(media) && media.type === "img";
 
 export const Announcements = ({
   items,
@@ -61,8 +55,6 @@ export const Announcements = ({
     defaultValue: defaultIndex,
     onChange: onIndexChange
   });
-  const [direction, setDirection] = React.useState(1);
-  const reduced = useReducedMotion();
   const next = React.useRef<HTMLButtonElement | null>(null);
   const opener = React.useRef<HTMLElement | null>(null);
   React.useLayoutEffect(() => {
@@ -78,11 +70,9 @@ export const Announcements = ({
   const go = (target: number) => {
     const wrapped = loop ? (target + items.length) % items.length : target;
     if (wrapped < 0 || wrapped >= items.length || wrapped === current) return;
-    setDirection(target > current ? 1 : -1);
     setCurrent(wrapped);
   };
   if (!item) return null;
-  const travel = reduced ? 0 : 24;
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent
@@ -106,55 +96,69 @@ export const Announcements = ({
         }}
       >
         <DialogTitle className="sr-only">{label}</DialogTitle>
-        <motion.div layout={!reduced} transition={spring.moderate} className={styles.viewport}>
-          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
-              key={item.id}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${current + 1} of ${items.length}`}
-              custom={direction}
-              initial={{ opacity: 0, x: direction * travel }}
-              animate={{ opacity: 1, x: 0, transition: reduced ? snap : spring.moderate }}
-              exit={{
-                opacity: 0,
-                x: -direction * travel,
-                transition: reduced ? snap : exit.moderate
-              }}
-              className={styles.card}
-            >
-              {item.media && <Inert>{item.media}</Inert>}
-              <div className={styles.copy}>
-                <Eyebrow>{item.eyebrow}</Eyebrow>
-                <h3 className={styles.title}>{item.title}</h3>
-                <DialogDescription asChild>
-                  {item.description && <div className={styles.description}>{item.description}</div>}
-                </DialogDescription>
-                {item.action &&
-                  (item.action.href ? (
-                    <Button variant="link" size="sm" asChild className={styles.action}>
-                      <a
-                        href={item.action.href}
-                        target={item.action.external ? "_blank" : undefined}
-                        rel={item.action.external ? "noreferrer" : undefined}
-                      >
-                        {item.action.label}
-                      </a>
-                    </Button>
+        <div className={styles.viewport}>
+          {items.map((entry, position) => {
+            const active = position === current;
+            const distance = Math.abs(position - current);
+            const near = distance <= 1 || (loop && distance === items.length - 1);
+            const image = isImage(entry.media);
+            const description = entry.description && (
+              <div className={styles.description}>{entry.description}</div>
+            );
+            return (
+              <div
+                key={entry.id}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${position + 1} of ${items.length}`}
+                data-current={active || undefined}
+                inert={!active}
+                className={styles.card}
+              >
+                {entry.media && (
+                  <div
+                    className={styles.media}
+                    data-image={image || undefined}
+                    aria-hidden="true"
+                    inert
+                  >
+                    {(near || !image) && entry.media}
+                  </div>
+                )}
+                <div className={styles.copy}>
+                  <Eyebrow>{entry.eyebrow}</Eyebrow>
+                  <h3 className={styles.title}>{entry.title}</h3>
+                  {active ? (
+                    <DialogDescription asChild>{description}</DialogDescription>
                   ) : (
-                    <Button
-                      variant="link"
-                      size="sm"
-                      className={styles.action}
-                      onClick={item.action.onClick}
-                    >
-                      {item.action.label}
-                    </Button>
-                  ))}
+                    description
+                  )}
+                  {entry.action &&
+                    (entry.action.href ? (
+                      <Button variant="link" size="sm" asChild className={styles.action}>
+                        <a
+                          href={entry.action.href}
+                          target={entry.action.external ? "_blank" : undefined}
+                          rel={entry.action.external ? "noreferrer" : undefined}
+                        >
+                          {entry.action.label}
+                        </a>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="link"
+                        size="sm"
+                        className={styles.action}
+                        onClick={entry.action.onClick}
+                      >
+                        {entry.action.label}
+                      </Button>
+                    ))}
+                </div>
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </motion.div>
+            );
+          })}
+        </div>
         <p className="sr-only" aria-live="polite">
           {`${current + 1} of ${items.length}: ${item.title}`}
         </p>
@@ -185,6 +189,7 @@ export const Announcements = ({
               ref={next}
               variant="primary"
               size="sm"
+              className={styles.step}
               onClick={() => {
                 if (last) {
                   setOpen(false);
