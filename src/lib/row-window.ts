@@ -192,7 +192,8 @@ export function useRowWindow({
     const observer = new ResizeObserver(measure);
     observer.observe(table);
     // Content above the table can grow or collapse without resizing the table, which moves it
-    // inside its scroller. Every ancestor up to the scroller changes size when that happens.
+    // inside its scroller. Every ancestor up to the scroller changes size when that happens,
+    // except for a sibling directly inside the scroller, whose own size is what changes.
     const area = scrollerOf(table);
     for (
       let node = table.parentElement;
@@ -200,6 +201,7 @@ export function useRowWindow({
       node = node.parentElement
     )
       observer.observe(node);
+    if (!isPage(area)) Array.from(area.children).forEach((child) => observer.observe(child));
     const touch = (event: Event) => {
       const key = itemRow(event.target, table);
       if (key !== undefined)
