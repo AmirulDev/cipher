@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { isDev } from "../lib/dev";
 import { keyboardModality } from "../lib/input-modality";
 import { type PresenceReport, usePresenceCount, useReportPresence } from "../lib/presence-count";
 import {
@@ -15,6 +16,7 @@ import {
   useCellLinkHost,
   useStretchedLinkHost
 } from "../lib/stretched-link";
+import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
 import { cn } from "../lib/utils";
 import { Button, buttonVariants } from "./button";
 import { type ColumnWindow, columnWindowAttributes } from "./column-window";
@@ -143,13 +145,16 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
   React.useLayoutEffect(() => {
     const node = container.current;
     if (!enabled || !node) return undefined;
-    const areas = scrollAreas(node);
     let shift = 0;
+    let covered: HTMLElement | undefined;
     const update = () => {
       const table = node.querySelector<HTMLTableElement>(":scope > table");
       const head = table?.tHead;
       if (!table || !head) return;
-      const area = areas.find((element) => element.scrollHeight > element.clientHeight);
+      // Read on every pass: a scroll area can turn its overflow on after this table mounts.
+      const area = scrollAreas(node).find(
+        (element) => element.scrollHeight > element.clientHeight
+      );
       const viewport =
         !area || area === document.scrollingElement || area === document.documentElement;
       const edge =
@@ -158,6 +163,14 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
       const top = table.getBoundingClientRect().top + head.offsetTop;
       const bottom = node.getBoundingClientRect().bottom;
       const next = Math.round(Math.max(0, Math.min(edge - top, bottom - top - head.offsetHeight)));
+      // A scroll area fades its top edge once scrolled, which would wash over the header stuck
+      // there. Once the table has scrolled past that edge, nothing is stuck to it.
+      const covers = !viewport && next > 0 && bottom > edge ? area : undefined;
+      if (covers !== covered) {
+        covered?.removeAttribute("data-covers-stuck-head");
+        covers?.setAttribute("data-covers-stuck-head", "");
+        covered = covers;
+      }
       if (next === shift) return;
       shift = next;
       node.style.setProperty("--cipher-table-head-shift", `${next}px`);
@@ -168,18 +181,22 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
     window.addEventListener("resize", update);
     const resize = new ResizeObserver(update);
     resize.observe(node);
-    areas.forEach((element) => resize.observe(element));
+    scrollAreas(node).forEach((element) => resize.observe(element));
     return () => {
       document.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", update);
       resize.disconnect();
       node.style.removeProperty("--cipher-table-head-shift");
       node.removeAttribute("data-head-stuck");
+      covered?.removeAttribute("data-covers-stuck-head");
     };
   }, [container, enabled]);
 }
 const BodyFocusContext = React.createContext<PresenceReport | null>(null);
 const RowFocusContext = React.createContext<PresenceReport | null>(null);
+/** The windowed item a row belongs to: its key, and its position among every row of the table. */
+const RowItemContext = React.createContext<{ key: string; rowIndex?: number } | null>(null);
+const RowCountContext = React.createContext<((count: number | undefined) => void) | null>(null);
 
 function Table({
   className,
@@ -223,6 +240,7 @@ function Table({
   );
   useScrollShield(node);
   useStickyHeader(node, Boolean(stickyHeader));
+  const [rowCount, setRowCount] = React.useState<number>();
   const [pins, setPins] = React.useState<PinCounts>({ start: 0, end: 0, viewport: 0 });
   const reportPin = React.useCallback(
     (kind: PinKind, delta: number) =>
@@ -246,10 +264,15 @@ function Table({
         <table
           ref={ref}
           data-slot="table"
+          aria-rowcount={rowCount}
           className={cn("w-full caption-bottom", styles.nativeTable, className)}
           {...props}
         >
-          <TooltipScope>{children}</TooltipScope>
+          <RowCountContext value={setRowCount}>
+            <RowItemContext value={null}>
+              <TooltipScope>{children}</TooltipScope>
+            </RowItemContext>
+          </RowCountContext>
         </table>
       </TablePinContext>
     </div>
@@ -283,6 +306,13 @@ TableHeader.displayName = "TableHeader";
 /** Marks the body while it holds a focused row at any depth, and tells the row it is nested in. */
 function TableBody({ className, ref, ...props }: React.ComponentProps<"tbody">) {
   const [hasFocus, report] = usePresenceCount();
+  const rows = isDev && Array.isArray(props.children) ? props.children.length : 0;
+  React.useEffect(() => {
+    if (rows > ROW_WINDOW_THRESHOLD)
+      console.warn(
+        `Cipher TableBody renders ${rows} rows directly. Render them through TableRows so rows off screen are not mounted.`
+      );
+  }, [rows > ROW_WINDOW_THRESHOLD]);
   useReportPresence(React.useContext(RowFocusContext), hasFocus);
   return (
     <BodyFocusContext value={report}>
@@ -415,6 +445,7 @@ function TableRow({
   tone?: "bad";
 }) {
   const node = React.useRef<HTMLTableRowElement | null>(null);
+  const item = React.useContext(RowItemContext);
   const reportPin = React.useContext(TablePinContext);
   const reported = React.useRef<Record<PinKind, boolean>>({
     start: false,
@@ -475,6 +506,8 @@ function TableRow({
           <tr
             ref={setRef}
             data-slot="table-row"
+            data-row-item={item?.key}
+            aria-rowindex={item?.rowIndex}
             data-focused={focused || undefined}
             data-expanded={expanded || undefined}
             data-tone={tone}
@@ -512,6 +545,96 @@ function TableRow({
   );
 }
 TableRow.displayName = "TableRow";
+
+export type TableRowsHandle = {
+  /** Scrolls a row into view by its key. False when the rows are not windowed or the key is unknown. */
+  scrollToKey: (key: string) => boolean;
+};
+
+/**
+ * A TableBody's rows, rendered from a count and a row renderer so that a long table mounts only
+ * the rows near the visible part of whatever scrolls it: the page, a scroll area or sheet around
+ * the table, or the table's own capped container. Above 100 rows it windows by default. A row the
+ * user pressed or focused stays mounted, so state it holds (a revealed value, an open editor)
+ * survives scrolling away. Rows stay real table rows, so a sticky header, pinned columns and a
+ * column window keep working.
+ */
+function TableRows({
+  count,
+  getKey,
+  renderRow,
+  rowCount,
+  virtual,
+  keepMounted,
+  ref
+}: {
+  count: number;
+  /** A stable key per row. Measured heights and held rows follow it. */
+  getKey: (index: number) => string;
+  /**
+   * The row at index, as one TableRow or several, such as a row and its expanded detail row. While
+   * windowed, each TableRow takes its aria-rowindex from its item's position. When an item can
+   * render more than one row, pass rowCount and set aria-rowindex on the rows yourself.
+   */
+  renderRow: (index: number) => React.ReactNode;
+  /** The table's aria-rowcount while windowed, header rows included. Defaults to count plus the header rows. */
+  rowCount?: number;
+  /** false renders every row. true windows at any count. Defaults to windowing above 100 rows. */
+  virtual?: boolean;
+  /** Keys of rows to keep mounted that the user may never press or focus, such as one opened with an editor already showing. */
+  keepMounted?: readonly string[];
+  ref?: React.Ref<TableRowsHandle>;
+}) {
+  const keys = Array.from({ length: count }, (_, index) => getKey(index));
+  const { windowed, items, anchorRef, scrollToKey } = useRowWindow({
+    enabled: virtual ?? count > ROW_WINDOW_THRESHOLD,
+    track: virtual !== false,
+    keys,
+    keepMounted
+  });
+  const [headRows, setHeadRows] = React.useState(1);
+  const attachAnchor = React.useCallback(
+    (element: HTMLTableRowElement | null) => {
+      anchorRef(element);
+      const head = element?.closest("table")?.tHead;
+      if (element) setHeadRows(head?.rows.length ?? 0);
+    },
+    [anchorRef]
+  );
+  const reportCount = React.useContext(RowCountContext);
+  React.useLayoutEffect(() => {
+    reportCount?.(windowed ? (rowCount ?? count + headRows) : undefined);
+    return () => reportCount?.(undefined);
+  }, [reportCount, windowed, count, headRows, rowCount]);
+  React.useImperativeHandle(ref, () => ({ scrollToKey }), [scrollToKey]);
+  return items.map((item) =>
+    item.type === "gap" ? (
+      <tr
+        key={`\u0000gap:${item.id}`}
+        ref={item.anchor ? attachAnchor : undefined}
+        data-spacer=""
+        aria-hidden
+        className={styles.nativeTableGap}
+      >
+        <td style={{ height: item.height }} />
+      </tr>
+    ) : (
+      <RowItemContext
+        key={keys[item.index]}
+        value={
+          windowed
+            ? { key: keys[item.index], rowIndex: item.index + headRows + 1 }
+            : virtual !== false
+              ? { key: keys[item.index] }
+              : null
+        }
+      >
+        {renderRow(item.index)}
+      </RowItemContext>
+    )
+  );
+}
+TableRows.displayName = "TableRows";
 
 type PinStyle = React.CSSProperties & { "--cipher-pin-offset"?: string };
 
@@ -1437,5 +1560,6 @@ export {
   TableLoadingRows,
   TableRow,
   TableRowActions,
+  TableRows,
   TableRowIndicators
 };

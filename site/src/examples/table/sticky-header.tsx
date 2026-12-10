@@ -12,7 +12,8 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow
+  TableRow,
+  TableRows
 } from "@infisical/cipher/ui/table";
 
 const environments = [
@@ -96,39 +97,44 @@ export default function StickyHeader() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {secrets.map((secret) => {
-              const checked = selected.includes(secret.key);
-              return (
-                <TableRow key={secret.key} data-state={checked ? "selected" : undefined}>
-                  <TableCell pin="start" selection>
-                    <Checkbox
-                      aria-label={`Select ${secret.key}`}
-                      checked={checked}
-                      onCheckedChange={() =>
-                        setSelected(
-                          checked
-                            ? selected.filter((key) => key !== secret.key)
-                            : [...selected, secret.key]
-                        )
-                      }
-                    />
-                  </TableCell>
-                  <TableCell pin="start" pinOffset="var(--cipher-size-row)">
-                    <code className="block max-w-[140px] truncate sm:max-w-[260px]">
-                      {secret.key}
-                    </code>
-                  </TableCell>
-                  {visible.map((environment) => (
-                    <TableCell key={environment}>
-                      <EnvMark
-                        env={environment}
-                        present={environments.indexOf(environment) !== secret.missing}
+            <TableRows
+              count={secrets.length}
+              getKey={(index) => secrets[index].key}
+              renderRow={(index) => {
+                const secret = secrets[index];
+                const checked = selected.includes(secret.key);
+                return (
+                  <TableRow data-state={checked ? "selected" : undefined}>
+                    <TableCell pin="start" selection>
+                      <Checkbox
+                        aria-label={`Select ${secret.key}`}
+                        checked={checked}
+                        onCheckedChange={() =>
+                          setSelected(
+                            checked
+                              ? selected.filter((key) => key !== secret.key)
+                              : [...selected, secret.key]
+                          )
+                        }
                       />
                     </TableCell>
-                  ))}
-                </TableRow>
-              );
-            })}
+                    <TableCell pin="start" pinOffset="var(--cipher-size-row)">
+                      <code className="block max-w-[140px] truncate sm:max-w-[260px]">
+                        {secret.key}
+                      </code>
+                    </TableCell>
+                    {visible.map((environment) => (
+                      <TableCell key={environment}>
+                        <EnvMark
+                          env={environment}
+                          present={environments.indexOf(environment) !== secret.missing}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              }}
+            />
           </TableBody>
         </Table>
         <FloatingActionBar
