@@ -157,7 +157,7 @@ export type ComboboxProps = SharedComboboxProps &
         icon?: IconSource;
         /** Blocks choosing and says why: the trigger looks disabled but stays focusable, shows the reason in a tooltip on hover and focus, and exposes it as the accessible description. */
         disabledReason?: string;
-        /** For fields that take a typed value as well as the options: closing the menu without a choice, by clicking away or Tab, commits the trimmed search text as the value, or the option whose label it matches. Escape discards it. */
+        /** For fields that take a typed value as well as the options: closing the menu without a choice, by clicking away or Tab, commits the trimmed search text as the value, or the option whose label it matches (nothing when that option is disabled). Escape discards it. */
         commitQueryOnClose?: boolean;
       }
     | {
@@ -290,12 +290,11 @@ export function Combobox({
   const commitQuery = () => {
     const text = query.trim();
     if (props.multiple || !props.commitQueryOnClose || blocked || !text) return;
-    const option = options.find(
-      (item) => !item.disabled && item.label.toLowerCase() === text.toLowerCase()
-    ) ?? { value: text, label: text };
-    if (option.value === selected[0]) return;
+    const match = options.find((item) => item.label.toLowerCase() === text.toLowerCase());
+    if (match?.disabled || match?.disabledReason) return;
+    const option = match ?? { value: text, label: text };
     setPicked(option);
-    apply([option.value]);
+    if (option.value !== selected[0]) apply([option.value]);
   };
   const selectedOption =
     options.find((option) => option.value === selected[0]) ??
