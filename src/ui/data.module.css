@@ -1366,7 +1366,7 @@ tbody > .nativeTableRow[data-loading] {
 .tableScroll tbody[data-group]:not(:last-of-type)::before {
   box-shadow: none;
 }
-.tableScroll tbody[data-group]:not(:last-of-type) > tr:last-child > td {
+.tableScroll tbody[data-group]:not(:last-of-type) > tr:last-child:where(:not([data-spacer])) > td {
   border-bottom: var(--cipher-size-control-border) solid var(--cipher-line-soft);
 }
 .tableSkeleton[data-primary] {
@@ -1727,6 +1727,7 @@ thead[data-ground="paper"] th:is([data-pin], .tableActions, .tableSelectionCell)
 .tableScroll[data-virtual] tbody tr:not([data-spacer], [data-row-kind="empty"]) > td {
   padding-block: 0;
 }
+.tableScroll tr[data-spacer],
 .tableScroll [data-spacer] > td {
   border: 0;
 }
@@ -2157,6 +2158,11 @@ td.tableSelectionCell {
 
 .nativeTableContainer {
   overflow-x: auto;
+}
+.nativeTableGap,
+.nativeTableGap > td {
+  padding: 0;
+  border: 0;
 }
 .nativeTableContainer[data-sticky-header] {
   scroll-margin-top: var(--cipher-table-sticky-top, 0px);

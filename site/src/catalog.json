@@ -2622,6 +2622,14 @@
         "module": "table/sticky-header"
       },
       {
+        "title": "Windowed rows in a scroll area, with a sticky header",
+        "module": "table/windowed-rows"
+      },
+      {
+        "title": "DataTable windowed by default above 100 rows",
+        "module": "table/windowed-default"
+      },
+      {
         "title": "Empty and protected selection",
         "module": "table/states"
       },

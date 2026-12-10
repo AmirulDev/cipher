@@ -3,6 +3,7 @@ import { createPortal, flushSync } from "react-dom";
 
 import { FrameScope, useFrameFoot, useInFrame } from "../lib/frame-context";
 import { useSortable } from "../lib/sortable";
+import { ROW_WINDOW_THRESHOLD, useRowWindow } from "../lib/row-window";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
@@ -167,9 +168,16 @@ interface DataTableBaseProps<Row> {
    */
   height?: number | "fill";
   /**
-   * Renders only the rows in view. With height it windows the table's own scroll; without height the
-   * table flows with the page, its header sticks to the top of the page's scroll area, and rows are
-   * windowed against that scroll. Horizontal overflow is clipped then, so size the columns to fit.
+   * Renders only the rows near the visible part of whatever scrolls the table: its own window with
+   * height, otherwise the scroll area or page around it. Unset, a table of more than 100 rows is
+   * windowed and looks the same as before: rows keep their own heights, groups and tree rows are
+   * windowed too, and a row the user pressed or focused stays mounted. false renders every row. A
+   * table with reorder is never windowed.
+   *
+   * true windows at any size and lays rows out at one uniform height. Without height the table
+   * then flows with the page, its header sticks to the top of the page's scroll area, and
+   * horizontal overflow is clipped, so size the columns to fit. Groups ignore true and follow the
+   * default.
    */
   virtual?: boolean;
   rowHeight?: number;
@@ -278,7 +286,7 @@ export function DataTable<Row>({
   ghost,
   filtered: _filtered,
   height,
-  virtual = false,
+  virtual,
   rowHeight,
   loadMore,
   showFewer,
@@ -310,7 +318,6 @@ export function DataTable<Row>({
   const frameFoot = useFrameFoot();
   const footId = React.useId();
   const [ownSelected, setOwnSelected] = React.useState<readonly string[]>(defaultSelectedIds);
-  const [top, setTop] = React.useState(0);
   const scroll = React.useRef<HTMLDivElement>(null);
   const shell = React.useRef<HTMLDivElement>(null);
   const windowRef = columnWindow?.containerRef;
@@ -439,17 +446,19 @@ export function DataTable<Row>({
   const [fillHeight, setFillHeight] = React.useState<number>();
   const boxHeight = fill ? fillHeight : height;
   const windowed = Boolean(virtual && !groups);
+  const groupKey = (id: string) => `\u0000group:${id}`;
+  const itemKeys = groups
+    ? sections.flatMap((section) => [
+        groupKey(section.group?.id ?? ""),
+        ...section.entries.map((entry) => getRowId(entry.row))
+      ])
+    : rows.map(getRowId);
   const flowing = windowed && height === undefined;
   const pinnedFoot = Boolean((persistentStatus || loadMore || showFewer) && !pagination);
   const wantsFrameFoot = embedded && pinnedFoot;
   const footOwner = frameFoot?.owner;
   const footTarget = wantsFrameFoot && footOwner === footId ? (frameFoot?.target ?? null) : null;
-  const [viewport, setViewport] = React.useState(0);
   const [chrome, setChrome] = React.useState<{ head: number; rest: number } | null>(null);
-  const windowSize =
-    windowed && effectiveRowHeight
-      ? Math.ceil((boxHeight ?? viewport) / effectiveRowHeight) + 8
-      : rows.length;
   const wholeRows =
     windowed && !stacked && rows.length && boxHeight && effectiveRowHeight && chrome
       ? Math.floor((boxHeight - chrome.head - chrome.rest) / effectiveRowHeight)
@@ -458,39 +467,22 @@ export function DataTable<Row>({
     wholeRows > 0 && effectiveRowHeight && chrome
       ? chrome.head + chrome.rest + wholeRows * effectiveRowHeight
       : boxHeight;
-  const [stackHeights, setStackHeights] = React.useState<Record<string, number>>({});
-  let stackOffsets: number[] | undefined;
-  if (stacked && windowed) {
-    const measured = Object.values(stackHeights);
-    const lines = columns.filter(
-      (column) => !column.primary && !column.actions && column.stack !== "meta"
-    ).length;
-    const estimate =
-      rowHeight ??
-      (measured.length
-        ? measured.reduce((sum, value) => sum + value, 0) / measured.length
-        : (tokenRowHeight ?? 40) * (1 + lines * 0.75));
-    stackOffsets = [0];
-    for (const row of rows)
-      stackOffsets.push(
-        stackOffsets[stackOffsets.length - 1] + (stackHeights[getRowId(row)] ?? estimate)
-      );
-  }
-  let start = 0;
-  let stop = rows.length;
-  if (stackOffsets) {
-    start = Math.max(0, rowAt(stackOffsets, top) - 4);
-    stop = Math.min(rows.length, rowAt(stackOffsets, top + (boxHeight ?? viewport)) + 5);
-  } else if (windowed) {
-    start = effectiveRowHeight
-      ? Math.max(0, Math.min(Math.floor(top / effectiveRowHeight) - 4, rows.length - windowSize))
-      : 0;
-    stop = effectiveRowHeight ? Math.min(rows.length, start + windowSize) : 0;
-  }
-  const spacerAbove = stackOffsets ? stackOffsets[start] : start * (effectiveRowHeight ?? 0);
-  const spacerBelow = stackOffsets
-    ? stackOffsets[rows.length] - stackOffsets[stop]
-    : (rows.length - stop) * (effectiveRowHeight ?? 0);
+  const focusedIds = typeof focusedRowId === "string" ? [focusedRowId] : (focusedRowId ?? []);
+  const rowWindow = useRowWindow({
+    enabled:
+      !loading &&
+      !reorder &&
+      (windowed || (virtual !== false && itemKeys.length > ROW_WINDOW_THRESHOLD)),
+    keys: itemKeys,
+    keepMounted:
+      focusRow !== null && rows[focusRow] !== undefined
+        ? [...focusedIds, getRowId(rows[focusRow])]
+        : focusedIds,
+    estimate: effectiveRowHeight
+  });
+  const mountedRows = rowWindow.items
+    .map((item) => (item.type === "row" ? item.index : -1))
+    .join(",");
   React.useLayoutEffect(() => {
     const container = scroll.current;
     const head = container?.querySelector("thead");
@@ -529,62 +521,10 @@ export function DataTable<Row>({
     return () => observer.disconnect();
   }, [fill]);
   React.useLayoutEffect(() => {
-    const container = scroll.current;
-    if (!flowing || !container) return;
-    let scroller = container.parentElement;
-    while (
-      scroller &&
-      scroller !== document.documentElement &&
-      !/auto|scroll/.test(getComputedStyle(scroller).overflowY)
-    )
-      scroller = scroller.parentElement;
-    const sync = () => {
-      const box = scroller?.getBoundingClientRect();
-      const viewTop = Math.max(0, box?.top ?? 0);
-      const viewBottom = Math.min(window.innerHeight, box?.bottom ?? window.innerHeight);
-      setTop(Math.max(0, viewTop - container.getBoundingClientRect().top));
-      setViewport(Math.max(0, viewBottom - viewTop));
-    };
-    sync();
-    document.addEventListener("scroll", sync, { capture: true, passive: true });
-    window.addEventListener("resize", sync);
-    const observer = new ResizeObserver(sync);
-    observer.observe(container);
-    if (scroller) observer.observe(scroller);
-    return () => {
-      document.removeEventListener("scroll", sync, { capture: true });
-      window.removeEventListener("resize", sync);
-      observer.disconnect();
-    };
-  }, [flowing]);
-  React.useLayoutEffect(() => {
     if (rowHeight !== undefined || !scroll.current) return;
     const token = parseFloat(getComputedStyle(scroll.current).getPropertyValue("--cipher-size-row"));
     if (token > 0) setTokenRowHeight(token);
   }, [rowHeight]);
-  React.useLayoutEffect(() => {
-    const container = scroll.current;
-    if (!container || !stacked || !windowed) return;
-    const visibleRows = Array.from(
-      container.querySelectorAll<HTMLElement>("tbody tr[data-row-index]")
-    );
-    const measure = () => {
-      const next: Record<string, number> = {};
-      for (const element of visibleRows) {
-        const row = rows[Number(element.dataset.rowIndex)];
-        if (row !== undefined) next[getRowId(row)] = element.getBoundingClientRect().height;
-      }
-      setStackHeights((current) =>
-        Object.entries(next).every(([id, value]) => Math.abs((current[id] ?? -1) - value) < 0.5)
-          ? current
-          : { ...current, ...next }
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    visibleRows.forEach((row) => observer.observe(row));
-    return () => observer.disconnect();
-  }, [stacked, windowed, start, stop, rows, columns, getRowId]);
   React.useLayoutEffect(() => {
     const container = scroll.current;
     if (!container || stacked || !windowed || !requestedRowHeight || !effectiveRowHeight) return;
@@ -605,11 +545,7 @@ export function DataTable<Row>({
     const observer = new ResizeObserver(measure);
     visibleRows.forEach((row) => observer.observe(row));
     return () => observer.disconnect();
-  }, [requestedRowHeight, effectiveRowHeight, stacked, windowed, start, stop, rows, columns]);
-  const landingTop =
-    landing === null
-      ? 0
-      : (stackOffsets?.[landing - 1] ?? (landing - 1) * (effectiveRowHeight ?? 0));
+  }, [requestedRowHeight, effectiveRowHeight, stacked, windowed, mountedRows, rows, columns]);
   React.useLayoutEffect(() => {
     const container = scroll.current;
     if (
@@ -620,14 +556,12 @@ export function DataTable<Row>({
       rows.length <= landing
     )
       return;
-    if (!flowing) {
-      container.scrollTop = Math.max(0, landingTop);
-      setTop(container.scrollTop);
-    }
+    if (!flowing && !rowWindow.scrollToIndex(landing - 1, "start"))
+      container.scrollTop = Math.max(0, (landing - 1) * effectiveRowHeight);
     focusPending.current = true;
     setFocusRow(landing);
     setLanding(null);
-  }, [landing, landingTop, loadMore?.loading, rows.length, effectiveRowHeight, flowing]);
+  }, [landing, loadMore?.loading, rows.length, effectiveRowHeight, flowing]);
   React.useLayoutEffect(() => {
     if (!focusPending.current || focusRow === null) return;
     const row = scroll.current?.querySelector<HTMLElement>(
@@ -636,7 +570,7 @@ export function DataTable<Row>({
     if (!row) return;
     focusPending.current = false;
     row.focus({ preventScroll: true });
-  }, [focusRow, start]);
+  }, [focusRow, mountedRows]);
   const toggleCounts = (toggle: DataTableToggle<Row>) => {
     const enabled = rows.filter(
       (row) => !getRowRestricted?.(row) && !toggle.absent?.(row) && !toggle.disabledReason?.(row)
@@ -1085,6 +1019,7 @@ export function DataTable<Row>({
           key={getRowId(row)}
           aria-rowindex={rowIndex}
           data-row-index={position}
+          data-row-item={rowWindow.windowed ? getRowId(row) : undefined}
           tabIndex={position === focusRow ? -1 : extra?.tabIndex}
           onBlur={(event) => {
             extra?.onBlur?.(event);
@@ -1153,6 +1088,7 @@ export function DataTable<Row>({
         key={getRowId(row)}
         aria-rowindex={rowIndex}
         data-row-index={position}
+        data-row-item={rowWindow.windowed ? getRowId(row) : undefined}
         tabIndex={activate ? 0 : position === focusRow ? -1 : (extra?.tabIndex ?? undefined)}
         onBlur={(event) => {
           extra?.onBlur?.(event);
@@ -1471,6 +1407,108 @@ export function DataTable<Row>({
       )}
     </TableRow>
   ));
+  const spacer = (item: { id: string; height: number; anchor: boolean }) => (
+    <TableRow
+      key={`\u0000gap:${item.id}`}
+      ref={item.anchor ? rowWindow.anchorRef : undefined}
+      aria-hidden
+      data-spacer
+    >
+      <TableCell colSpan={span} style={{ height: item.height, padding: 0 }} />
+    </TableRow>
+  );
+  const groupBodies = () => {
+    const bodies: React.ReactNode[] = [];
+    const mounted = rowWindow.mounted;
+    let first = true;
+    let skipped = 0;
+    let offset = 0;
+    let before = 0;
+    const flushSkipped = (id: string) => {
+      if (!skipped) return;
+      const anchor = first;
+      first = false;
+      bodies.push(
+        <tbody
+          key={`\u0000gap:${id}`}
+          ref={anchor ? rowWindow.anchorRef : undefined}
+          aria-hidden
+          data-group=""
+        >
+          <TableRow aria-hidden data-spacer>
+            <TableCell colSpan={span} style={{ height: skipped, padding: 0 }} />
+          </TableRow>
+        </tbody>
+      );
+      skipped = 0;
+    };
+    sections.forEach(({ group, entries: groupEntries }) => {
+      const headIndex = offset;
+      const rowStart = before;
+      offset += groupEntries.length + 1;
+      before += groupEntries.length;
+      const indexes = [headIndex, ...groupEntries.map((_, i) => headIndex + 1 + i)];
+      if (mounted && !indexes.some((index) => mounted.has(index))) {
+        skipped += indexes.reduce((sum, index) => sum + rowWindow.sizeOf(index), 0);
+        return;
+      }
+      flushSkipped(`before-${group?.id}`);
+      const children: React.ReactNode[] = [];
+      let gap = 0;
+      let gapRows = 0;
+      const flushGap = (at: number) => {
+        if (!gapRows) return;
+        children.push(spacer({ id: `${group?.id}:${at}`, height: gap, anchor: false }));
+        // Keeps :nth-child parity for the rows after the gap.
+        if (gapRows % 2 === 0)
+          children.push(spacer({ id: `${group?.id}:${at}:pair`, height: 0, anchor: false }));
+        gap = 0;
+        gapRows = 0;
+      };
+      indexes.forEach((index, i) => {
+        if (mounted && !mounted.has(index)) {
+          gap += rowWindow.sizeOf(index);
+          gapRows += 1;
+          return;
+        }
+        flushGap(i);
+        children.push(
+          i === 0 ? (
+            <TableGroupRow
+              key={`\u0000group:${group?.id}`}
+              data-row-item={rowWindow.windowed ? itemKeys[index] : undefined}
+              aria-rowindex={headIndex + 2}
+              role={role("row")}
+              label={group?.label}
+              meta={group?.meta}
+              actions={group?.actions}
+              colSpan={columns.length}
+              actionSlots={rowActions ? (stacked ? 1 : slots) : undefined}
+              selectable={selectable}
+              checkbox={selectable && group ? groupCheckbox(group, groupEntries) : undefined}
+            />
+          ) : (
+            renderRow(groupEntries[i - 1], rowStart + i - 1, headIndex + i + 2)
+          )
+        );
+      });
+      flushGap(indexes.length);
+      const anchor = first;
+      first = false;
+      bodies.push(
+        <TableBody
+          key={group?.id}
+          ref={anchor ? rowWindow.anchorRef : undefined}
+          data-group=""
+          role={role("rowgroup")}
+        >
+          {children}
+        </TableBody>
+      );
+    });
+    flushSkipped("end");
+    return bodies;
+  };
   const scrollFrame = (
     <div
       ref={attachScroll}
@@ -1486,7 +1524,6 @@ export function DataTable<Row>({
       data-fill={fill || undefined}
       data-stacked={stacked || undefined}
       style={tableStyle}
-      onScroll={flowing ? undefined : (event) => setTop(event.currentTarget.scrollTop)}
     >
       {stackBand}
       <Table
@@ -1629,27 +1666,13 @@ export function DataTable<Row>({
                 }))}
               />
             )}
-            {!loading && start > 0 && (
-              <TableRow aria-hidden data-spacer>
-                <TableCell
-                  colSpan={span}
-                  style={{ height: spacerAbove, padding: 0 }}
-                />
-              </TableRow>
-            )}
             {!loading &&
               !groups &&
-              entries
-                .slice(start, stop)
-                .map((entry, i) => renderRow(entry, start + i, start + i + 2))}
-            {!loading && stop < rows.length && (
-              <TableRow aria-hidden data-spacer>
-                <TableCell
-                  colSpan={span}
-                  style={{ height: spacerBelow, padding: 0 }}
-                />
-              </TableRow>
-            )}
+              rowWindow.items.map((item) =>
+                item.type === "gap"
+                  ? spacer(item)
+                  : renderRow(entries[item.index], item.index, item.index + 2)
+              )}
             {!loading && !rows.length && (
               <TableRow data-row-kind="empty" role={role("row")}>
                 <TableCell colSpan={span} pin="viewport" role={role("cell")}>
@@ -1665,32 +1688,7 @@ export function DataTable<Row>({
             )}
           </TableBody>
         )}
-        {!loading &&
-          groups &&
-          sections.map(({ group, entries: groupEntries }, index) => {
-            const offset = sections
-              .slice(0, index)
-              .reduce((sum, section) => sum + section.entries.length + 1, 0);
-            const before = sections
-              .slice(0, index)
-              .reduce((sum, section) => sum + section.entries.length, 0);
-            return (
-              <TableBody key={group?.id} data-group="" role={role("rowgroup")}>
-                <TableGroupRow
-                  aria-rowindex={offset + 2}
-                  role={role("row")}
-                  label={group?.label}
-                  meta={group?.meta}
-                  actions={group?.actions}
-                  colSpan={columns.length}
-                  actionSlots={rowActions ? (stacked ? 1 : slots) : undefined}
-                  selectable={selectable}
-                  checkbox={selectable && group ? groupCheckbox(group, groupEntries) : undefined}
-                />
-                {groupEntries.map((entry, i) => renderRow(entry, before + i, offset + i + 3))}
-              </TableBody>
-            );
-          })}
+        {!loading && groups && groupBodies()}
         {showFooter && stacked && (
           <TableFooter
             className={styles.tableFoot}
@@ -1803,16 +1801,6 @@ export function DataTable<Row>({
       {actionBar}
     </div>
   );
-}
-function rowAt(offsets: readonly number[], y: number) {
-  let low = 0;
-  let high = offsets.length - 1;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if (offsets[mid] <= y) low = mid;
-    else high = mid - 1;
-  }
-  return low;
 }
 function TopBand({ top, children }: { top: boolean; children: React.ReactNode }) {
   return top ? <div className={styles.tableBand}>{children}</div> : children;

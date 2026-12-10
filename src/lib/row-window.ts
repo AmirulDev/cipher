@@ -1,0 +1,280 @@
+import * as React from "react";
+import { flushSync } from "react-dom";
+import {
+  defaultRangeExtractor,
+  observeElementRect,
+  type Range,
+  useVirtualizer,
+  type Virtualizer
+} from "@tanstack/react-virtual";
+
+/** A table at or under this many rows renders all of them, so find-in-page reaches every row. */
+export const ROW_WINDOW_THRESHOLD = 100;
+const OVERSCAN = 10;
+
+export type RowWindowItem =
+  | { type: "row"; index: number }
+  | { type: "gap"; id: string; height: number; anchor: boolean };
+
+const isPage = (element: Element) =>
+  element === document.scrollingElement || element === document.documentElement;
+
+const scrollerOf = (table: HTMLElement) => {
+  for (let element = table.parentElement; element; element = element.parentElement) {
+    // A table container scrolls sideways, which also computes its overflow-y to auto, so an
+    // ancestor counts only when its content is taller than it is.
+    if (
+      /auto|scroll|overlay/.test(getComputedStyle(element).overflowY) &&
+      element.scrollHeight > element.clientHeight
+    )
+      return element;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+};
+
+const itemRow = (target: EventTarget | null, table: HTMLElement) => {
+  let row = target instanceof Element ? target.closest<HTMLElement>("tr") : null;
+  while (row && row.closest("table") !== table) row = row.parentElement?.closest("tr") ?? null;
+  return row?.dataset.rowItem;
+};
+
+// The page scrolls on the document, so its scroll events never reach the element.
+const observeOffset = (
+  instance: Virtualizer<HTMLElement, Element>,
+  report: (offset: number, isScrolling: boolean) => void
+) => {
+  const element = instance.scrollElement;
+  if (!element) return undefined;
+  const target: EventTarget = isPage(element) ? document : element;
+  let settle = 0;
+  const onScroll = () => {
+    report(element.scrollTop, true);
+    window.clearTimeout(settle);
+    settle = window.setTimeout(() => report(element.scrollTop, false), 150);
+  };
+  report(element.scrollTop, false);
+  target.addEventListener("scroll", onScroll, { passive: true });
+  return () => {
+    window.clearTimeout(settle);
+    target.removeEventListener("scroll", onScroll);
+  };
+};
+
+const observeRect = (
+  instance: Virtualizer<HTMLElement, Element>,
+  report: (rect: { width: number; height: number }) => void
+) => {
+  const element = instance.scrollElement;
+  if (!element) return undefined;
+  if (!isPage(element)) return observeElementRect(instance, report);
+  const measure = () => report({ width: window.innerWidth, height: window.innerHeight });
+  measure();
+  window.addEventListener("resize", measure);
+  return () => window.removeEventListener("resize", measure);
+};
+
+/**
+ * Windows the rows of a table against whatever scrolls it: the table's own container when that
+ * is capped, a scroll area around it, or the page. An item is a row carrying data-row-item (its
+ * key) plus the rows after it that carry the same key, such as an expanded row's detail, and
+ * items may sit in several tbody elements. Render `items` in order: a gap is a spacer row, and
+ * `anchorRef` goes on whatever element starts the rows (the first gap, or the first tbody).
+ */
+export function useRowWindow({
+  enabled,
+  keys,
+  keepMounted,
+  estimate = 40
+}: {
+  enabled: boolean;
+  keys: readonly string[];
+  /** Rows to keep mounted that the user may never press or focus. */
+  keepMounted?: readonly string[];
+  estimate?: number;
+}) {
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
+  const [scroller, setScroller] = React.useState<HTMLElement | null>(null);
+  const [margin, setMargin] = React.useState(0);
+  const [printing, setPrinting] = React.useState(false);
+  // A row's own state (a revealed value, an open editor, an open menu) starts with a press or a
+  // focus inside it, so a row touched that way stays mounted.
+  const [touched, setTouched] = React.useState<readonly string[]>([]);
+  const windowed = enabled && !printing && keys.length > 0;
+  const signature = keys.join("\n");
+  const heldSignature = (keepMounted ?? []).join("\n");
+  const keysRef = React.useRef(keys);
+  React.useLayoutEffect(() => {
+    keysRef.current = keys;
+  });
+  const indexByKey = React.useMemo(
+    () => new Map(signature ? signature.split("\n").map((key, index) => [key, index]) : []),
+    [signature]
+  );
+  const held = React.useMemo(
+    () =>
+      [...touched, ...(heldSignature ? heldSignature.split("\n") : [])]
+        .flatMap((key) => indexByKey.get(key) ?? [])
+        .sort((first, second) => first - second),
+    [touched, heldSignature, indexByKey]
+  );
+
+  const virtualizer = useVirtualizer<HTMLElement, Element>({
+    count: keys.length,
+    enabled: windowed,
+    getScrollElement: () => scroller,
+    estimateSize: () => estimate,
+    overscan: OVERSCAN,
+    scrollMargin: margin,
+    observeElementOffset: observeOffset,
+    observeElementRect: observeRect,
+    // Measuring happens in layout effects, where React refuses a synchronous flush.
+    useFlushSync: false,
+    getItemKey: React.useCallback(
+      (index: number) => keysRef.current[index] ?? index,
+      // Sizes are cached by key, so this must change identity when the keys do.
+      [signature]
+    ),
+    rangeExtractor: React.useCallback(
+      (range: Range) => {
+        const indexes = defaultRangeExtractor(range);
+        if (!held.length) return indexes;
+        return [...new Set([...indexes, ...held])].sort((first, second) => first - second);
+      },
+      [held]
+    )
+  });
+
+  const measure = React.useCallback(() => {
+    const table = anchor?.closest("table");
+    if (!anchor || !table) return;
+    const area = scrollerOf(table);
+    setScroller((current) => (current === area ? current : area));
+    const areaTop = isPage(area) ? 0 : area.getBoundingClientRect().top + area.clientTop;
+    const nextMargin = Math.round(
+      anchor.getBoundingClientRect().top - areaTop + area.scrollTop
+    );
+    setMargin((current) => (current === nextMargin ? current : nextMargin));
+    let index: number | undefined;
+    let key: string | undefined;
+    let size = 0;
+    const flush = () => {
+      if (index === undefined) return;
+      const known = virtualizer.measurementsCache[index]?.size;
+      if (known === undefined || Math.abs(known - size) >= 0.5) virtualizer.resizeItem(index, size);
+      index = undefined;
+      key = undefined;
+    };
+    Array.from(table.tBodies).forEach((body) => {
+      Array.from(body.rows).forEach((row) => {
+        const next = row.dataset.rowItem;
+        if (next !== key) {
+          flush();
+          key = next;
+          index = next === undefined ? undefined : indexByKey.get(next);
+          size = 0;
+        }
+        if (index !== undefined) size += row.getBoundingClientRect().height;
+      });
+      flush();
+    });
+  }, [anchor, virtualizer, indexByKey]);
+
+  React.useLayoutEffect(() => {
+    if (windowed) measure();
+  });
+
+  React.useLayoutEffect(() => {
+    const table = anchor?.closest("table");
+    if (!windowed || !table) return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    const touch = (event: Event) => {
+      const key = itemRow(event.target, table);
+      if (key !== undefined)
+        setTouched((current) => (current.includes(key) ? current : [...current, key]));
+    };
+    table.addEventListener("focusin", touch);
+    table.addEventListener("pointerdown", touch, true);
+    return () => {
+      observer.disconnect();
+      table.removeEventListener("focusin", touch);
+      table.removeEventListener("pointerdown", touch, true);
+    };
+  }, [windowed, anchor, measure]);
+
+  React.useLayoutEffect(() => {
+    if (!windowed || !scroller) return undefined;
+    // The spacer rows resize as the window moves, and scroll anchoring would answer a jump by
+    // scrolling again.
+    const previous = scroller.style.overflowAnchor;
+    scroller.style.overflowAnchor = "none";
+    return () => {
+      scroller.style.overflowAnchor = previous;
+    };
+  }, [windowed, scroller]);
+
+  React.useEffect(() => {
+    if (!enabled) return undefined;
+    // The browser lays the page out for print as soon as this returns.
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [enabled]);
+
+  const scrollToIndex = React.useCallback(
+    (index: number, align: "auto" | "start" | "center" | "end" = "auto") => {
+      if (!windowed || index < 0 || index >= keysRef.current.length) return false;
+      virtualizer.scrollToIndex(index, { align });
+      return true;
+    },
+    [windowed, virtualizer]
+  );
+  const scrollToKey = React.useCallback(
+    (key: string) => scrollToIndex(indexByKey.get(key) ?? -1),
+    [scrollToIndex, indexByKey]
+  );
+
+  if (!windowed)
+    return {
+      windowed,
+      items: keys.map((_, index): RowWindowItem => ({ type: "row", index })),
+      mounted: undefined,
+      sizeOf: () => 0,
+      anchorRef: setAnchor,
+      scrollToIndex,
+      scrollToKey
+    };
+
+  const virtual = virtualizer.getVirtualItems();
+  const mounted = new Set(virtual.map((item) => item.index));
+  const sizeOf = (index: number) => virtualizer.measurementsCache[index]?.size ?? estimate;
+  const items: RowWindowItem[] = [];
+  const gap = (id: string, height: number, skipped: number, isAnchor: boolean) => {
+    items.push({ type: "gap", id, height: Math.max(0, height), anchor: isAnchor });
+    // A gap stands in for the rows it skips, so it keeps their parity for :nth-child striping.
+    if (skipped % 2 === 0) items.push({ type: "gap", id: `${id}-pair`, height: 0, anchor: false });
+  };
+  let cursor = margin;
+  let previous = -1;
+  virtual.forEach((item, position) => {
+    if (position === 0 || item.index - previous > 1)
+      gap(
+        position === 0 ? "top" : `before-${item.index}`,
+        item.start - cursor,
+        item.index - previous - 1,
+        position === 0
+      );
+    items.push({ type: "row", index: item.index });
+    cursor = item.end;
+    previous = item.index;
+  });
+  if (!virtual.length) gap("top", virtualizer.getTotalSize(), keys.length, true);
+  else if (previous < keys.length - 1)
+    gap("bottom", margin + virtualizer.getTotalSize() - cursor, keys.length - 1 - previous, false);
+  return { windowed, items, mounted, sizeOf, anchorRef: setAnchor, scrollToIndex, scrollToKey };
+}

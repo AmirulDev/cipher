@@ -878,6 +878,10 @@ html[data-cipher-modal="gutter"] {
 .cipher [data-scroll-fade][data-scroll-start-y] {
   --cipher-fade-y-start: var(--cipher-size-scroll-fade);
 }
+/* A sticky table header stuck at the area's top edge is that edge, and draws its own rule. */
+.cipher [data-scroll-fade][data-scroll-start-y][data-covers-stuck-head] {
+  --cipher-fade-y-start: 0px;
+}
 .cipher [data-scroll-fade][data-scroll-end-y] {
   --cipher-fade-y-end: var(--cipher-size-scroll-fade);
 }
