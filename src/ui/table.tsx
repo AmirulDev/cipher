@@ -187,7 +187,12 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
     const resize = new ResizeObserver(update);
     resize.observe(node);
     scrollAreas(node).forEach((element) => resize.observe(element));
+    // A header replaced while scrolled starts without the shift, and nothing else would run.
+    const heads = new MutationObserver(update);
+    const table = node.querySelector<HTMLTableElement>(":scope > table");
+    if (table) heads.observe(table, { childList: true });
     return () => {
+      heads.disconnect();
       document.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", update);
       resize.disconnect();
