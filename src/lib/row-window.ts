@@ -106,7 +106,7 @@ export function useRowWindow({
   // focus inside it, so a row touched that way stays mounted.
   const [touched, setTouched] = React.useState<readonly string[]>([]);
   // Rows touched before the table grew long enough to window, kept without re-rendering it.
-  const earlier = React.useRef(new Set<string>());
+  const earlier = React.useRef(new Map<string, Set<HTMLTableElement | null>>());
   const windowed = enabled && !printing && keys.length > 0;
   const signature = JSON.stringify(keys);
   const heldSignature = JSON.stringify(keepMounted ?? []);
@@ -118,14 +118,24 @@ export function useRowWindow({
     () => new Map((JSON.parse(signature) as string[]).map((key, index) => [key, index])),
     [signature]
   );
+  const table = anchor?.closest("table") ?? null;
   const held = React.useMemo(
     () =>
       windowed
-        ? [...earlier.current, ...touched, ...(JSON.parse(heldSignature) as string[])]
-            .flatMap((key) => indexByKey.get(key) ?? [])
-            .sort((first, second) => first - second)
+        ? [
+            ...new Set(
+              [
+                // Another table can use the same keys, so a touch counts for the table it was in.
+                ...[...earlier.current].flatMap(([key, from]) =>
+                  !table || from.has(table) ? [key] : []
+                ),
+                ...touched,
+                ...(JSON.parse(heldSignature) as string[])
+              ].flatMap((key) => indexByKey.get(key) ?? [])
+            )
+          ].sort((first, second) => first - second)
         : [],
-    [windowed, touched, heldSignature, indexByKey]
+    [windowed, table, touched, heldSignature, indexByKey]
   );
   React.useEffect(() => {
     if (windowed || !track || !indexByKey.size) return undefined;
@@ -136,7 +146,11 @@ export function useRowWindow({
         row = row.parentElement?.closest("tr") ?? null
       ) {
         const key = row.dataset.rowItem;
-        if (key !== undefined && indexByKey.has(key)) earlier.current.add(key);
+        if (key !== undefined && indexByKey.has(key))
+          earlier.current.set(
+            key,
+            (earlier.current.get(key) ?? new Set()).add(row.closest("table"))
+          );
       }
     };
     document.addEventListener("focusin", touch);
