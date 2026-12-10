@@ -106,7 +106,7 @@ export function useRowWindow({
   // focus inside it, so a row touched that way stays mounted.
   const [touched, setTouched] = React.useState<readonly string[]>([]);
   // Rows touched before the table grew long enough to window, kept without re-rendering it.
-  const earlier = React.useRef(new Map<string, Set<HTMLTableElement | null>>());
+  const earlier = React.useRef(new Map<string, WeakSet<HTMLTableElement>>());
   const windowed = enabled && !printing && keys.length > 0;
   const signature = JSON.stringify(keys);
   const heldSignature = JSON.stringify(keepMounted ?? []);
@@ -146,11 +146,9 @@ export function useRowWindow({
         row = row.parentElement?.closest("tr") ?? null
       ) {
         const key = row.dataset.rowItem;
-        if (key !== undefined && indexByKey.has(key))
-          earlier.current.set(
-            key,
-            (earlier.current.get(key) ?? new Set()).add(row.closest("table"))
-          );
+        const from = row.closest("table");
+        if (from && key !== undefined && indexByKey.has(key))
+          earlier.current.set(key, (earlier.current.get(key) ?? new WeakSet()).add(from));
       }
     };
     document.addEventListener("focusin", touch);
