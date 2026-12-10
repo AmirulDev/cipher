@@ -1482,7 +1482,7 @@ export function DataTable<Row>({
           i === 0 ? (
             <TableGroupRow
               key={`\u0000group:${group?.id}`}
-              data-row-item={rowWindow.windowed ? itemKeys[index] : undefined}
+              data-row-item={trackRows ? itemKeys[index] : undefined}
               aria-rowindex={headIndex + 2}
               role={role("row")}
               label={group?.label}
