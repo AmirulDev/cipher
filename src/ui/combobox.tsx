@@ -290,11 +290,16 @@ export function Combobox({
   const commitQuery = () => {
     const text = query.trim();
     if (props.multiple || !props.commitQueryOnClose || blocked || !text) return;
-    const match = options.find((item) => item.label.toLowerCase() === text.toLowerCase());
-    if (match?.disabled || match?.disabledReason) return;
+    const matches = options.filter((item) => item.label.toLowerCase() === text.toLowerCase());
+    const match = matches.find((item) => !item.disabled && !item.disabledReason);
+    if (matches.length && !match) return;
     const option = match ?? { value: text, label: text };
+    if (option.value === selected[0]) {
+      if (!triggerLabel) setPicked(option);
+      return;
+    }
     setPicked(option);
-    if (option.value !== selected[0]) apply([option.value]);
+    apply([option.value]);
   };
   const selectedOption =
     options.find((option) => option.value === selected[0]) ??
