@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { SecretInput } from "@infisical/cipher/ui/secret-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { SecretInput } from "@novic-vault/cipher/ui/secret-input";
 
 export default function Example() {
   const [token, setToken] = useState("fabricated-example-token-7f3a");

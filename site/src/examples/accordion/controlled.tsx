@@ -5,7 +5,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger
-} from "@infisical/cipher/ui/accordion";
+} from "@novic-vault/cipher/ui/accordion";
 
 export default function Example() {
   const [open, setOpen] = useState("versions");

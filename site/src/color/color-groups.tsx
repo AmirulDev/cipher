@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, XAxis } from "recharts";
-import { hueScope } from "@infisical/cipher/lib/hue";
-import { Alert } from "@infisical/cipher/ui/alert";
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Banner } from "@infisical/cipher/ui/alert";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@infisical/cipher/ui/card";
-import * as UI from "@infisical/cipher/ui/chart";
-import { Field } from "@infisical/cipher/ui/field";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Input } from "@infisical/cipher/ui/input";
-import { Slider } from "@infisical/cipher/ui/slider";
-import { Switch } from "@infisical/cipher/ui/switch";
-import { Tabs } from "@infisical/cipher/ui/tabs";
-import { ToastStack } from "@infisical/cipher/ui/toast-stack";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
+import { Alert } from "@novic-vault/cipher/ui/alert";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Banner } from "@novic-vault/cipher/ui/alert";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@novic-vault/cipher/ui/card";
+import * as UI from "@novic-vault/cipher/ui/chart";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Slider } from "@novic-vault/cipher/ui/slider";
+import { Switch } from "@novic-vault/cipher/ui/switch";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
+import { ToastStack } from "@novic-vault/cipher/ui/toast-stack";
 
 export type Composition = { title: string; tokens: string[]; Preview: () => React.ReactNode };
 

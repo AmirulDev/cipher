@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Halftone } from "@infisical/cipher/ui/halftone";
-import { Grid } from "@infisical/cipher/ui/layout";
-import { StatCard } from "@infisical/cipher/ui/stat-card";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Halftone } from "@novic-vault/cipher/ui/halftone";
+import { Grid } from "@novic-vault/cipher/ui/layout";
+import { StatCard } from "@novic-vault/cipher/ui/stat-card";
 
 export default function Example() {
   return (

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { type ActivityDay, ActivityLog } from "@infisical/cipher/patterns/activity-log";
-import { Badge } from "@infisical/cipher/ui/badge";
+import { type ActivityDay, ActivityLog } from "@novic-vault/cipher/patterns/activity-log";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 
 const firstPage: ActivityDay[] = [
   {

@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { TagsInput } from "@infisical/cipher/ui/tags-input";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { TagsInput } from "@novic-vault/cipher/ui/tags-input";
 
 const template = "{{ project }}.acme.test";
 

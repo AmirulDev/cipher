@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { SecretInput } from "@infisical/cipher/ui/secret-input";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { SecretInput } from "@novic-vault/cipher/ui/secret-input";
 
 function ClearableSecret({
   label,

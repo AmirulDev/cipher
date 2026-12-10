@@ -1,11 +1,11 @@
 import * as React from "react";
 import { BanIcon, FilterIcon } from "lucide-react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { toast } from "@infisical/cipher/ui/sonner";
-import { Tooltip } from "@infisical/cipher/ui/tooltip";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { toast } from "@novic-vault/cipher/ui/sonner";
+import { Tooltip } from "@novic-vault/cipher/ui/tooltip";
 
 type Action = "read" | "create" | "edit" | "delete";
 type Grant = boolean | "some";

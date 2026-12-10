@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@infisical/cipher/ui/tabs";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@novic-vault/cipher/ui/tabs";
 
 import { OverlayStage } from "../overlay-stage";
 

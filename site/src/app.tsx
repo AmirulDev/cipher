@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CipherRouterProvider, type CipherRouter } from "@infisical/cipher/lib/link";
-import { defaultTheme, themeScheme, toTheme } from "@infisical/cipher/lib/theme-registry";
-import { CipherScope } from "@infisical/cipher/scope";
-import type { BreadcrumbCrumb } from "@infisical/cipher/ui/breadcrumb";
+import { CipherRouterProvider, type CipherRouter } from "@novic-vault/cipher/lib/link";
+import { defaultTheme, themeScheme, toTheme } from "@novic-vault/cipher/lib/theme-registry";
+import { CipherScope } from "@novic-vault/cipher/scope";
+import type { BreadcrumbCrumb } from "@novic-vault/cipher/ui/breadcrumb";
 import {
   CommandMenu,
   type CommandMenuGroup,
   type CommandMenuItemKind
-} from "@infisical/cipher/ui/command-menu";
-import { Icon, type IconName } from "@infisical/cipher/ui/icon";
-import { Sidebar, type SidebarHelp, type SidebarSection } from "@infisical/cipher/ui/sidebar";
-import { TooltipProvider } from "@infisical/cipher/ui/tooltip";
+} from "@novic-vault/cipher/ui/command-menu";
+import { Icon, type IconName } from "@novic-vault/cipher/ui/icon";
+import { Sidebar, type SidebarHelp, type SidebarSection } from "@novic-vault/cipher/ui/sidebar";
+import { TooltipProvider } from "@novic-vault/cipher/ui/tooltip";
 import {
   AppInset,
   AppShell,
@@ -18,7 +18,7 @@ import {
   TopBar,
   type ShellTheme,
   useAppShell
-} from "@infisical/cipher/ui/top-bar";
+} from "@novic-vault/cipher/ui/top-bar";
 
 import { version } from "../../package.json";
 import catalog from "./catalog.json";

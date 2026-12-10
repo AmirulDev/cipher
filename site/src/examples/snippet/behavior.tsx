@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Snippet } from "@infisical/cipher/ui/snippet";
+import { Snippet } from "@novic-vault/cipher/ui/snippet";
 
 export default function Example() {
   const [copied, setCopied] = useState("");

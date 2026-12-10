@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/dialog";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/dialog";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
 
 export default function Example() {
   return (

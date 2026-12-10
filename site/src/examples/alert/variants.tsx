@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@infisical/cipher/ui/alert";
-import { Button } from "@infisical/cipher/ui/button";
-import { Code } from "@infisical/cipher/ui/code";
+import { Alert, AlertDescription, AlertTitle } from "@novic-vault/cipher/ui/alert";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Code } from "@novic-vault/cipher/ui/code";
 
 export default function Example() {
   return (

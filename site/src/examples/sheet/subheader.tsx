@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Code } from "@infisical/cipher/ui/code";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Code } from "@novic-vault/cipher/ui/code";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 const keys = [
   "DATABASE_URL",

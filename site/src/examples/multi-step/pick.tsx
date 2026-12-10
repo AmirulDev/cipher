@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Media } from "@infisical/cipher/ui/item";
-import { List, ListRow, ListSection } from "@infisical/cipher/ui/list";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { List, ListRow, ListSection } from "@novic-vault/cipher/ui/list";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const apps = [
   "AWS",

@@ -1,4 +1,4 @@
-import { toast } from "@infisical/cipher/ui/sonner";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 import { formatHex, formatOklch, formatRgb, type Rgba } from "./color-values";
 

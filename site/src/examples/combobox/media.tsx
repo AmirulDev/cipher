@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Combobox, type ComboboxOption } from "@infisical/cipher/ui/combobox";
+import { Combobox, type ComboboxOption } from "@novic-vault/cipher/ui/combobox";
 
 import { OverlayStage } from "../overlay-stage";
 import { placeholderMedia } from "../placeholder-media";

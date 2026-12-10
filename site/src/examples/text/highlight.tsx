@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Input } from "@infisical/cipher/ui/input";
-import { Highlight } from "@infisical/cipher/ui/text";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Highlight } from "@novic-vault/cipher/ui/text";
 
 const variables = [
   "DATABASE_URL",

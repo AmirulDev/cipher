@@ -1,6 +1,6 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { HalftoneFill, type HalftoneFillProps } from "@infisical/cipher/ui/halftone";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { HalftoneFill, type HalftoneFillProps } from "@novic-vault/cipher/ui/halftone";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 const area = (values: number[]) => {
   const step = 100 / (values.length - 1);

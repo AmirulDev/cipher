@@ -1,4 +1,4 @@
-import { Code } from "@infisical/cipher/ui/code";
+import { Code } from "@novic-vault/cipher/ui/code";
 
 const samples = [
   ["shell", "export INFISICAL_ENV='staging'"],

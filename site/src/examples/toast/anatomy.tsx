@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { type ToastItem, ToastStack } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { type ToastItem, ToastStack } from "@novic-vault/cipher/ui/sonner";
 
 const share = { label: "Share 2 secrets", onClick: () => undefined };
 

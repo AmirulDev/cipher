@@ -1,16 +1,16 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { Item } from "@infisical/cipher/ui/item";
-import { SortableList } from "@infisical/cipher/ui/sortable-list";
-import { Switch } from "@infisical/cipher/ui/switch";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { Item } from "@novic-vault/cipher/ui/item";
+import { SortableList } from "@novic-vault/cipher/ui/sortable-list";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 interface Rule {
   id: string;

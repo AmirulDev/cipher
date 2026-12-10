@@ -1,9 +1,9 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DetailLayout } from "@infisical/cipher/ui/layout";
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
-import { CopyValue } from "@infisical/cipher/ui/sensitive-editor";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DetailLayout } from "@novic-vault/cipher/ui/layout";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
+import { CopyValue } from "@novic-vault/cipher/ui/sensitive-editor";
 
 const Specimen = ({ asideWidth }: { asideWidth?: "narrow" }) => (
   <DetailLayout

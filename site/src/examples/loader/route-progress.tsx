@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { RouteProgress } from "@infisical/cipher/ui/route-progress";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { RouteProgress } from "@novic-vault/cipher/ui/route-progress";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   const [pending, setPending] = useState(false);

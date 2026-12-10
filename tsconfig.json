@@ -23,7 +23,7 @@
       "vite/client"
     ],
     "paths": {
-      "@infisical/cipher/*": [
+      "@novic-vault/cipher/*": [
         "./src/*"
       ]
     }

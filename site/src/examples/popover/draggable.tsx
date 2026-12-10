@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import * as UI from "@infisical/cipher/ui/popover";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import * as UI from "@novic-vault/cipher/ui/popover";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 function CommentPopover() {
   const [open, setOpen] = useState(false);

@@ -1,4 +1,4 @@
-import { Code } from "@infisical/cipher/ui/code";
+import { Code } from "@novic-vault/cipher/ui/code";
 
 export default function Example() {
   return (

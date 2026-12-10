@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
 
 const more = (
   <Button

@@ -1,6 +1,6 @@
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Inline, InlineGrow, InlineItem, Stack } from "@infisical/cipher/ui/layout";
-import { Meta, SmallText, Text } from "@infisical/cipher/ui/text";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Inline, InlineGrow, InlineItem, Stack } from "@novic-vault/cipher/ui/layout";
+import { Meta, SmallText, Text } from "@novic-vault/cipher/ui/text";
 
 const frame = "w-full max-w-md rounded-md border border-border px-3 py-2";
 

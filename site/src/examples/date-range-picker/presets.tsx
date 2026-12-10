@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { DateRangePicker, type DateRangePreset } from "@infisical/cipher/ui/date-range-picker";
-import { Label } from "@infisical/cipher/ui/label";
+import { DateRangePicker, type DateRangePreset } from "@novic-vault/cipher/ui/date-range-picker";
+import { Label } from "@novic-vault/cipher/ui/label";
 
 const today = new Date();
 today.setHours(0, 0, 0, 0);

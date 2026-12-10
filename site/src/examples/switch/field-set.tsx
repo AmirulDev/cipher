@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Field, FieldSet } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Field, FieldSet } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   const [autoRenew, setAutoRenew] = useState(false);

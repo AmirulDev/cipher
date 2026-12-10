@@ -1,4 +1,4 @@
-import { ShareBar } from "@infisical/cipher/ui/share-bar";
+import { ShareBar } from "@novic-vault/cipher/ui/share-bar";
 
 const states = [
   {

@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
 
 export default function Example() {
   return (

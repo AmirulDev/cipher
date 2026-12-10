@@ -1,5 +1,5 @@
-import { Markdown } from "@infisical/cipher/ui/markdown";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Markdown } from "@novic-vault/cipher/ui/markdown";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const source = `# Rotate database credentials
 

@@ -1,4 +1,4 @@
-import { SessionReplay } from "@infisical/cipher/ui/session-replay";
+import { SessionReplay } from "@novic-vault/cipher/ui/session-replay";
 
 import { TerminalViewport } from "./renderers";
 import { stressedLog, toTerminalEvents } from "./sample";

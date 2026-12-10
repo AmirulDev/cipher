@@ -1,5 +1,5 @@
-import { Input } from "@infisical/cipher/ui/input";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 const Case = ({
   caption,

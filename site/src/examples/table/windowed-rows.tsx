@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { ScrollArea } from "@infisical/cipher/ui/scroll-area";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { ScrollArea } from "@novic-vault/cipher/ui/scroll-area";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
   TableRows
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const stems = ["AUTH", "DATABASE", "PAYMENTS", "STORAGE", "EMAIL", "ANALYTICS", "QUEUE", "CACHE"];
 const secrets = Array.from({ length: 5000 }, (_, index) => ({

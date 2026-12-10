@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Stack } from "@infisical/cipher/ui/layout";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 const scopes = [
   "secrets:read",

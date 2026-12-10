@@ -1,5 +1,5 @@
-import { Stack } from "@infisical/cipher/ui/layout";
-import { StatCard } from "@infisical/cipher/ui/stat-card";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import { StatCard } from "@novic-vault/cipher/ui/stat-card";
 
 const band = "grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-4";
 

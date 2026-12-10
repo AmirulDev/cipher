@@ -1,4 +1,4 @@
-import { Markdown } from "@infisical/cipher/ui/markdown";
+import { Markdown } from "@novic-vault/cipher/ui/markdown";
 
 const source = `# payments-api
 

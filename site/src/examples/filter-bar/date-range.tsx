@@ -4,9 +4,9 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import { Input } from "@infisical/cipher/ui/input";
-import { Meta } from "@infisical/cipher/ui/text";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 type Event = { action: string; actor: string; date: string };
 const events: Event[] = [

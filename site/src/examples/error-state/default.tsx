@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { ErrorState, type ErrorStatePreset } from "@infisical/cipher/patterns/error-state";
-import { Sidebar } from "@infisical/cipher/ui/sidebar";
-import { AppInset, AppShell, PageGutter, TopBar } from "@infisical/cipher/ui/top-bar";
+import { ErrorState, type ErrorStatePreset } from "@novic-vault/cipher/patterns/error-state";
+import { Sidebar } from "@novic-vault/cipher/ui/sidebar";
+import { AppInset, AppShell, PageGutter, TopBar } from "@novic-vault/cipher/ui/top-bar";
 
 const sampleError = Object.assign(
   new TypeError("Cannot read properties of undefined (reading 'environments')"),

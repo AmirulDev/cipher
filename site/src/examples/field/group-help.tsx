@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
-import { Field, FieldGroup, FieldSet } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
+import { Field, FieldGroup, FieldSet } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   const [bands, setBands] = useState(["0", "1000"]);

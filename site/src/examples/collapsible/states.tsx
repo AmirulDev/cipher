@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger
-} from "@infisical/cipher/ui/collapsible";
-import { Input } from "@infisical/cipher/ui/input";
+} from "@novic-vault/cipher/ui/collapsible";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   const [open, setOpen] = useState(true);

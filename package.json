@@ -1,5 +1,5 @@
 {
-  "name": "@infisical/cipher",
+  "name": "@novic-vault/cipher",
   "version": "0.1.63",
   "description": "Cipher, Infisical's design system: React components, tokens and themes.",
   "keywords": [
@@ -14,11 +14,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Infisical/cipher.git"
+    "url": "git+https://github.com/AmirulDev/cipher.git"
   },
   "homepage": "https://infisical.com/cipher",
   "bugs": {
-    "url": "https://github.com/Infisical/cipher/issues"
+    "url": "https://github.com/AmirulDev/cipher/issues"
   },
   "publishConfig": {
     "access": "public",

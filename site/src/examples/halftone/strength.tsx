@@ -1,6 +1,6 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { Halftone } from "@infisical/cipher/ui/halftone";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Halftone } from "@novic-vault/cipher/ui/halftone";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 const variants = [
   { label: "intensity 0.5", intensity: 0.5 },

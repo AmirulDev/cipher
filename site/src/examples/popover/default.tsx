@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Input } from "@infisical/cipher/ui/input";
-import { Label } from "@infisical/cipher/ui/label";
-import * as UI from "@infisical/cipher/ui/popover";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Label } from "@novic-vault/cipher/ui/label";
+import * as UI from "@novic-vault/cipher/ui/popover";
 
 export default function Example() {
   return (

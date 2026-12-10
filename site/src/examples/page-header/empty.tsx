@@ -1,4 +1,4 @@
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 export default function Example() {
   return (

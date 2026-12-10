@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import * as Menu from "@infisical/cipher/ui/dropdown-menu";
-import { Media } from "@infisical/cipher/ui/item";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as Menu from "@novic-vault/cipher/ui/dropdown-menu";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const rows = [
   {

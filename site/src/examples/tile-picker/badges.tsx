@@ -1,5 +1,5 @@
-import { TilePicker, type TilePickerItem } from "@infisical/cipher/patterns/tile-picker";
-import { Badge } from "@infisical/cipher/ui/badge";
+import { TilePicker, type TilePickerItem } from "@novic-vault/cipher/patterns/tile-picker";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 
 const enterprise = <Badge tone="info">Enterprise</Badge>;
 

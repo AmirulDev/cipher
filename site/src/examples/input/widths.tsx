@@ -1,14 +1,14 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   DataTable,
   type DataTableColumn,
-} from "@infisical/cipher/ui/data-table";
-import { Input } from "@infisical/cipher/ui/input";
-import { Item, ItemGroup } from "@infisical/cipher/ui/item";
-import { Inline, InlineGrow } from "@infisical/cipher/ui/layout";
-import { Select } from "@infisical/cipher/ui/select";
+} from "@novic-vault/cipher/ui/data-table";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Item, ItemGroup } from "@novic-vault/cipher/ui/item";
+import { Inline, InlineGrow } from "@novic-vault/cipher/ui/layout";
+import { Select } from "@novic-vault/cipher/ui/select";
 
 type Plan = { id: string; name: string; seats: number };
 

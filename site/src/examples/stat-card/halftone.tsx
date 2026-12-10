@@ -1,6 +1,6 @@
-import { hueScope } from "@infisical/cipher/lib/hue";
-import { StatCard } from "@infisical/cipher/ui/stat-card";
-import { StatCardChart } from "@infisical/cipher/ui/stat-card-chart";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
+import { StatCard } from "@novic-vault/cipher/ui/stat-card";
+import { StatCardChart } from "@novic-vault/cipher/ui/stat-card-chart";
 
 const busy = Array.from({ length: 90 }, (_, index) =>
   Math.round(

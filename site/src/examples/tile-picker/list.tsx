@@ -1,4 +1,4 @@
-import { TilePicker } from "@infisical/cipher/patterns/tile-picker";
+import { TilePicker } from "@novic-vault/cipher/patterns/tile-picker";
 
 import { providers } from "./data";
 

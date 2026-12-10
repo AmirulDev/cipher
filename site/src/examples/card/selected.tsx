@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Card, CardChoice, CardLink } from "@infisical/cipher/ui/card";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { RadioGroup } from "@infisical/cipher/ui/radio-group";
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Card, CardChoice, CardLink } from "@novic-vault/cipher/ui/card";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { RadioGroup } from "@novic-vault/cipher/ui/radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 const plans = [
   { value: "pro", title: "Pro", price: "$18 per identity per month", tier: undefined },

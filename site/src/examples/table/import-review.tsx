@@ -1,5 +1,5 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Icon } from "@infisical/cipher/ui/icon";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 
 type Key = {
   id: string;

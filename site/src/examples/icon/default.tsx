@@ -1,4 +1,4 @@
-import { Icon, iconNames } from "@infisical/cipher/ui/icon";
+import { Icon, iconNames } from "@novic-vault/cipher/ui/icon";
 
 export default function Example() {
   return (

@@ -1,5 +1,5 @@
-import { CellLink, RowLink } from "@infisical/cipher/ui/row-link";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { CellLink, RowLink } from "@novic-vault/cipher/ui/row-link";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Dimension = { id: string; label: string; key: string; prices: Record<string, string | null> };
 const plans = [

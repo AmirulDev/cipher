@@ -1,11 +1,11 @@
 import { useEffect, useId, useState } from "react";
 
-import { useDiscardChangesGuard } from "@infisical/cipher/hooks/use-discard-changes-guard";
-import { DiscardChangesAlertDialog } from "@infisical/cipher/ui/alert-dialog";
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { useDiscardChangesGuard } from "@novic-vault/cipher/hooks/use-discard-changes-guard";
+import { DiscardChangesAlertDialog } from "@novic-vault/cipher/ui/alert-dialog";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 export default function Example() {
   const [saved, setSaved] = useState("https://hooks.example.com/infisical");

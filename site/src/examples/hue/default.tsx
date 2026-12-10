@@ -1,7 +1,7 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { Halftone } from "@infisical/cipher/ui/halftone";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { hueScope, type HueLevel } from "@infisical/cipher/lib/hue";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Halftone } from "@novic-vault/cipher/ui/halftone";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { hueScope, type HueLevel } from "@novic-vault/cipher/lib/hue";
 
 const hues = [113.8, 56, 172, 305, 18, 152, 250];
 const levels: HueLevel[] = ["subtle", "pop"];

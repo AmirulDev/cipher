@@ -1,4 +1,4 @@
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 
 export default function Example() {
   return (

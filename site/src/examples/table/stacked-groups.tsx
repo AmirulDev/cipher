@@ -1,15 +1,15 @@
 import * as React from "react";
 
-import { Badge, BadgeGroup } from "@infisical/cipher/ui/badge";
+import { Badge, BadgeGroup } from "@novic-vault/cipher/ui/badge";
 import {
   DataTable,
   type DataTableColumn,
   type DataTableGroup
-} from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { RowLink } from "@infisical/cipher/ui/row-link";
-import { toast } from "@infisical/cipher/ui/sonner";
+} from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { RowLink } from "@novic-vault/cipher/ui/row-link";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Duplicate = {
   id: string;

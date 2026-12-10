@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { SensitiveEditor } from "@infisical/cipher/ui/sensitive-editor";
+import { SensitiveEditor } from "@novic-vault/cipher/ui/sensitive-editor";
 
 export default function Example() {
   const [revision, setRevision] = useState(0);

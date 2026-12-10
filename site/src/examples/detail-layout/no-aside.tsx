@@ -1,8 +1,8 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { DetailLayout } from "@infisical/cipher/ui/layout";
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { DetailLayout } from "@novic-vault/cipher/ui/layout";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
 
 type Event = {
   id: string;

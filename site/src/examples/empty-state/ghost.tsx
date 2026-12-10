@@ -1,9 +1,9 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@infisical/cipher/ui/card";
-import { DataTable } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { NoResultsState } from "@infisical/cipher/ui/no-results";
-import { Grid } from "@infisical/cipher/ui/layout";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@novic-vault/cipher/ui/card";
+import { DataTable } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { NoResultsState } from "@novic-vault/cipher/ui/no-results";
+import { Grid } from "@novic-vault/cipher/ui/layout";
 
 type Connection = { id: string; name: string; app: string };
 

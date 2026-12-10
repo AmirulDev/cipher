@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
-import * as UI from "@infisical/cipher/ui/input-otp";
-import { Label } from "@infisical/cipher/ui/label";
+import * as UI from "@novic-vault/cipher/ui/input-otp";
+import { Label } from "@novic-vault/cipher/ui/label";
 
 const specimens = [
   {

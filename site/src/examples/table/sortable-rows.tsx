@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Rule = { id: string; name: string; match: string; action: string; locked?: boolean };
 const initial: Rule[] = [

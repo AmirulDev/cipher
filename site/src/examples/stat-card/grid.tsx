@@ -1,5 +1,5 @@
-import { Grid, Stack } from "@infisical/cipher/ui/layout";
-import { StatCard } from "@infisical/cipher/ui/stat-card";
+import { Grid, Stack } from "@novic-vault/cipher/ui/layout";
+import { StatCard } from "@novic-vault/cipher/ui/stat-card";
 
 export default function Example() {
   return (

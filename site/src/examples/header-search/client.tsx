@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
 
 type Domain = { id: string; domain: string; verified: boolean; added: string };
 

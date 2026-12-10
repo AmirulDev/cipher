@@ -1,5 +1,5 @@
-import { Input } from "@infisical/cipher/ui/input";
-import { Kbd, KbdGroup } from "@infisical/cipher/ui/kbd";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Kbd, KbdGroup } from "@novic-vault/cipher/ui/kbd";
 
 export default function Example() {
   return (

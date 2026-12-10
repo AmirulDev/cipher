@@ -64,7 +64,7 @@ jobs:
               exit 1
             fi
             gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --generate-notes
-            if [ "$NPM_PUBLISH" = "true" ] && ! npm view "@infisical/cipher@$version" version >/dev/null 2>&1; then
+            if [ "$NPM_PUBLISH" = "true" ] && ! npm view "@novic-vault/cipher@$version" version >/dev/null 2>&1; then
               echo "::notice::$tag already exists for this commit but isn't on npm, so this run only publishes it."
               git checkout -q -f "$tag"
               git clean -q -fdx dist

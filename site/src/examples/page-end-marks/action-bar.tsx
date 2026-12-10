@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { FloatingActionBar } from "@infisical/cipher/ui/floating-action-bar";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import { PageEndMarks } from "@infisical/cipher/ui/page-end-marks";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { AppInset, AppShell, PageGutter } from "@infisical/cipher/ui/top-bar";
+import { FloatingActionBar } from "@novic-vault/cipher/ui/floating-action-bar";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import { PageEndMarks } from "@novic-vault/cipher/ui/page-end-marks";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { AppInset, AppShell, PageGutter } from "@novic-vault/cipher/ui/top-bar";
 
 import { OverlayStage } from "../overlay-stage";
 

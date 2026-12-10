@@ -1,4 +1,4 @@
-import { BootLoader } from "@infisical/cipher/ui/boot-loader";
+import { BootLoader } from "@novic-vault/cipher/ui/boot-loader";
 
 export default function Example() {
   return (

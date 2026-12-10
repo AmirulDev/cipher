@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { MultiSelect } from "@infisical/cipher/ui/multi-select";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { MultiSelect } from "@novic-vault/cipher/ui/multi-select";
 
 export default function Example() {
   const [folders, setFolders] = useState<string[]>([]);

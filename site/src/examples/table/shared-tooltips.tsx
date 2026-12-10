@@ -2,13 +2,13 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowActions
-} from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { toast } from "@infisical/cipher/ui/sonner";
-import { StatusText } from "@infisical/cipher/ui/text";
-import { TooltipProvider, TooltipText } from "@infisical/cipher/ui/tooltip";
+} from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { toast } from "@novic-vault/cipher/ui/sonner";
+import { StatusText } from "@novic-vault/cipher/ui/text";
+import { TooltipProvider, TooltipText } from "@novic-vault/cipher/ui/tooltip";
 
 type Row = {
   id: string;

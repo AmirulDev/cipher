@@ -4,7 +4,7 @@ Cipher is Infisical's design system: React components, design tokens and two the
 
 Use it two ways:
 
-- **Package** (`@infisical/cipher`): import compiled components and one prebuilt stylesheet. Your app doesn't need Tailwind.
+- **Package** (`@novic-vault/cipher`): import compiled components and one prebuilt stylesheet. Your app doesn't need Tailwind.
 - **shadcn registry**: copy the component source into your project with the shadcn CLI and own the code.
 
 Both come from the same source in [src/](src/).
@@ -24,11 +24,11 @@ $ npm install github:Infisical/cipher#v0.1.30 motion sonner
 Import the stylesheet once and wrap Cipher UI in `CipherScope`:
 
 ```tsx
-import "@infisical/cipher/styles.css";
+import "@novic-vault/cipher/styles.css";
 
-import { CipherScope } from "@infisical/cipher/scope";
-import { Button } from "@infisical/cipher/ui/button";
-import { Toaster } from "@infisical/cipher/ui/sonner";
+import { CipherScope } from "@novic-vault/cipher/scope";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Toaster } from "@novic-vault/cipher/ui/sonner";
 
 export function App() {
   return (
@@ -45,13 +45,13 @@ The stylesheet holds the tokens, both themes, the fonts and every utility the co
 Every module has its own entry point, named like its registry item:
 
 ```tsx
-import { Dialog } from "@infisical/cipher/ui/dialog";
-import { FilterBar } from "@infisical/cipher/patterns/filter-bar";
-import { cn } from "@infisical/cipher/lib/utils";
-import { useIsMobile } from "@infisical/cipher/hooks/use-mobile";
+import { Dialog } from "@novic-vault/cipher/ui/dialog";
+import { FilterBar } from "@novic-vault/cipher/patterns/filter-bar";
+import { cn } from "@novic-vault/cipher/lib/utils";
+import { useIsMobile } from "@novic-vault/cipher/hooks/use-mobile";
 ```
 
-The raw tokens are at `@infisical/cipher/tokens.json` and `@infisical/cipher/tokens.css`.
+The raw tokens are at `@novic-vault/cipher/tokens.json` and `@novic-vault/cipher/tokens.css`.
 
 ### With Tailwind CSS v4
 
@@ -59,15 +59,15 @@ To use Cipher's theme utilities (`bg-background`, `text-muted-foreground` and th
 
 ```css
 @import "tailwindcss";
-@import "@infisical/cipher/tailwind.css";
-@import "@infisical/cipher/modules.css";
+@import "@novic-vault/cipher/tailwind.css";
+@import "@novic-vault/cipher/modules.css";
 @source "./pages";
 ```
 
 Then import the fonts once from your JavaScript entry, so your bundler resolves the font files from the package:
 
 ```tsx
-import "@infisical/cipher/fonts.css";
+import "@novic-vault/cipher/fonts.css";
 ```
 
 ## Install from the registry

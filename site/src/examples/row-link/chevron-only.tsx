@@ -1,5 +1,5 @@
-import { DataTable } from "@infisical/cipher/ui/data-table";
-import { RowLink } from "@infisical/cipher/ui/row-link";
+import { DataTable } from "@novic-vault/cipher/ui/data-table";
+import { RowLink } from "@novic-vault/cipher/ui/row-link";
 
 type Project = { id: string; name: string };
 

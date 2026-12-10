@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { FileTree, type FileTreeNode } from "@infisical/cipher/ui/file-tree";
-import { Popover, PopoverContent, PopoverTrigger } from "@infisical/cipher/ui/popover";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { FileTree, type FileTreeNode } from "@novic-vault/cipher/ui/file-tree";
+import { Popover, PopoverContent, PopoverTrigger } from "@novic-vault/cipher/ui/popover";
 
 const items: FileTreeNode[] = [
   {

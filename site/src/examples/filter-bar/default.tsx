@@ -4,10 +4,10 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import { Input } from "@infisical/cipher/ui/input";
-import { Select } from "@infisical/cipher/ui/select";
-import { Meta } from "@infisical/cipher/ui/text";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Select } from "@novic-vault/cipher/ui/select";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 type Secret = { key: string; environment: string; tags: string[]; updated: string };
 const secrets: Secret[] = [

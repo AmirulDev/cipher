@@ -1,4 +1,4 @@
-import { ShareBar } from "@infisical/cipher/ui/share-bar";
+import { ShareBar } from "@novic-vault/cipher/ui/share-bar";
 
 const methods = [
   { id: "universal-auth", label: "Universal Auth", value: 18_240 },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { TagsInput } from "@infisical/cipher/ui/tags-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { TagsInput } from "@novic-vault/cipher/ui/tags-input";
 
 const urnPrefix = "urn:";
 

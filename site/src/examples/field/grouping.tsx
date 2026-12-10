@@ -1,4 +1,4 @@
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
 import {
   Field,
   FieldError,
@@ -7,8 +7,8 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet
-} from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+} from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   return (

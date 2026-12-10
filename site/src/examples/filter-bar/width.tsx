@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Input } from "@infisical/cipher/ui/input";
-import { FilterBar } from "@infisical/cipher/patterns/filter-bar";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { FilterBar } from "@novic-vault/cipher/patterns/filter-bar";
 
 const search = (label: string) => <Input icon="search" aria-label={label} placeholder={label} />;
 

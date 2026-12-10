@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Field, FieldGroup } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field, FieldGroup } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 const sizes = ["sm", "md", "lg"] as const;
 

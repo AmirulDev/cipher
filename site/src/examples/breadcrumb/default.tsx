@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Breadcrumb } from "@infisical/cipher/ui/breadcrumb";
+import { Breadcrumb } from "@novic-vault/cipher/ui/breadcrumb";
 
 export default function Example() {
   const [org, setOrg] = useState("acme");

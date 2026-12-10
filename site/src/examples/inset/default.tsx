@@ -1,7 +1,7 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Card } from "@infisical/cipher/ui/card";
-import { Inset } from "@infisical/cipher/ui/inset";
-import { Stack } from "@infisical/cipher/ui/layout";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Inset } from "@novic-vault/cipher/ui/inset";
+import { Stack } from "@novic-vault/cipher/ui/layout";
 
 const resources = [
   { name: "LOG_LEVEL", change: "Updated", from: "info", to: "debug" },

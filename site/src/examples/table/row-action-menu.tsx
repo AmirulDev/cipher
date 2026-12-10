@@ -4,10 +4,10 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowActions
-} from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { toast } from "@infisical/cipher/ui/sonner";
+} from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Folder = {
   id: string;

@@ -1,4 +1,4 @@
-import { TilePicker, type TilePickerItem } from "@infisical/cipher/patterns/tile-picker";
+import { TilePicker, type TilePickerItem } from "@novic-vault/cipher/patterns/tile-picker";
 
 const mark = (shape: React.ReactNode) => (
   <svg viewBox="0 0 40 40" aria-hidden="true">

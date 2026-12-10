@@ -4,8 +4,8 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import { Input } from "@infisical/cipher/ui/input";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 const fields: FilterBarField[] = [
   {

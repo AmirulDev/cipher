@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Label } from "@infisical/cipher/ui/label";
-import { Slider } from "@infisical/cipher/ui/slider";
+import { Label } from "@novic-vault/cipher/ui/label";
+import { Slider } from "@novic-vault/cipher/ui/slider";
 
 export default function Example() {
   const [days, setDays] = useState([30]);

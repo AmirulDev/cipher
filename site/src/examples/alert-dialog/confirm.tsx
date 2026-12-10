@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import * as UI from "@infisical/cipher/ui/alert-dialog";
-import { Button } from "@infisical/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/alert-dialog";
+import { Button } from "@novic-vault/cipher/ui/button";
 
 export default function Example() {
   const [open, setOpen] = useState<string | null>(null);

@@ -1,13 +1,13 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { CommandMenu } from "@infisical/cipher/ui/command-menu";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CommandMenu } from "@novic-vault/cipher/ui/command-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
-} from "@infisical/cipher/ui/tooltip";
+} from "@novic-vault/cipher/ui/tooltip";
 
 export default function Example() {
   const trigger = useRef<HTMLButtonElement>(null);

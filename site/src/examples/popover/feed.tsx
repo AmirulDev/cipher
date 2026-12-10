@@ -1,17 +1,17 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Icon, type IconName } from "@infisical/cipher/ui/icon";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import * as UI from "@infisical/cipher/ui/popover";
-import { Tabs, TabsList, TabsTrigger } from "@infisical/cipher/ui/tabs";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Icon, type IconName } from "@novic-vault/cipher/ui/icon";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import * as UI from "@novic-vault/cipher/ui/popover";
+import { Tabs, TabsList, TabsTrigger } from "@novic-vault/cipher/ui/tabs";
 
 import { OverlayStage } from "../overlay-stage";
 

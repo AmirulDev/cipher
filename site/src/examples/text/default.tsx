@@ -1,4 +1,4 @@
-import { Heading, Meta, SmallText, Text } from "@infisical/cipher/ui/text";
+import { Heading, Meta, SmallText, Text } from "@novic-vault/cipher/ui/text";
 
 const note = "Renewal agreed on the Oct 12 call.\nSeats: 40 to 55 from March.\n\nQuote to finance.";
 

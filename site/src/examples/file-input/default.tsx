@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { FileInput } from "@infisical/cipher/ui/file-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { FileInput } from "@novic-vault/cipher/ui/file-input";
 
 export default function Example() {
   const [files, setFiles] = useState<File[]>([]);

@@ -1,15 +1,15 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Media } from "@infisical/cipher/ui/item";
-import { DataList, type DataListItem } from "@infisical/cipher/ui/list";
-import { MiddleTruncate } from "@infisical/cipher/ui/middle-truncate";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
-import { Switch } from "@infisical/cipher/ui/switch";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { DataList, type DataListItem } from "@novic-vault/cipher/ui/list";
+import { MiddleTruncate } from "@novic-vault/cipher/ui/middle-truncate";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
+import { Switch } from "@novic-vault/cipher/ui/switch";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Account = {
   name: string;

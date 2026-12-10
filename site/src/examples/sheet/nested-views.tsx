@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-import { useDiscardChangesGuard } from "@infisical/cipher/hooks/use-discard-changes-guard";
-import { DiscardChangesAlertDialog } from "@infisical/cipher/ui/alert-dialog";
-import { Button } from "@infisical/cipher/ui/button";
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { DataList } from "@infisical/cipher/ui/list";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { useDiscardChangesGuard } from "@novic-vault/cipher/hooks/use-discard-changes-guard";
+import { DiscardChangesAlertDialog } from "@novic-vault/cipher/ui/alert-dialog";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { DataList } from "@novic-vault/cipher/ui/list";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 type Alert = { name: string; recipients: string };
 const blank = { name: "", recipients: "", breakGlass: true };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { DiscardChangesAlertDialog } from "@infisical/cipher/ui/alert-dialog";
-import { Button } from "@infisical/cipher/ui/button";
+import { DiscardChangesAlertDialog } from "@novic-vault/cipher/ui/alert-dialog";
+import { Button } from "@novic-vault/cipher/ui/button";
 
 export default function Example() {
   const [open, setOpen] = useState(false);

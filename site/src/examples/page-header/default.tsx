@@ -1,10 +1,10 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Media } from "@infisical/cipher/ui/item";
-import { Inline, Stack } from "@infisical/cipher/ui/layout";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { Tabs } from "@infisical/cipher/ui/tabs";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { Inline, Stack } from "@novic-vault/cipher/ui/layout";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   return (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Tabs } from "@infisical/cipher/ui/tabs";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
 
 import { colorGroups, type ColorGroup, sampleHues } from "./color-groups";
 import { nearness, type Rgba } from "./color-values";

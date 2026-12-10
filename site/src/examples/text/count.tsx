@@ -1,5 +1,5 @@
-import { Tabs } from "@infisical/cipher/ui/tabs";
-import { Heading } from "@infisical/cipher/ui/text";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
+import { Heading } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   return (

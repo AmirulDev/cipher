@@ -4,8 +4,8 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import type { DateRangePreset } from "@infisical/cipher/ui/date-range-picker";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import type { DateRangePreset } from "@novic-vault/cipher/ui/date-range-picker";
 
 const today = new Date();
 today.setHours(0, 0, 0, 0);

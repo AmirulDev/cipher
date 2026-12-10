@@ -1,4 +1,4 @@
-import { List, ListRow, ListSection } from "@infisical/cipher/ui/list";
+import { List, ListRow, ListSection } from "@novic-vault/cipher/ui/list";
 
 const rows = (prefix: string) => (
   <>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; name: string };
 const rows: Row[] = Array.from({ length: 30 }, (_, index) => ({

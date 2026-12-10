@@ -1,16 +1,16 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 import {
   DataTable,
   type DataTableColumn,
   type DataTableGroup
-} from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { toast } from "@infisical/cipher/ui/sonner";
-import { RowActions } from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { toast } from "@novic-vault/cipher/ui/sonner";
+import { RowActions } from "@novic-vault/cipher/ui/table";
 
 type Account = { id: string; name: string; type: string; lastAccess: string };
 type Resource = { id: string; name: string; accounts: Account[] };

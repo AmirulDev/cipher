@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Toggle } from "@infisical/cipher/ui/toggle";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Toggle } from "@novic-vault/cipher/ui/toggle";
 
 export default function Example() {
   const [metadata, setMetadata] = useState(true);

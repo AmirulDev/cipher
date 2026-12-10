@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
-import { AppInset, AppShell, TopBar } from "@infisical/cipher/ui/top-bar";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Sidebar, type SidebarProps } from "@novic-vault/cipher/ui/sidebar";
+import { AppInset, AppShell, TopBar } from "@novic-vault/cipher/ui/top-bar";
 
 const sparse: SidebarProps["sections"] = [
   {

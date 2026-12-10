@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { CommandMenu, type CommandMenuGroup } from "@infisical/cipher/ui/command-menu";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CommandMenu, type CommandMenuGroup } from "@novic-vault/cipher/ui/command-menu";
 
 const groups: CommandMenuGroup[] = [
   {

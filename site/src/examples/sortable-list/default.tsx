@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Item } from "@infisical/cipher/ui/item";
-import { SortableList } from "@infisical/cipher/ui/sortable-list";
+import { Item } from "@novic-vault/cipher/ui/item";
+import { SortableList } from "@novic-vault/cipher/ui/sortable-list";
 
 const initial = [
   { id: "development", name: "Development", slug: "dev" },

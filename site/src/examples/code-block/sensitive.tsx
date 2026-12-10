@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { CodeBlock } from "@infisical/cipher/ui/code-block";
-import { Tooltip } from "@infisical/cipher/ui/tooltip";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CodeBlock } from "@novic-vault/cipher/ui/code-block";
+import { Tooltip } from "@novic-vault/cipher/ui/tooltip";
 
 const privateKey = [
   "-----BEGIN PRIVATE KEY-----",

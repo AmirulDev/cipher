@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { CodeEditor } from "@infisical/cipher/ui/code-editor";
-import { Field } from "@infisical/cipher/ui/field";
+import { CodeEditor } from "@novic-vault/cipher/ui/code-editor";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 export default function Example() {
   const [query, setQuery] = useState(

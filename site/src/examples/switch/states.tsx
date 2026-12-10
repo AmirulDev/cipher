@@ -1,4 +1,4 @@
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   return (

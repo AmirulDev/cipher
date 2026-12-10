@@ -1,12 +1,12 @@
-import { Field } from "@infisical/cipher/ui/field";
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea
-} from "@infisical/cipher/ui/input-group";
+} from "@novic-vault/cipher/ui/input-group";
 
 export default function Example() {
   return (

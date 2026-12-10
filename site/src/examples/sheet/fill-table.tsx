@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 type Event = { id: string; actor: string; action: string };
 const actions = ["Read secret", "Updated secret", "Rotated credential", "Exported environment"];

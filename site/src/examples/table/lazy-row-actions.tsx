@@ -1,6 +1,6 @@
-import { DropdownMenuItem, DropdownMenuSeparator } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 import {
   type RowActionList,
   RowActions,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const names = [
   "DATABASE_URL",

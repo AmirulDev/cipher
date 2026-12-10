@@ -1,5 +1,5 @@
 
-import { Sidebar, type SidebarLevel } from "@infisical/cipher/ui/sidebar";
+import { Sidebar, type SidebarLevel } from "@novic-vault/cipher/ui/sidebar";
 
 const page = (group: string, component: string, label: string) => ({
   id: component,

@@ -34,7 +34,7 @@ The run summary lists every changed snapshot with its pixel count. The `cipher-v
 
 ## Publishing to npm
 
-The Release workflow publishes to npm with provenance after it pushes the tag, but only when the `NPM_PUBLISH` repository variable is `true`. Otherwise it skips the publish and the git tag is the release. To turn it on, create `@infisical/cipher` on npm, add a trusted publisher for GitHub Actions (`Infisical/cipher`, `release.yml`), and set `NPM_PUBLISH=true`.
+The Release workflow publishes to npm with provenance after it pushes the tag, but only when the `NPM_PUBLISH` repository variable is `true`. Otherwise it skips the publish and the git tag is the release. To turn it on, create `@novic-vault/cipher` on npm, add a trusted publisher for GitHub Actions (`Infisical/cipher`, `release.yml`), and set `NPM_PUBLISH=true`.
 
 With publishing on, npm provenance records the commit the run was dispatched from, so dispatch from a ref that points at the release commit:
 

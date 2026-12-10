@@ -1,5 +1,5 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { WorldMap, type WorldMapLocation } from "@infisical/cipher/ui/world-map";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { WorldMap, type WorldMapLocation } from "@novic-vault/cipher/ui/world-map";
 
 const cities: [string, string, number, number][] = [
   ["Ashburn, Virginia, United States of America", "US", 39.04, -77.49],

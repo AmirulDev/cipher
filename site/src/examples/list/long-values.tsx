@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataList } from "@infisical/cipher/ui/list";
-import { MiddleTruncate } from "@infisical/cipher/ui/middle-truncate";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataList } from "@novic-vault/cipher/ui/list";
+import { MiddleTruncate } from "@novic-vault/cipher/ui/middle-truncate";
 
 export default function Example() {
   return (

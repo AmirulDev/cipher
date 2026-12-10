@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
 
 type Contact = { email: string; added: string };
 

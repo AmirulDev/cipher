@@ -1,4 +1,4 @@
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 
 const added = [
   "pencil",

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { Combobox } from "@infisical/cipher/ui/combobox";
-import { DatePicker } from "@infisical/cipher/ui/date-picker";
-import { DateRangePicker } from "@infisical/cipher/ui/date-range-picker";
-import { Field, FieldErrors, FieldGroup } from "@infisical/cipher/ui/field";
-import { MultiSelect } from "@infisical/cipher/ui/multi-select";
-import { Select } from "@infisical/cipher/ui/select";
+import { Combobox } from "@novic-vault/cipher/ui/combobox";
+import { DatePicker } from "@novic-vault/cipher/ui/date-picker";
+import { DateRangePicker } from "@novic-vault/cipher/ui/date-range-picker";
+import { Field, FieldErrors, FieldGroup } from "@novic-vault/cipher/ui/field";
+import { MultiSelect } from "@novic-vault/cipher/ui/multi-select";
+import { Select } from "@novic-vault/cipher/ui/select";
 
 const errors = {
   users: "Select at least one user.",

@@ -1,7 +1,7 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 export default function Example() {
   return (

@@ -1,6 +1,6 @@
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
-import * as UI from "@infisical/cipher/ui/chart";
+import * as UI from "@novic-vault/cipher/ui/chart";
 
 const data = [
   { month: "Jun", seats: 120 },

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { type ToastItem, ToastStack } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { type ToastItem, ToastStack } from "@novic-vault/cipher/ui/sonner";
 
 const tones = {
   neutral: { id: "neutral", title: "Version available", tone: "neutral" },

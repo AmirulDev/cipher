@@ -1,8 +1,8 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card, CardLink } from "@infisical/cipher/ui/card";
-import { Media } from "@infisical/cipher/ui/item";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card, CardLink } from "@novic-vault/cipher/ui/card";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   return (

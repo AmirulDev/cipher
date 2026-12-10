@@ -4,15 +4,15 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import { Button } from "@infisical/cipher/ui/button";
-import { ButtonGroup } from "@infisical/cipher/ui/button-group";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { ButtonGroup } from "@novic-vault/cipher/ui/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
+} from "@novic-vault/cipher/ui/dropdown-menu";
 
 const issuers = [
   "Acme Issuing CA G2",

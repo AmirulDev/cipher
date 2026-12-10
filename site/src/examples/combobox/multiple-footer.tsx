@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Combobox, ComboboxFooterAction } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Combobox, ComboboxFooterAction } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 const environments = [
   { value: "dev", label: "Development" },

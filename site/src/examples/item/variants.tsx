@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Item, Media, Tile } from "@infisical/cipher/ui/item";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Item, Media, Tile } from "@novic-vault/cipher/ui/item";
 
 export default function Example() {
   return (

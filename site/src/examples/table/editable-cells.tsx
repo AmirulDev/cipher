@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Secret = { id: string; key: string; value: string; comment: string };
 

@@ -1,4 +1,4 @@
-import { Avatar, AvatarGroup } from "@infisical/cipher/ui/avatar";
+import { Avatar, AvatarGroup } from "@novic-vault/cipher/ui/avatar";
 
 const members = ["Ada Morgan", "Sam Lee", "Mina Patel", "Rory Chen", "Eli Ford"];
 export default function Example() {

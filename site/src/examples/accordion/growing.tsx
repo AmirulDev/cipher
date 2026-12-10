@@ -5,9 +5,9 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger
-} from "@infisical/cipher/ui/accordion";
-import { Button } from "@infisical/cipher/ui/button";
-import { Stack } from "@infisical/cipher/ui/layout";
+} from "@novic-vault/cipher/ui/accordion";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Stack } from "@novic-vault/cipher/ui/layout";
 
 const versions = [
   "Version 6, edited by maya@acme.test",

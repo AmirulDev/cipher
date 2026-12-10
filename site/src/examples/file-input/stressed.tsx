@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { FileInput } from "@infisical/cipher/ui/file-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { FileInput } from "@novic-vault/cipher/ui/file-input";
 
 const sample = (name: string, size: number) => new File([new Uint8Array(size)], name);
 

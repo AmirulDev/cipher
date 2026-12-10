@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { CommandMenu } from "@infisical/cipher/ui/command-menu";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CommandMenu } from "@novic-vault/cipher/ui/command-menu";
 
 export default function Example() {
   const [open, setOpen] = useState(false);

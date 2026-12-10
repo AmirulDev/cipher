@@ -1,4 +1,4 @@
-import { Select } from "@infisical/cipher/ui/select";
+import { Select } from "@novic-vault/cipher/ui/select";
 
 const options = [
   { value: "dev", label: "Development" },

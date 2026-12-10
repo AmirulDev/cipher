@@ -1,5 +1,5 @@
-import { Combobox, type ComboboxOption } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
+import { Combobox, type ComboboxOption } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const connections: ComboboxOption[] = [
   { value: "0b6f1d52-3c1e-4c55-9a51-7f2e8d4c1a90", label: "AWS production" },

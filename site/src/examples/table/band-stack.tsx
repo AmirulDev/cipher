@@ -1,6 +1,6 @@
-import { Alert } from "@infisical/cipher/ui/alert";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Alert } from "@novic-vault/cipher/ui/alert";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Secret = { id: string; name: string; updated: string };
 

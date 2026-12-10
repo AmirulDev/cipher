@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Input } from "@infisical/cipher/ui/input";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   const [name, setName] = useState("");

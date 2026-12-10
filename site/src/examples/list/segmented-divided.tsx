@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Media } from "@infisical/cipher/ui/item";
-import { List, ListFooter, ListHeader, ListRow, ListSection } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { List, ListFooter, ListHeader, ListRow, ListSection } from "@novic-vault/cipher/ui/list";
 
 const header = (
   <ListHeader

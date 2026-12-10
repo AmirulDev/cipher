@@ -1,5 +1,5 @@
-import { Code } from "@infisical/cipher/ui/code";
-import { Highlight } from "@infisical/cipher/ui/text";
+import { Code } from "@novic-vault/cipher/ui/code";
+import { Highlight } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   return (

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const environments = [
   { id: "development", title: "Development", description: "14 secrets, synced 2 minutes ago" },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { RadioGroup, RadioGroupItem } from "@infisical/cipher/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@novic-vault/cipher/ui/radio-group";
 
 const terms = [
   { value: "monthly", label: "Monthly", description: "Billed on the 1st." },

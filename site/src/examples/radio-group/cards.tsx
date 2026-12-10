@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Icon } from "@infisical/cipher/ui/icon";
-import { RadioGroup, RadioGroupCard } from "@infisical/cipher/ui/radio-group";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { RadioGroup, RadioGroupCard } from "@novic-vault/cipher/ui/radio-group";
 
 export default function Example() {
   const [protocol, setProtocol] = useState("saml");

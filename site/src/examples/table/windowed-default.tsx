@@ -1,11 +1,11 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 import {
   DataTable,
   type DataTableColumn,
   type DataTableGroup
-} from "@infisical/cipher/ui/data-table";
+} from "@novic-vault/cipher/ui/data-table";
 
 type Member = { id: string; name: string; email: string; role: string; note: string };
 

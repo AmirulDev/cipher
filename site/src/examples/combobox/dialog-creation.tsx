@@ -4,9 +4,9 @@ import {
   Combobox,
   type ComboboxCreation,
   type ComboboxOption
-} from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+} from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   const [options, setOptions] = useState<ComboboxOption[]>([

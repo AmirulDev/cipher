@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const environments = [
   { id: "production", name: "Production", secrets: 128 },

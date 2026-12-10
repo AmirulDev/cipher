@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Media } from "@infisical/cipher/ui/item";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import { Loader } from "@infisical/cipher/ui/loader";
-import { Skeleton } from "@infisical/cipher/ui/skeleton";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import { Loader } from "@novic-vault/cipher/ui/loader";
+import { Skeleton } from "@novic-vault/cipher/ui/skeleton";
 
 const connections = [
   { value: "vercel", title: "Vercel", description: "Production, 14 secrets", icon: "globe" },

@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Item, ItemGroup, Media } from "@infisical/cipher/ui/item";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Item, ItemGroup, Media } from "@novic-vault/cipher/ui/item";
 
 const title =
   "47 secrets changed in payments-reconciliation-service across production, staging, the eu-west-1 disaster recovery environment and the shared preview clusters";

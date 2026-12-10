@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import tokens from "@infisical/cipher/tokens.json";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import tokens from "@novic-vault/cipher/tokens.json";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 import { ColorPage } from "./color/color-page";
 

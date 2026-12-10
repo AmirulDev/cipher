@@ -6,7 +6,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent
-} from "@infisical/cipher/ui/chart";
+} from "@novic-vault/cipher/ui/chart";
 
 const data = [
   { day: "Mon", read: 18, write: 8 },

@@ -1,15 +1,15 @@
 import { useState } from "react";
 
-import { Icon } from "@infisical/cipher/ui/icon";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { Sidebar } from "@infisical/cipher/ui/sidebar";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { Sidebar } from "@novic-vault/cipher/ui/sidebar";
 import {
   AppInset,
   AppShell,
   PageGutter,
   type ShellTheme,
   TopBar
-} from "@infisical/cipher/ui/top-bar";
+} from "@novic-vault/cipher/ui/top-bar";
 
 const organizations = [
   { value: "acme", label: "Acme Corp", group: "Current organization" },

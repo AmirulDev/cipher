@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import type { SessionReplayViewportState } from "@infisical/cipher/ui/session-replay";
+import type { SessionReplayViewportState } from "@novic-vault/cipher/ui/session-replay";
 
 import type { RdpReplayEvent, TerminalReplayEvent } from "./sample";
 

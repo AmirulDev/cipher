@@ -1,4 +1,4 @@
-import { CodeBlock } from "@infisical/cipher/ui/code-block";
+import { CodeBlock } from "@novic-vault/cipher/ui/code-block";
 
 export default function Example() {
   return (

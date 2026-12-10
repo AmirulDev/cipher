@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, XAxis, YAxis } from "recharts";
 
-import * as UI from "@infisical/cipher/ui/chart";
+import * as UI from "@novic-vault/cipher/ui/chart";
 
 const counts = [24, 21, 18, 15, 12, 9, 6, 4];
 const data = UI.chartSeries.map((color, index) => ({

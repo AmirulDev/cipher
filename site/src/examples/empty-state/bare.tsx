@@ -1,4 +1,4 @@
-import { EmptyState } from "@infisical/cipher/ui/empty";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
 
 export default function Example() {
   return (

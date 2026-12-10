@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Breadcrumb } from "@infisical/cipher/ui/breadcrumb";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Breadcrumb } from "@novic-vault/cipher/ui/breadcrumb";
 
 const preview = (
   <Badge tone="info" collapse reason="Agent Vault is in preview and may change before release.">

@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
 
 type Contact = { email: string; added: string };
 

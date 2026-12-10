@@ -1,4 +1,4 @@
-import { Separator } from "@infisical/cipher/ui/separator";
+import { Separator } from "@novic-vault/cipher/ui/separator";
 
 export default function Example() {
   return (

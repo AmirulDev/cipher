@@ -1,6 +1,6 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { Halftone, type HalftoneAnchor } from "@infisical/cipher/ui/halftone";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Halftone, type HalftoneAnchor } from "@novic-vault/cipher/ui/halftone";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 const anchors: HalftoneAnchor[] = ["top-right", "top-left", "bottom-right", "bottom-left"];
 

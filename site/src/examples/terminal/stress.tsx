@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Terminal, type TerminalHandle } from "@infisical/cipher/ui/terminal";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Terminal, type TerminalHandle } from "@novic-vault/cipher/ui/terminal";
 
 const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];
 const palette = [

@@ -1,5 +1,5 @@
-import { StatCard, StatGroup } from "@infisical/cipher/ui/stat-card";
-import { StatCardChart } from "@infisical/cipher/ui/stat-card-chart";
+import { StatCard, StatGroup } from "@novic-vault/cipher/ui/stat-card";
+import { StatCardChart } from "@novic-vault/cipher/ui/stat-card-chart";
 
 const inventory = "#/components/stat-card";
 

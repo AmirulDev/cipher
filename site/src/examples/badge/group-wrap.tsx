@@ -1,5 +1,5 @@
-import { Badge, BadgeGroup } from "@infisical/cipher/ui/badge";
-import { DataList } from "@infisical/cipher/ui/list";
+import { Badge, BadgeGroup } from "@novic-vault/cipher/ui/badge";
+import { DataList } from "@novic-vault/cipher/ui/list";
 
 const sets: { caption: string; roles: string[]; size?: "control-sm" }[] = [
   { caption: "One role", roles: ["Admin"] },

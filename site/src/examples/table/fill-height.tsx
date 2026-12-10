@@ -1,5 +1,5 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
 
 type Secret = { id: string; key: string; path: string };
 const secrets: Secret[] = Array.from({ length: 500 }, (_, index) => ({

@@ -3,8 +3,8 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger
-} from "@infisical/cipher/ui/accordion";
-import { Badge } from "@infisical/cipher/ui/badge";
+} from "@novic-vault/cipher/ui/accordion";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 
 export default function Example() {
   return (

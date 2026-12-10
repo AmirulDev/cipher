@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { MultiSelect, type MultiSelectOption } from "@infisical/cipher/ui/multi-select";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { MultiSelect, type MultiSelectOption } from "@novic-vault/cipher/ui/multi-select";
 
 const directory: MultiSelectOption[] = [
   "Ada Lovelace",

@@ -64,7 +64,7 @@ jobs:
             const fs = require("fs");
             const catalog = JSON.parse(fs.readFileSync("/tmp/cand/site/src/catalog.json", "utf8"));
             fs.writeFileSync("/tmp/pages.json", JSON.stringify({
-              alias: { "@infisical/cipher/": "/tmp/cand/src/" },
+              alias: { "@novic-vault/cipher/": "/tmp/cand/src/" },
               pages: catalog.map((e) => ({ id: e.id, entries: e.examples.map((x) => "/tmp/cand/site/src/examples/" + x.module + ".tsx") }))
             }));'
           node ci/visual/scope.mjs --cipher /tmp/cand --base "$base" --candidate "$source" --pages /tmp/pages.json --showcase \

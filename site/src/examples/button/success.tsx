@@ -1,7 +1,7 @@
-import { Alert } from "@infisical/cipher/ui/alert";
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { Alert } from "@novic-vault/cipher/ui/alert";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 const rules = [
   "success is only for the one action that completes a positive outcome behind a gate, once the gate has passed: Merge on an approved change request.",

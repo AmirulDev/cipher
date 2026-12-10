@@ -1,14 +1,14 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { toast } from "@infisical/cipher/ui/sonner";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 import {
   RowActions,
   RowContextMenu,
@@ -20,7 +20,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 type Cert = { id: string; cn: string; serial: string; expires: string; pending?: boolean };
 const certs: Cert[] = [

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Terminal, type TerminalHandle } from "@infisical/cipher/ui/terminal";
+import { Terminal, type TerminalHandle } from "@novic-vault/cipher/ui/terminal";
 
 const output = [
   "psql (16.4)",

@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Announcements } from "@infisical/cipher/ui/announcements";
-import { Count } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Announcements } from "@novic-vault/cipher/ui/announcements";
+import { Count } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const banner = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#1F6FEB"/><circle cx="8" cy="4.5" r="2.5" fill="#fff"/></svg>'

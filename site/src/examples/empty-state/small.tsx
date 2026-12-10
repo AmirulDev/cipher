@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const secrets = ["DATABASE_URL", "REDIS_URL", "SESSION_KEY"];
 

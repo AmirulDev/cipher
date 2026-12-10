@@ -1,10 +1,10 @@
 import type * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Pagination } from "@infisical/cipher/ui/pagination";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Pagination } from "@novic-vault/cipher/ui/pagination";
 
 type Grant = { id: string; folder: string; environment: string; access: string };
 

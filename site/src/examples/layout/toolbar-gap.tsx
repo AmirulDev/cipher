@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Input } from "@infisical/cipher/ui/input";
-import { Stack } from "@infisical/cipher/ui/layout";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const environments = ["Development", "Staging", "Production", "Production (EU) read replica"];
 

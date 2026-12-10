@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const panel = "w-full min-w-0 border border-(--cipher-line-soft) bg-(--cipher-surface)";
 

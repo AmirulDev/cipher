@@ -1,5 +1,5 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Policy = { id: string; name: string; scope: string; description: string; status: string };
 const policies: Policy[] = [

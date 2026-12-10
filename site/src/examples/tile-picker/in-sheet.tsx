@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { TilePicker } from "@infisical/cipher/patterns/tile-picker";
-import { Button } from "@infisical/cipher/ui/button";
+import { TilePicker } from "@novic-vault/cipher/patterns/tile-picker";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   Sheet,
   SheetBody,
@@ -10,7 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger
-} from "@infisical/cipher/ui/sheet";
+} from "@novic-vault/cipher/ui/sheet";
 
 import { providers } from "./data";
 

@@ -1,4 +1,4 @@
-import { ScrollArea, ScrollBar } from "@infisical/cipher/ui/scroll-area";
+import { ScrollArea, ScrollBar } from "@novic-vault/cipher/ui/scroll-area";
 
 export default function Example() {
   return (

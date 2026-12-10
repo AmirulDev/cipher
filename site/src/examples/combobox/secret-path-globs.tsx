@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { GlobPatternHelp, SecretPathInput } from "@infisical/cipher/ui/secret-path-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { GlobPatternHelp, SecretPathInput } from "@novic-vault/cipher/ui/secret-path-input";
 
 const tree: Record<string, string[]> = {
   "/": ["apps", "billing", "shared"],

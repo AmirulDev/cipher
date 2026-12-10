@@ -1,8 +1,8 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Inline, InlineGrow, InlineItem } from "@infisical/cipher/ui/layout";
-import { Meta, Text } from "@infisical/cipher/ui/text";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Inline, InlineGrow, InlineItem } from "@novic-vault/cipher/ui/layout";
+import { Meta, Text } from "@novic-vault/cipher/ui/text";
 
 const secrets = [
   ["DATABASE_CONNECTION_STRING_PRIMARY_REPLICA_US_EAST_1_READ_WRITE_POOL", "Production", "4m ago"],

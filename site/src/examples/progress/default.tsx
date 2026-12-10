@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { Grid } from "@infisical/cipher/ui/layout";
-import { Progress, ProgressSteps } from "@infisical/cipher/ui/progress";
+import { Grid } from "@novic-vault/cipher/ui/layout";
+import { Progress, ProgressSteps } from "@novic-vault/cipher/ui/progress";
 
 export default function Example() {
   const [synced, setSynced] = useState(9);

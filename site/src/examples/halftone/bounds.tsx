@@ -1,6 +1,6 @@
-import { hueScope } from "@infisical/cipher/lib/hue";
-import { Card, CardLink } from "@infisical/cipher/ui/card";
-import { Halftone } from "@infisical/cipher/ui/halftone";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
+import { Card, CardLink } from "@novic-vault/cipher/ui/card";
+import { Halftone } from "@novic-vault/cipher/ui/halftone";
 
 export default function Example() {
   return (

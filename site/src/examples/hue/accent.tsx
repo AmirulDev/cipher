@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 const scopes = [
   { label: "Outside every scope" },

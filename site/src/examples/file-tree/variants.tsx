@@ -1,4 +1,4 @@
-import { FileTree, type FileTreeNode } from "@infisical/cipher/ui/file-tree";
+import { FileTree, type FileTreeNode } from "@novic-vault/cipher/ui/file-tree";
 
 const items: FileTreeNode[] = [
   {

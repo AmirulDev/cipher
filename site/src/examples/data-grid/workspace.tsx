@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataGrid, type GridColumn, type NewGridColumn } from "@infisical/cipher/ui/data-grid";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataGrid, type GridColumn, type NewGridColumn } from "@novic-vault/cipher/ui/data-grid";
 
 type Row = {
   id: string;

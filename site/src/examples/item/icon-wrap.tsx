@@ -1,5 +1,5 @@
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Item, Media } from "@infisical/cipher/ui/item";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Item, Media } from "@novic-vault/cipher/ui/item";
 
 const figures = [
   {

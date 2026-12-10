@@ -1,17 +1,17 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Media } from "@infisical/cipher/ui/item";
-import { Stack } from "@infisical/cipher/ui/layout";
-import { DataList } from "@infisical/cipher/ui/list";
-import { MiddleTruncate } from "@infisical/cipher/ui/middle-truncate";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { Switch } from "@infisical/cipher/ui/switch";
-import { Tabs, TabsList, TabsTrigger } from "@infisical/cipher/ui/tabs";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import { DataList } from "@novic-vault/cipher/ui/list";
+import { MiddleTruncate } from "@novic-vault/cipher/ui/middle-truncate";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { Switch } from "@novic-vault/cipher/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@novic-vault/cipher/ui/tabs";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 type Account = {
   name: string;

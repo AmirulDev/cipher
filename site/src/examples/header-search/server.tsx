@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
 
 type Member = { id: string; name: string; email: string };
 

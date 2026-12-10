@@ -1,12 +1,12 @@
 import * as React from "react";
 
-import { ListQueryScope } from "@infisical/cipher/lib/list-query";
-import { FilterBar } from "@infisical/cipher/patterns/filter-bar";
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { NoResultsState } from "@infisical/cipher/ui/no-results";
-import { Stack } from "@infisical/cipher/ui/layout";
+import { ListQueryScope } from "@novic-vault/cipher/lib/list-query";
+import { FilterBar } from "@novic-vault/cipher/patterns/filter-bar";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { NoResultsState } from "@novic-vault/cipher/ui/no-results";
+import { Stack } from "@novic-vault/cipher/ui/layout";
 
 type Connection = { id: string; name: string; app: string };
 

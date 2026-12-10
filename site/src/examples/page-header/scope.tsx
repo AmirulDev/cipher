@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 export default function Example() {
   return (

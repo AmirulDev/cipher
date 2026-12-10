@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 import { OverlayStage } from "../overlay-stage";
 

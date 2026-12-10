@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { FieldMapping, FieldMappingRow } from "@infisical/cipher/patterns/field-mapping";
-import { Badge } from "@infisical/cipher/ui/badge";
+import { FieldMapping, FieldMappingRow } from "@novic-vault/cipher/patterns/field-mapping";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 
 const fields = [
   { key: "accessKeyId", source: "Access key ID", icon: "key", placeholder: "AWS_ACCESS_KEY_ID" },

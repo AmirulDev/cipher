@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/dialog";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/dialog";
 
 const HeaderDialog = ({
   label,

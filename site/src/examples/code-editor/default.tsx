@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { CodeEditor, type CodeEditorDialect } from "@infisical/cipher/ui/code-editor";
-import { Field } from "@infisical/cipher/ui/field";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CodeEditor, type CodeEditorDialect } from "@novic-vault/cipher/ui/code-editor";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 const engines: SelectOption[] = [
   { value: "postgres", label: "PostgreSQL" },

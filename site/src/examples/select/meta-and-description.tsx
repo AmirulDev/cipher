@@ -1,5 +1,5 @@
-import { Field } from "@infisical/cipher/ui/field";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 const plain: SelectOption[] = [
   { value: "admin", label: "Admin" },

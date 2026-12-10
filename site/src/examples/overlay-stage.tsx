@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { CipherScope } from "@infisical/cipher/scope";
+import { CipherScope } from "@novic-vault/cipher/scope";
 
 export const environments = [
   "Development",

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Combobox } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
+import { Combobox } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 export default function Example() {
   const [values, setValues] = useState(["dev", "staging", "audit", "prod", "preview"]);

@@ -1,6 +1,6 @@
-import { Inline } from "@infisical/cipher/ui/layout";
-import { Heading, StatusText } from "@infisical/cipher/ui/text";
-import { TooltipText } from "@infisical/cipher/ui/tooltip";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { Heading, StatusText } from "@novic-vault/cipher/ui/text";
+import { TooltipText } from "@novic-vault/cipher/ui/tooltip";
 
 export default function Status() {
   return (

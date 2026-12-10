@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
-import { Field } from "@infisical/cipher/ui/field";
-import { MultiStep, type MultiStepStep } from "@infisical/cipher/ui/multi-step";
-import { Textarea } from "@infisical/cipher/ui/textarea";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { MultiStep, type MultiStepStep } from "@novic-vault/cipher/ui/multi-step";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const useBreakGlass = (account: string, reason: string): MultiStepStep[] => {
   const [confirmed, setConfirmed] = useState(Boolean(reason));

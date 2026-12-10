@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 export default function Example() {
   return (

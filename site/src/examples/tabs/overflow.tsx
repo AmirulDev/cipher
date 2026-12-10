@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Stack } from "@infisical/cipher/ui/layout";
-import { Tabs } from "@infisical/cipher/ui/tabs";
-import { Heading } from "@infisical/cipher/ui/text";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
+import { Heading } from "@novic-vault/cipher/ui/text";
 
 const reasons = [
   { value: "all", label: "All", count: 48 },

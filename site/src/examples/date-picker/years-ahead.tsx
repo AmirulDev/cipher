@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { de } from "react-day-picker/locale";
 
-import { DatePicker } from "@infisical/cipher/ui/date-picker";
-import { Field } from "@infisical/cipher/ui/field";
+import { DatePicker } from "@novic-vault/cipher/ui/date-picker";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const today = new Date();
 today.setHours(0, 0, 0, 0);

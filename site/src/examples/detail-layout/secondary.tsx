@@ -1,9 +1,9 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { DetailLayout } from "@infisical/cipher/ui/layout";
-import { DataList, type DataListItem } from "@infisical/cipher/ui/list";
-import { CopyValue } from "@infisical/cipher/ui/sensitive-editor";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { DetailLayout } from "@novic-vault/cipher/ui/layout";
+import { DataList, type DataListItem } from "@novic-vault/cipher/ui/list";
+import { CopyValue } from "@novic-vault/cipher/ui/sensitive-editor";
 
 type Run = { id: string; trigger: string; status: string; finished: string };
 

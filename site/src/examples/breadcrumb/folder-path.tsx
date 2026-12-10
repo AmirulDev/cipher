@@ -1,6 +1,6 @@
-import { Breadcrumb, type BreadcrumbCrumb } from "@infisical/cipher/ui/breadcrumb";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Breadcrumb, type BreadcrumbCrumb } from "@novic-vault/cipher/ui/breadcrumb";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 
 const crumbs = (path: string[]): BreadcrumbCrumb[] => [
   { label: "Root", media: <Icon name="home" />, href: "#breadcrumb" },

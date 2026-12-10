@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { ApprovalQueue, type ApprovalRequest } from "@infisical/cipher/patterns/approval-queue";
+import { ApprovalQueue, type ApprovalRequest } from "@novic-vault/cipher/patterns/approval-queue";
 
 const initial: ApprovalRequest[] = [
   {

@@ -1,5 +1,5 @@
-import { Count } from "@infisical/cipher/ui/badge";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Count } from "@novic-vault/cipher/ui/badge";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 export default function Example() {
   return (

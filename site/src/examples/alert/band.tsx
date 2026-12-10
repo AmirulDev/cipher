@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Alert } from "@infisical/cipher/ui/alert";
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Alert } from "@novic-vault/cipher/ui/alert";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const rows = ["API_BASE_URL", "DATABASE_URL", "STRIPE_WEBHOOK_SIGNING_SECRET_PRODUCTION_EU_WEST_1"];
 

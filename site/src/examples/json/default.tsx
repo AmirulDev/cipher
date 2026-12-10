@@ -1,4 +1,4 @@
-import { Json } from "@infisical/cipher/ui/json";
+import { Json } from "@novic-vault/cipher/ui/json";
 
 export default function Example() {
   return (

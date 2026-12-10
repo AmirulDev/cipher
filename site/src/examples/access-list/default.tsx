@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { AccessList, type AccessMember } from "@infisical/cipher/patterns/access-list";
+import { AccessList, type AccessMember } from "@novic-vault/cipher/patterns/access-list";
 
 const everyone: AccessMember[] = [
   {

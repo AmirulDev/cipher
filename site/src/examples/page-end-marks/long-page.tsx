@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import { PageEndMarks } from "@infisical/cipher/ui/page-end-marks";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { Pagination } from "@infisical/cipher/ui/pagination";
-import { AppInset, AppShell, PageGutter } from "@infisical/cipher/ui/top-bar";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import { PageEndMarks } from "@novic-vault/cipher/ui/page-end-marks";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { Pagination } from "@novic-vault/cipher/ui/pagination";
+import { AppInset, AppShell, PageGutter } from "@novic-vault/cipher/ui/top-bar";
 
 const secrets = Array.from(
   { length: 20 },

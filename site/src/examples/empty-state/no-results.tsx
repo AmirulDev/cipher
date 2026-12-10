@@ -1,6 +1,6 @@
-import { TilePicker } from "@infisical/cipher/patterns/tile-picker";
-import { NoResultsState } from "@infisical/cipher/ui/no-results";
-import { Grid } from "@infisical/cipher/ui/layout";
+import { TilePicker } from "@novic-vault/cipher/patterns/tile-picker";
+import { NoResultsState } from "@novic-vault/cipher/ui/no-results";
+import { Grid } from "@novic-vault/cipher/ui/layout";
 
 export default function Example() {
   return (

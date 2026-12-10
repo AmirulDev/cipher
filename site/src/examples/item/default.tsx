@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Item, ItemGroup, Media, Tile } from "@infisical/cipher/ui/item";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Item, ItemGroup, Media, Tile } from "@novic-vault/cipher/ui/item";
 
 export default function Example() {
   const [selected, setSelected] = useState(false);

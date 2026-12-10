@@ -1,4 +1,4 @@
-import { TilePicker, type TilePickerItem } from "@infisical/cipher/patterns/tile-picker";
+import { TilePicker, type TilePickerItem } from "@novic-vault/cipher/patterns/tile-picker";
 
 const templates: TilePickerItem[] = [
   {

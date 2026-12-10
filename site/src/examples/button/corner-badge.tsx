@@ -1,6 +1,6 @@
-import { Badge, Count } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Tooltip } from "@infisical/cipher/ui/tooltip";
+import { Badge, Count } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Tooltip } from "@novic-vault/cipher/ui/tooltip";
 
 const lastUsed = (
   <Badge tone="accent" size="sm">
