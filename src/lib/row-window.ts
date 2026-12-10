@@ -201,7 +201,15 @@ export function useRowWindow({
       node = node.parentElement
     )
       observer.observe(node);
-    if (!isPage(area)) Array.from(area.children).forEach((child) => observer.observe(child));
+    const watchChildren = () => {
+      Array.from(area.children).forEach((child) => observer.observe(child));
+      measure();
+    };
+    const children = isPage(area) ? undefined : new MutationObserver(watchChildren);
+    if (children) {
+      Array.from(area.children).forEach((child) => observer.observe(child));
+      children.observe(area, { childList: true });
+    }
     const touch = (event: Event) => {
       const key = itemRow(event.target, table);
       if (key !== undefined)
@@ -211,6 +219,7 @@ export function useRowWindow({
     table.addEventListener("pointerdown", touch, true);
     return () => {
       observer.disconnect();
+      children?.disconnect();
       table.removeEventListener("focusin", touch);
       table.removeEventListener("pointerdown", touch, true);
     };
