@@ -87,9 +87,12 @@ export function useRowWindow({
   enabled,
   keys,
   keepMounted,
+  track = true,
   estimate = 40
 }: {
   enabled: boolean;
+  /** false when the rows can never be windowed, so presses and focus need no record. */
+  track?: boolean;
   keys: readonly string[];
   /** Rows to keep mounted that the user may never press or focus. */
   keepMounted?: readonly string[];
@@ -102,24 +105,47 @@ export function useRowWindow({
   // A row's own state (a revealed value, an open editor, an open menu) starts with a press or a
   // focus inside it, so a row touched that way stays mounted.
   const [touched, setTouched] = React.useState<readonly string[]>([]);
+  // Rows touched before the table grew long enough to window, kept without re-rendering it.
+  const earlier = React.useRef(new Set<string>());
   const windowed = enabled && !printing && keys.length > 0;
-  const signature = keys.join("\n");
-  const heldSignature = (keepMounted ?? []).join("\n");
+  const signature = JSON.stringify(keys);
+  const heldSignature = JSON.stringify(keepMounted ?? []);
   const keysRef = React.useRef(keys);
   React.useLayoutEffect(() => {
     keysRef.current = keys;
   });
   const indexByKey = React.useMemo(
-    () => new Map(signature ? signature.split("\n").map((key, index) => [key, index]) : []),
+    () => new Map((JSON.parse(signature) as string[]).map((key, index) => [key, index])),
     [signature]
   );
   const held = React.useMemo(
     () =>
-      [...touched, ...(heldSignature ? heldSignature.split("\n") : [])]
-        .flatMap((key) => indexByKey.get(key) ?? [])
-        .sort((first, second) => first - second),
-    [touched, heldSignature, indexByKey]
+      windowed
+        ? [...earlier.current, ...touched, ...(JSON.parse(heldSignature) as string[])]
+            .flatMap((key) => indexByKey.get(key) ?? [])
+            .sort((first, second) => first - second)
+        : [],
+    [windowed, touched, heldSignature, indexByKey]
   );
+  React.useEffect(() => {
+    if (windowed || !track || !indexByKey.size) return undefined;
+    const touch = (event: Event) => {
+      for (
+        let row = event.target instanceof Element ? event.target.closest("tr") : null;
+        row;
+        row = row.parentElement?.closest("tr") ?? null
+      ) {
+        const key = row.dataset.rowItem;
+        if (key !== undefined && indexByKey.has(key)) earlier.current.add(key);
+      }
+    };
+    document.addEventListener("focusin", touch);
+    document.addEventListener("pointerdown", touch, true);
+    return () => {
+      document.removeEventListener("focusin", touch);
+      document.removeEventListener("pointerdown", touch, true);
+    };
+  }, [windowed, track, indexByKey]);
 
   const virtualizer = useVirtualizer<HTMLElement, Element>({
     count: keys.length,
@@ -281,9 +307,18 @@ export function useRowWindow({
       scrollToKey
     };
 
-  const virtual = virtualizer.getVirtualItems();
-  const mounted = new Set(virtual.map((item) => item.index));
   const sizeOf = (index: number) => virtualizer.measurementsCache[index]?.size ?? estimate;
+  const ranged = virtualizer.getVirtualItems();
+  // Before the scroller is known there is no range yet. Held rows stay mounted through that
+  // render, or the state they hold would be lost as windowing begins.
+  const virtual = ranged.length
+    ? ranged
+    : held.map((index) => {
+        const start =
+          virtualizer.measurementsCache[index]?.start ?? margin + index * estimate;
+        return { index, start, end: start + sizeOf(index) };
+      });
+  const mounted = new Set(virtual.map((item) => item.index));
   const items: RowWindowItem[] = [];
   const gap = (id: string, height: number, skipped: number, isAnchor: boolean) => {
     items.push({ type: "gap", id, height: Math.max(0, height), anchor: isAnchor });

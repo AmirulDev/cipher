@@ -195,7 +195,7 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
 const BodyFocusContext = React.createContext<PresenceReport | null>(null);
 const RowFocusContext = React.createContext<PresenceReport | null>(null);
 /** The windowed item a row belongs to: its key, and its position among every row of the table. */
-const RowItemContext = React.createContext<{ key: string; rowIndex: number } | null>(null);
+const RowItemContext = React.createContext<{ key: string; rowIndex?: number } | null>(null);
 const RowCountContext = React.createContext<((count: number | undefined) => void) | null>(null);
 
 function Table({
@@ -588,6 +588,7 @@ function TableRows({
   const keys = Array.from({ length: count }, (_, index) => getKey(index));
   const { windowed, items, anchorRef, scrollToKey } = useRowWindow({
     enabled: virtual ?? count > ROW_WINDOW_THRESHOLD,
+    track: virtual !== false,
     keys,
     keepMounted
   });
@@ -609,7 +610,7 @@ function TableRows({
   return items.map((item) =>
     item.type === "gap" ? (
       <tr
-        key={item.id}
+        key={`\u0000gap:${item.id}`}
         ref={item.anchor ? attachAnchor : undefined}
         data-spacer=""
         aria-hidden
@@ -620,7 +621,13 @@ function TableRows({
     ) : (
       <RowItemContext
         key={keys[item.index]}
-        value={windowed ? { key: keys[item.index], rowIndex: item.index + headRows + 1 } : null}
+        value={
+          windowed
+            ? { key: keys[item.index], rowIndex: item.index + headRows + 1 }
+            : virtual !== false
+              ? { key: keys[item.index] }
+              : null
+        }
       >
         {renderRow(item.index)}
       </RowItemContext>

@@ -468,7 +468,9 @@ export function DataTable<Row>({
       ? chrome.head + chrome.rest + wholeRows * effectiveRowHeight
       : boxHeight;
   const focusedIds = typeof focusedRowId === "string" ? [focusedRowId] : (focusedRowId ?? []);
+  const trackRows = virtual !== false && !reorder;
   const rowWindow = useRowWindow({
+    track: trackRows,
     enabled:
       !loading &&
       !reorder &&
@@ -1023,7 +1025,7 @@ export function DataTable<Row>({
           key={getRowId(row)}
           aria-rowindex={rowIndex}
           data-row-index={position}
-          data-row-item={rowWindow.windowed ? getRowId(row) : undefined}
+          data-row-item={trackRows ? getRowId(row) : undefined}
           tabIndex={position === focusRow ? -1 : extra?.tabIndex}
           onBlur={(event) => {
             extra?.onBlur?.(event);
@@ -1092,7 +1094,7 @@ export function DataTable<Row>({
         key={getRowId(row)}
         aria-rowindex={rowIndex}
         data-row-index={position}
-        data-row-item={rowWindow.windowed ? getRowId(row) : undefined}
+        data-row-item={trackRows ? getRowId(row) : undefined}
         tabIndex={activate ? 0 : position === focusRow ? -1 : (extra?.tabIndex ?? undefined)}
         onBlur={(event) => {
           extra?.onBlur?.(event);
