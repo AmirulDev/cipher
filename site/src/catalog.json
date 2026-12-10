@@ -708,6 +708,10 @@
       {
         "title": "Media before the label",
         "module": "combobox/media"
+      },
+      {
+        "title": "Typed value on close",
+        "module": "combobox/commit-query"
       }
     ]
   },

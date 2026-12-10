@@ -157,6 +157,8 @@ export type ComboboxProps = SharedComboboxProps &
         icon?: IconSource;
         /** Blocks choosing and says why: the trigger looks disabled but stays focusable, shows the reason in a tooltip on hover and focus, and exposes it as the accessible description. */
         disabledReason?: string;
+        /** For fields that take a typed value as well as the options: closing the menu without a choice, by clicking away or Tab, commits the trimmed search text as the value, or the option whose label it matches. Escape discards it. */
+        commitQueryOnClose?: boolean;
       }
     | {
         multiple: true;
@@ -284,6 +286,17 @@ export function Combobox({
     onSearch?.("");
   };
   const [picked, setPicked] = React.useState<ComboboxOption>();
+  const closingRef = React.useRef<"escape" | "tab">(undefined);
+  const commitQuery = () => {
+    const text = query.trim();
+    if (props.multiple || !props.commitQueryOnClose || blocked || !text) return;
+    const option = options.find(
+      (item) => !item.disabled && item.label.toLowerCase() === text.toLowerCase()
+    ) ?? { value: text, label: text };
+    if (option.value === selected[0]) return;
+    setPicked(option);
+    apply([option.value]);
+  };
   const selectedOption =
     options.find((option) => option.value === selected[0]) ??
     (picked?.value === selected[0] ? picked : undefined);
@@ -551,7 +564,9 @@ export function Combobox({
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (!next || !blocked) changeOpen(next);
+        if (next && blocked) return;
+        if (!next && !closingRef.current) commitQuery();
+        changeOpen(next);
       }}
     >
       {control}
@@ -560,6 +575,16 @@ export function Combobox({
         align={align}
         surface="menu"
         className={styles.panelColumn}
+        onEscapeKeyDown={() => {
+          closingRef.current = "escape";
+          queueMicrotask(() => {
+            if (closingRef.current === "escape") closingRef.current = undefined;
+          });
+        }}
+        onCloseAutoFocus={(event) => {
+          if (closingRef.current === "tab") event.preventDefault();
+          closingRef.current = undefined;
+        }}
         onFocusOutside={(event) => {
           if (!closeOnFocusOutside) event.preventDefault();
         }}
@@ -579,6 +604,13 @@ export function Combobox({
             onKeyDown={(event) => {
               if (event.nativeEvent.isComposing || event.keyCode === 229) {
                 event.stopPropagation();
+                return;
+              }
+              if (event.key === "Tab" && !props.multiple && props.commitQueryOnClose) {
+                closingRef.current = "tab";
+                commitQuery();
+                changeOpen(false);
+                triggerRef.current?.focus();
                 return;
               }
               if (!emptyCreate || event.key !== "ArrowDown") return;
