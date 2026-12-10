@@ -147,6 +147,7 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
     if (!enabled || !node) return undefined;
     let shift = 0;
     let covered: HTMLElement | undefined;
+    let moved: HTMLElement | undefined;
     const update = () => {
       const table = node.querySelector<HTMLTableElement>(":scope > table");
       const head = table?.tHead;
@@ -171,9 +172,13 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
         covers?.setAttribute("data-covers-stuck-head", "");
         covered = covers;
       }
-      if (next === shift) return;
+      if (next === shift && head === moved) return;
       shift = next;
-      node.style.setProperty("--cipher-table-head-shift", `${next}px`);
+      // Set on the header, which is all that reads it: on the container, every scroll frame would
+      // restyle each cell of the table.
+      if (moved !== head) moved?.style.removeProperty("--cipher-table-head-shift");
+      moved = head;
+      head.style.setProperty("--cipher-table-head-shift", `${next}px`);
       node.toggleAttribute("data-head-stuck", next > 0);
     };
     update();
@@ -186,7 +191,7 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
       document.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", update);
       resize.disconnect();
-      node.style.removeProperty("--cipher-table-head-shift");
+      moved?.style.removeProperty("--cipher-table-head-shift");
       node.removeAttribute("data-head-stuck");
       covered?.removeAttribute("data-covers-stuck-head");
     };
