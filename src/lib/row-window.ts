@@ -250,8 +250,13 @@ export function useRowWindow({
     }
     const touch = (event: Event) => {
       const key = itemRow(event.target, table);
-      if (key !== undefined)
-        setTouched((current) => (current.includes(key) ? current : [...current, key]));
+      if (key === undefined) return;
+      // After the event: re-rendering the rows while a press is still being dispatched keeps the
+      // pressed control's own handler from running, so a row menu would not open.
+      setTimeout(
+        () => setTouched((current) => (current.includes(key) ? current : [...current, key])),
+        0
+      );
     };
     table.addEventListener("focusin", touch);
     table.addEventListener("pointerdown", touch, true);
