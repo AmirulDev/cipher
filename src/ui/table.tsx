@@ -163,14 +163,18 @@ function useStickyHeader(container: React.RefObject<HTMLDivElement | null>, enab
       const top = table.getBoundingClientRect().top + head.offsetTop;
       const bottom = node.getBoundingClientRect().bottom;
       const next = Math.round(Math.max(0, Math.min(edge - top, bottom - top - head.offsetHeight)));
+      // A scroll area fades its top edge once scrolled, which would wash over the header stuck
+      // there. Once the table has scrolled past that edge, nothing is stuck to it.
+      const covers = !viewport && next > 0 && bottom > edge ? area : undefined;
+      if (covers !== covered) {
+        covered?.removeAttribute("data-covers-stuck-head");
+        covers?.setAttribute("data-covers-stuck-head", "");
+        covered = covers;
+      }
       if (next === shift) return;
       shift = next;
       node.style.setProperty("--cipher-table-head-shift", `${next}px`);
       node.toggleAttribute("data-head-stuck", next > 0);
-      // A scroll area fades its top edge once scrolled, which would wash over the header stuck there.
-      if (covered && covered !== area) covered.removeAttribute("data-covers-stuck-head");
-      covered = viewport ? undefined : area;
-      covered?.toggleAttribute("data-covers-stuck-head", next > 0);
     };
     update();
     document.addEventListener("scroll", update, { capture: true, passive: true });
@@ -559,6 +563,7 @@ function TableRows({
   count,
   getKey,
   renderRow,
+  rowCount,
   virtual,
   keepMounted,
   ref
@@ -566,8 +571,14 @@ function TableRows({
   count: number;
   /** A stable key per row. Measured heights and held rows follow it. */
   getKey: (index: number) => string;
-  /** The row at index, as one TableRow or several, such as a row and its expanded detail row. */
+  /**
+   * The row at index, as one TableRow or several, such as a row and its expanded detail row. While
+   * windowed, each TableRow takes its aria-rowindex from its item's position. When an item can
+   * render more than one row, pass rowCount and set aria-rowindex on the rows yourself.
+   */
   renderRow: (index: number) => React.ReactNode;
+  /** The table's aria-rowcount while windowed, header rows included. Defaults to count plus the header rows. */
+  rowCount?: number;
   /** false renders every row. true windows at any count. Defaults to windowing above 100 rows. */
   virtual?: boolean;
   /** Keys of rows to keep mounted that the user may never press or focus, such as one opened with an editor already showing. */
@@ -591,9 +602,9 @@ function TableRows({
   );
   const reportCount = React.useContext(RowCountContext);
   React.useLayoutEffect(() => {
-    reportCount?.(windowed ? count + headRows : undefined);
+    reportCount?.(windowed ? (rowCount ?? count + headRows) : undefined);
     return () => reportCount?.(undefined);
-  }, [reportCount, windowed, count, headRows]);
+  }, [reportCount, windowed, count, headRows, rowCount]);
   React.useImperativeHandle(ref, () => ({ scrollToKey }), [scrollToKey]);
   return items.map((item) =>
     item.type === "gap" ? (

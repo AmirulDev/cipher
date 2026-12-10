@@ -556,7 +556,11 @@ export function DataTable<Row>({
       rows.length <= landing
     )
       return;
-    if (!flowing && !rowWindow.scrollToIndex(landing - 1, "start"))
+    const before = rows[landing - 1];
+    if (
+      !flowing &&
+      !rowWindow.scrollToIndex(before ? itemKeys.indexOf(getRowId(before)) : -1, "start")
+    )
       container.scrollTop = Math.max(0, (landing - 1) * effectiveRowHeight);
     focusPending.current = true;
     setFocusRow(landing);

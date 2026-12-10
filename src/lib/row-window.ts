@@ -73,6 +73,9 @@ const observeRect = (
   return () => window.removeEventListener("resize", measure);
 };
 
+// Windowed tables can share a scroller, so its own overflow-anchor comes back with the last one.
+const anchorClaims = new WeakMap<HTMLElement, { count: number; previous: string }>();
+
 /**
  * Windows the rows of a table against whatever scrolls it: the table's own container when that
  * is capped, a scroll area around it, or the page. An item is a row carrying data-row-item (its
@@ -188,6 +191,15 @@ export function useRowWindow({
     if (!windowed || !table) return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(table);
+    // Content above the table can grow or collapse without resizing the table, which moves it
+    // inside its scroller. Every ancestor up to the scroller changes size when that happens.
+    const area = scrollerOf(table);
+    for (
+      let node = table.parentElement;
+      node && node !== area && node !== document.documentElement;
+      node = node.parentElement
+    )
+      observer.observe(node);
     const touch = (event: Event) => {
       const key = itemRow(event.target, table);
       if (key !== undefined)
@@ -206,10 +218,18 @@ export function useRowWindow({
     if (!windowed || !scroller) return undefined;
     // The spacer rows resize as the window moves, and scroll anchoring would answer a jump by
     // scrolling again.
-    const previous = scroller.style.overflowAnchor;
+    const claim = anchorClaims.get(scroller) ?? {
+      count: 0,
+      previous: scroller.style.overflowAnchor
+    };
+    claim.count += 1;
+    anchorClaims.set(scroller, claim);
     scroller.style.overflowAnchor = "none";
     return () => {
-      scroller.style.overflowAnchor = previous;
+      claim.count -= 1;
+      if (claim.count > 0) return;
+      anchorClaims.delete(scroller);
+      scroller.style.overflowAnchor = claim.previous;
     };
   }, [windowed, scroller]);
 
