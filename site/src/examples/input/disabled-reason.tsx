@@ -1,5 +1,5 @@
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 const REASON = "The name is shared across environments. Rename it from the secret's row.";
 

@@ -1,10 +1,10 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Input } from "@infisical/cipher/ui/input";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Input } from "@novic-vault/cipher/ui/input";
 import {
   ButtonGroup,
   ButtonGroupSeparator,
   ButtonGroupText
-} from "@infisical/cipher/ui/button-group";
+} from "@novic-vault/cipher/ui/button-group";
 
 const version = 12;
 

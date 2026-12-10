@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Combobox, type ComboboxOption } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
+import { Combobox, type ComboboxOption } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const environments: ComboboxOption[] = [
   { value: "dev", label: "Development" },

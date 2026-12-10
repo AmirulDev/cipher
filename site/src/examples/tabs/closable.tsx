@@ -1,10 +1,10 @@
 import type * as React from "react";
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Tabs } from "@infisical/cipher/ui/tabs";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
 
 type OpenTab = {
   value: string;

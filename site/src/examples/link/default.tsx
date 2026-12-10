@@ -1,5 +1,5 @@
-import { Link } from "@infisical/cipher/ui/link";
-import { SmallText, Text } from "@infisical/cipher/ui/text";
+import { Link } from "@novic-vault/cipher/ui/link";
+import { SmallText, Text } from "@novic-vault/cipher/ui/text";
 
 export default function Example() {
   return (

@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn, EnvMark } from "@infisical/cipher/ui/data-table";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn, EnvMark } from "@novic-vault/cipher/ui/data-table";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Row = { id: string; name: string; count: number; present: boolean };
 const rows: Row[] = [

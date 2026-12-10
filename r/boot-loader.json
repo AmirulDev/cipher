@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "boot-loader",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base",
+    "@cipher/loader"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/boot-loader.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/boot-loader.tsx",
+      "content": "import * as React from \"react\";\r\n\r\nimport { readBootTheme, type ThemeStorageKeys } from \"../lib/boot-theme\";\r\nimport { toTheme, themeScheme } from \"../lib/theme-registry\";\r\nimport { cn } from \"../lib/utils\";\r\nimport { Loader } from \"./loader\";\r\n\r\nimport \"../base.css\";\r\nimport styles from \"./boot-loader.module.css\";\r\n\r\nexport type BootLoaderProps = Omit<React.ComponentPropsWithoutRef<\"div\">, \"children\"> & {\r\n  label: string;\r\n  description?: string;\r\n  theme?: string;\r\n  fill?: \"viewport\" | \"container\";\r\n  delay?: number;\r\n  /** Storage keys to read the theme from, or one key holding light, dark or system. Defaults to Cipher's own keys. */\r\n  storageKeys?: ThemeStorageKeys | string;\r\n  /** Honors a ?theme= or session preview. Defaults to true. */\r\n  allowPreview?: boolean;\r\n};\r\n\r\n/** The page loader for app and session boot, themed from storage so it renders before CipherScope. */\r\nexport function BootLoader({\r\n  label,\r\n  description,\r\n  theme,\r\n  fill = \"viewport\",\r\n  delay,\r\n  storageKeys,\r\n  allowPreview,\r\n  className,\r\n  ref,\r\n  ...props\r\n}: BootLoaderProps & { ref?: React.Ref<HTMLDivElement> }) {\r\n  const resolved = toTheme(theme) ?? readBootTheme({ keys: storageKeys, allowPreview });\r\n  return (\r\n    <div\r\n      ref={ref}\r\n      data-slot=\"boot-loader\"\r\n      data-fill={fill}\r\n      data-theme={resolved}\r\n      data-scheme={themeScheme(resolved)}\r\n      className={cn(\"cipher\", styles.boot, className)}\r\n      {...props}\r\n    >\r\n      <Loader size=\"page\" label={label} description={description} delay={delay} />\r\n    </div>\r\n  );\r\n}\r\nBootLoader.displayName = \"BootLoader\";\r\n"
+    },
+    {
+      "path": "src/components/cipher/ui/boot-loader.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/boot-loader.module.css",
+      "content": ".boot {\r\n  display: flex;\r\n  flex-direction: column;\r\n  height: 100dvh;\r\n}\r\n.boot[data-fill=\"container\"] {\r\n  height: 100%;\r\n}\r\n"
+    }
+  ]
+}

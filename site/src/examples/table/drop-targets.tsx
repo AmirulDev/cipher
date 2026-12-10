@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn, type DataTableRowProps } from "@infisical/cipher/ui/data-table";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn, type DataTableRowProps } from "@novic-vault/cipher/ui/data-table";
 
 type Plan = { id: string; name: string; key: string };
 const initial: Plan[] = [

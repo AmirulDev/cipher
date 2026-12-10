@@ -8,10 +8,10 @@ import {
   CardHeader,
   CardLink,
   CardTitle
-} from "@infisical/cipher/ui/card";
-import { Icon, type IconName } from "@infisical/cipher/ui/icon";
-import { StatCard, type StatCardProps } from "@infisical/cipher/ui/stat-card";
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+} from "@novic-vault/cipher/ui/card";
+import { Icon, type IconName } from "@novic-vault/cipher/ui/icon";
+import { StatCard, type StatCardProps } from "@novic-vault/cipher/ui/stat-card";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 type Metric = Pick<
   StatCardProps,

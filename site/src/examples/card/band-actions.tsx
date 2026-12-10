@@ -1,17 +1,17 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
-import { Input } from "@infisical/cipher/ui/input";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
+import { Input } from "@novic-vault/cipher/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue
-} from "@infisical/cipher/ui/select";
+} from "@novic-vault/cipher/ui/select";
 
 const Figure = ({ caption, children }: { caption: string; children: React.ReactNode }) => (
   <figure className="m-0 flex w-full min-w-0 flex-col gap-3">

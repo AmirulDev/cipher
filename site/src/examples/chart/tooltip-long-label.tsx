@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@infisical/cipher/ui/chart";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@novic-vault/cipher/ui/chart";
 
 const data = [
   { year: "2026", renewals: 1204 },

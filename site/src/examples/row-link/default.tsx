@@ -1,10 +1,10 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Icon, type IconName } from "@infisical/cipher/ui/icon";
-import { RowLink } from "@infisical/cipher/ui/row-link";
-import { SmallText } from "@infisical/cipher/ui/text";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Icon, type IconName } from "@novic-vault/cipher/ui/icon";
+import { RowLink } from "@novic-vault/cipher/ui/row-link";
+import { SmallText } from "@novic-vault/cipher/ui/text";
 
 type Page = {
   id: string;

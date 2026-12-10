@@ -1,4 +1,4 @@
-import { Skeleton } from "@infisical/cipher/ui/skeleton";
+import { Skeleton } from "@novic-vault/cipher/ui/skeleton";
 
 export default function Example() {
   return (

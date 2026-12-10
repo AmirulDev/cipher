@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/popover";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/popover";
 
 const placements = [
   { side: "top", align: "start" },

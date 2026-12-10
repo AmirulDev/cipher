@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "loader",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base",
+    "@cipher/spinner"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/loader.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/loader.tsx",
+      "content": "import * as React from \"react\";\r\n\r\nimport { cn } from \"../lib/utils\";\r\nimport { Spinner } from \"./spinner\";\r\n\r\nimport styles from \"./loader.module.css\";\r\n\r\nexport type LoaderProps = Omit<React.ComponentPropsWithoutRef<\"div\">, \"children\"> & {\r\n  loading?: boolean;\r\n  label: string;\r\n  description?: string;\r\n  size?: \"base\" | \"page\";\r\n  delay?: number;\r\n  children?: React.ReactNode;\r\n};\r\n\r\nexport function Loader({\r\n  loading = true,\r\n  label,\r\n  description,\r\n  size = \"base\",\r\n  delay = 300,\r\n  children,\r\n  className,\r\n  ref,\r\n  ...props\r\n}: LoaderProps & { ref?: React.Ref<HTMLDivElement> }) {\r\n  if (!loading) return children;\r\n  return (\r\n    <div\r\n      ref={ref}\r\n      data-slot=\"loader\"\r\n      data-size={size}\r\n      aria-busy=\"true\"\r\n      className={cn(styles.loader, className)}\r\n      {...props}\r\n    >\r\n      <Spinner size={size} label={label} description={description} delay={delay} />\r\n    </div>\r\n  );\r\n}\r\nLoader.displayName = \"Loader\";\r\n"
+    },
+    {
+      "path": "src/components/cipher/ui/loader.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/loader.module.css",
+      "content": ".loader {\r\n  display: flex;\r\n  flex: 1 1 auto;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 100%;\r\n  height: 100%;\r\n  min-height: calc(var(--cipher-size-control-lg) * 4);\r\n  padding: var(--cipher-space-24);\r\n}\r\n.loader[data-size=\"page\"] {\r\n  min-height: calc(var(--cipher-size-control-lg) * 8);\r\n}\r\n"
+    }
+  ]
+}

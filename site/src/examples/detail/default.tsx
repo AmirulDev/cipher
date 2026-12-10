@@ -1,13 +1,13 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Card } from "@infisical/cipher/ui/card";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card } from "@novic-vault/cipher/ui/card";
 import {
   Detail,
   DetailGroup,
   DetailGroupHeader,
   DetailLabel,
   DetailValue
-} from "@infisical/cipher/ui/detail";
+} from "@novic-vault/cipher/ui/detail";
 
 export default function Example() {
   return (

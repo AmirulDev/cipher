@@ -1,9 +1,9 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { MultiStep, type MultiStepStep } from "@infisical/cipher/ui/multi-step";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { MultiStep, type MultiStepStep } from "@novic-vault/cipher/ui/multi-step";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const docs = "https://infisical.com/docs/documentation/platform/pki/certificates/overview";
 

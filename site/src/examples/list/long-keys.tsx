@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Media } from "@infisical/cipher/ui/item";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const rows = [
   {

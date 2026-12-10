@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import * as Dialog from "@infisical/cipher/ui/dialog";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import * as UI from "@infisical/cipher/ui/popover";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as Dialog from "@novic-vault/cipher/ui/dialog";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/popover";
 
 function HostnameForm() {
   const [open, setOpen] = useState(false);

@@ -5,7 +5,7 @@ import {
   type FilterBarField,
   type FilterBarFilter,
   type FilterBarOption
-} from "@infisical/cipher/patterns/filter-bar";
+} from "@novic-vault/cipher/patterns/filter-bar";
 
 const first = ["Ada", "Grace", "Alan", "Katherine", "Margaret", "Linus", "Barbara", "Ken"];
 const last = ["Lovelace", "Hopper", "Turing", "Johnson", "Hamilton", "Torvalds", "Liskov"];

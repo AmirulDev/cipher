@@ -1,4 +1,4 @@
-import { Eyebrow, SmallText } from "@infisical/cipher/ui/text";
+import { Eyebrow, SmallText } from "@novic-vault/cipher/ui/text";
 
 const sections = [
   ["When", "A secret changes in production"],

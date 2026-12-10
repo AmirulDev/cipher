@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; event: string; user: string; time: string };
 const total = 38;

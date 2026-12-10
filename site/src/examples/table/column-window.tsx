@@ -1,6 +1,6 @@
-import { ColumnPager, useColumnWindow } from "@infisical/cipher/ui/column-window";
-import { DataTable, type DataTableColumn, EnvMark } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
+import { ColumnPager, useColumnWindow } from "@novic-vault/cipher/ui/column-window";
+import { DataTable, type DataTableColumn, EnvMark } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
 
 type Secret = { id: string; name: string; present: number[] };
 

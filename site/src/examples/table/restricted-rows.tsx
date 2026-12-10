@@ -1,6 +1,6 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Identity = {
   id: string;

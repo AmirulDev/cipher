@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Progress } from "@infisical/cipher/ui/progress";
-import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
-import { AppInset, AppShell, TopBar } from "@infisical/cipher/ui/top-bar";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Progress } from "@novic-vault/cipher/ui/progress";
+import { Sidebar, type SidebarProps } from "@novic-vault/cipher/ui/sidebar";
+import { AppInset, AppShell, TopBar } from "@novic-vault/cipher/ui/top-bar";
 
 type Step = { label: string; done?: boolean };
 

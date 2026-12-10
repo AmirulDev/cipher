@@ -1,7 +1,7 @@
 import {
   ApprovalQueue,
   type ApprovalQueueVariant
-} from "@infisical/cipher/patterns/approval-queue";
+} from "@novic-vault/cipher/patterns/approval-queue";
 
 const variants: ApprovalQueueVariant[] = ["framed", "segmented", "divided"];
 

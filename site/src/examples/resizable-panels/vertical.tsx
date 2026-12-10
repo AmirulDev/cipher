@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { CodeEditor } from "@infisical/cipher/ui/code-editor";
-import { ResizablePanels } from "@infisical/cipher/ui/resizable-panels";
+import { CodeEditor } from "@novic-vault/cipher/ui/code-editor";
+import { ResizablePanels } from "@novic-vault/cipher/ui/resizable-panels";
 import {
   Table,
   TableBody,
@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const rows = [
   { account: "payments-replica", sessions: 42 },

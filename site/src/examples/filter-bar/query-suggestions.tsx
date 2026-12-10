@@ -4,8 +4,8 @@ import type {
   FilterBarField,
   FilterBarFilter,
   FilterBarOption
-} from "@infisical/cipher/patterns/filter-bar";
-import { QueryInput } from "@infisical/cipher/patterns/query-input";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { QueryInput } from "@novic-vault/cipher/patterns/query-input";
 
 import { OverlayStage } from "../overlay-stage";
 

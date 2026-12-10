@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { FilterBar } from "@infisical/cipher/patterns/filter-bar";
-import { Meta } from "@infisical/cipher/ui/text";
+import { FilterBar } from "@novic-vault/cipher/patterns/filter-bar";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 const groups = ["Admins", "Billing", "Engineering", "Platform", "Support"];
 

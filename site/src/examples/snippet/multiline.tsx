@@ -1,4 +1,4 @@
-import { Snippet } from "@infisical/cipher/ui/snippet";
+import { Snippet } from "@novic-vault/cipher/ui/snippet";
 
 const certificate = [
   "-----BEGIN CERTIFICATE-----",

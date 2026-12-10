@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Link } from "@infisical/cipher/ui/link";
-import { MultiSelect, MultiSelectFooterAction } from "@infisical/cipher/ui/multi-select";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Link } from "@novic-vault/cipher/ui/link";
+import { MultiSelect, MultiSelectFooterAction } from "@novic-vault/cipher/ui/multi-select";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 const teams = [
   "Platform",

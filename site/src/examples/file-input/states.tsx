@@ -1,4 +1,4 @@
-import { FileInput } from "@infisical/cipher/ui/file-input";
+import { FileInput } from "@novic-vault/cipher/ui/file-input";
 
 const noop = () => undefined;
 

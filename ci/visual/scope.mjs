@@ -96,11 +96,11 @@ const srcFiles = walk(srcRoot).filter((f) => EXT.includes(path.extname(f)));
 const importers = new Map();
 const publicSpec = (abs) => {
   const rel = path.relative(srcRoot, abs).replace(/\.(tsx?|css)$/, "");
-  if (rel === "scope") return "@infisical/cipher/scope";
-  return /^(ui|patterns|lib|hooks)\//.test(rel) ? "@infisical/cipher/" + rel : null;
+  if (rel === "scope") return "@novic-vault/cipher/scope";
+  return /^(ui|patterns|lib|hooks)\//.test(rel) ? "@novic-vault/cipher/" + rel : null;
 };
 const resolveCipherSpec = (spec, from) => {
-  if (spec.startsWith("@infisical/cipher/")) return resolveFile(path.join(srcRoot, spec.slice("@infisical/cipher/".length)));
+  if (spec.startsWith("@novic-vault/cipher/")) return resolveFile(path.join(srcRoot, spec.slice("@novic-vault/cipher/".length)));
   if (spec.startsWith(".")) return resolveFile(path.resolve(path.dirname(from), spec));
   return null;
 };
@@ -183,7 +183,7 @@ if (args.pages) {
       if (icons.length && !iconFiles.has(file) && namesIcon(file)) iconFiles.add(file);
       if (changedAbs.has(file)) found.add("changed: " + path.relative(cipher, file));
       for (const spec of specs) {
-        if (spec.startsWith("@infisical/cipher")) found.add(spec.replace(/\.(css|js)$/, ""));
+        if (spec.startsWith("@novic-vault/cipher")) found.add(spec.replace(/\.(css|js)$/, ""));
         else stack.push(resolveConsumer(spec, file));
       }
     }

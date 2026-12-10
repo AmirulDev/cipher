@@ -1,9 +1,9 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { Heading } from "@infisical/cipher/ui/text";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { Heading } from "@novic-vault/cipher/ui/text";
 
 const docs = "https://infisical.com/docs/documentation/platform/gateways/overview";
 

@@ -1,4 +1,4 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; name: string; expires?: string; lastUsed?: string };
 

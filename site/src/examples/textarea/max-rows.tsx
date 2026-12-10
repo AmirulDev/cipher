@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 const BODY =
   "MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAwTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2VhcmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDE";

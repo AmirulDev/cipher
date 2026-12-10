@@ -1,4 +1,4 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 import {
   Table,
   TableActionsHead,
@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableLoadingRows,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 type Secret = { id: string; key: string; production: string; staging: string };
 const columns: DataTableColumn<Secret>[] = [

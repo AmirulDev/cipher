@@ -1,8 +1,8 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { PageEndMarks } from "@infisical/cipher/ui/page-end-marks";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { AppInset, AppShell, PageGutter } from "@infisical/cipher/ui/top-bar";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { PageEndMarks } from "@novic-vault/cipher/ui/page-end-marks";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { AppInset, AppShell, PageGutter } from "@novic-vault/cipher/ui/top-bar";
 
 export default function Example() {
   return (

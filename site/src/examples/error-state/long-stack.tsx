@@ -1,4 +1,4 @@
-import { ErrorState } from "@infisical/cipher/patterns/error-state";
+import { ErrorState } from "@novic-vault/cipher/patterns/error-state";
 
 const frames = Array.from(
   { length: 28 },

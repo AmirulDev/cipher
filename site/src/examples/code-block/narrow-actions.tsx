@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { CodeBlock } from "@infisical/cipher/ui/code-block";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { CodeBlock } from "@novic-vault/cipher/ui/code-block";
 
 const command = "infisical export --env=production --format=dotenv > production.env";
 

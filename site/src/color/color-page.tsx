@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { useTheme } from "@infisical/cipher/scope";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { Tabs } from "@infisical/cipher/ui/tabs";
+import { useTheme } from "@novic-vault/cipher/scope";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
 
 import { sampleHues } from "./color-groups";
 import { IntentView } from "./intent-view";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { CodeEditor } from "@infisical/cipher/ui/code-editor";
-import { Field } from "@infisical/cipher/ui/field";
+import { CodeEditor } from "@novic-vault/cipher/ui/code-editor";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const long = [
   "-- Weekly break-glass usage per account, with the longest session and the approver who signed off on it, for the compliance export",

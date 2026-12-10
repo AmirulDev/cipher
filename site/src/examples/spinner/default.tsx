@@ -1,4 +1,4 @@
-import { Spinner } from "@infisical/cipher/ui/spinner";
+import { Spinner } from "@novic-vault/cipher/ui/spinner";
 
 export default function Example() {
   return (

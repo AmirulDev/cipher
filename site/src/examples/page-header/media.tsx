@@ -1,7 +1,7 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Media } from "@infisical/cipher/ui/item";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 import { placeholderMedia } from "../placeholder-media";
 

@@ -1,8 +1,8 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { DataList } from "@infisical/cipher/ui/list";
-import { RowLink } from "@infisical/cipher/ui/row-link";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataList } from "@novic-vault/cipher/ui/list";
+import { RowLink } from "@novic-vault/cipher/ui/row-link";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   return (

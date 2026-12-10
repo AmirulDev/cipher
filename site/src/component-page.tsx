@@ -1,6 +1,6 @@
 import { type ComponentType, lazy, Suspense } from "react";
-import { Loader } from "@infisical/cipher/ui/loader";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
+import { Loader } from "@novic-vault/cipher/ui/loader";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
 
 import type catalog from "./catalog.json";
 

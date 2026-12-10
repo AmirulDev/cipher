@@ -5,8 +5,8 @@ import {
   InputOTPGroup,
   InputOTPSeparator,
   InputOTPSlot
-} from "@infisical/cipher/ui/input-otp";
-import { Label } from "@infisical/cipher/ui/label";
+} from "@novic-vault/cipher/ui/input-otp";
+import { Label } from "@novic-vault/cipher/ui/label";
 
 export default function Example() {
   const [value, setValue] = useState("");

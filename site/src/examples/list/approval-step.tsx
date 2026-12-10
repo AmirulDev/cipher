@@ -1,5 +1,5 @@
-import { Avatar, AvatarGroup } from "@infisical/cipher/ui/avatar";
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
+import { Avatar, AvatarGroup } from "@novic-vault/cipher/ui/avatar";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const approvers = [
   { name: "Ada Morgan", description: "ada.morgan@example.com" },

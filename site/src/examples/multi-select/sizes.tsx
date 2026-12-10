@@ -1,4 +1,4 @@
-import { MultiSelect } from "@infisical/cipher/ui/multi-select";
+import { MultiSelect } from "@novic-vault/cipher/ui/multi-select";
 
 export default function Example() {
   return (

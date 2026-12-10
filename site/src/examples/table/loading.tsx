@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Stack } from "@infisical/cipher/ui/layout";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Stack } from "@novic-vault/cipher/ui/layout";
 
 type Key = { id: string; name: string; algorithm: string; status: "active" | "disabled" };
 const keys: Key[] = [

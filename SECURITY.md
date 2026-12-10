@@ -10,4 +10,4 @@ The scope of the program, its safe harbour and its coordinated disclosure terms 
 
 ## Supported versions
 
-Security fixes ship in the latest release of `@infisical/cipher`. Upgrade to it to pick them up.
+Security fixes ship in the latest release of `@novic-vault/cipher`. Upgrade to it to pick them up.

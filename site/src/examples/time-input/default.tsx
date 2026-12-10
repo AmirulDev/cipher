@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { TimeInput } from "@infisical/cipher/ui/time-input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { TimeInput } from "@novic-vault/cipher/ui/time-input";
 
 const Case = ({ caption, children }: { caption: string; children: React.ReactNode }) => (
   <figure className="m-0 flex w-full min-w-0 flex-col gap-3">

@@ -1,6 +1,6 @@
-import tokens from "@infisical/cipher/tokens.json";
-import { themes } from "@infisical/cipher/lib/theme-registry";
-import { themedValue } from "@infisical/cipher/lib/themes";
+import tokens from "@novic-vault/cipher/tokens.json";
+import { themes } from "@novic-vault/cipher/lib/theme-registry";
+import { themedValue } from "@novic-vault/cipher/lib/themes";
 
 type RawToken = { name: string; value: unknown; usage?: string };
 type Family = { note?: string; tokens?: RawToken[] };

@@ -5,7 +5,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const environments = ["Development", "Staging", "QA", "Production", "Disaster recovery"];
 

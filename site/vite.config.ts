@@ -8,7 +8,7 @@ export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { "@infisical/cipher": path.resolve(import.meta.dirname, "../src") }
+    alias: { "@novic-vault/cipher": path.resolve(import.meta.dirname, "../src") }
   },
   build: { outDir: "dist", emptyOutDir: true }
 });

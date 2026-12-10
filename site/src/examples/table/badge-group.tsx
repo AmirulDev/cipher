@@ -1,5 +1,5 @@
-import { Badge, BadgeGroup } from "@infisical/cipher/ui/badge";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Badge, BadgeGroup } from "@novic-vault/cipher/ui/badge";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Member = { id: string; name: string; email: string; roles: string[] };
 

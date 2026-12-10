@@ -1,11 +1,11 @@
 import * as React from "react";
 
-import { ActionBarScroller } from "@infisical/cipher/lib/action-bar-host";
-import { Alert } from "@infisical/cipher/ui/alert";
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
-import { ColumnPager, useColumnWindow } from "@infisical/cipher/ui/column-window";
-import { EnvMark } from "@infisical/cipher/ui/data-table";
-import { FloatingActionBar } from "@infisical/cipher/ui/floating-action-bar";
+import { ActionBarScroller } from "@novic-vault/cipher/lib/action-bar-host";
+import { Alert } from "@novic-vault/cipher/ui/alert";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
+import { ColumnPager, useColumnWindow } from "@novic-vault/cipher/ui/column-window";
+import { EnvMark } from "@novic-vault/cipher/ui/data-table";
+import { FloatingActionBar } from "@novic-vault/cipher/ui/floating-action-bar";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
   TableRows
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const environments = [
   "Development",

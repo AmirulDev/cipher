@@ -4,7 +4,7 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableGroup
-} from "@infisical/cipher/ui/data-table";
+} from "@novic-vault/cipher/ui/data-table";
 import {
   Table,
   TableBody,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 type Secret = { id: string; key: string; environment: string };
 

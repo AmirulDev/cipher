@@ -1,9 +1,9 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import * as UI from "@infisical/cipher/ui/sheet";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/sheet";
 
 const docs = "https://infisical.com/docs/documentation/platform/pki/code-signing";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import * as UI from "@infisical/cipher/ui/context-menu";
+import * as UI from "@novic-vault/cipher/ui/context-menu";
 
 export default function Example() {
   const [archived, setArchived] = useState(false);

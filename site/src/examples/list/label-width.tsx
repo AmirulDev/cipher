@@ -1,4 +1,4 @@
-import { type DataListItem, DataList } from "@infisical/cipher/ui/list";
+import { type DataListItem, DataList } from "@novic-vault/cipher/ui/list";
 
 const items: DataListItem[] = [
   ["TTL", "1 hour"],

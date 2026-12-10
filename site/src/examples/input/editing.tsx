@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   const [value, setValue] = useState("/services/payments");

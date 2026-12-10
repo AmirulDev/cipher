@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { DataTable, type DataTableColumn, EnvMark } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn, EnvMark } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; name: string; present: boolean };
 const all: Row[] = Array.from({ length: 24 }, (_, index) => ({

@@ -15,7 +15,7 @@ body:
     attributes:
       label: How you installed it
       options:
-        - Package (@infisical/cipher)
+        - Package (@novic-vault/cipher)
         - shadcn registry
     validations:
       required: true

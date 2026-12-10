@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { DatePicker } from "@infisical/cipher/ui/date-picker";
-import { Field } from "@infisical/cipher/ui/field";
+import { DatePicker } from "@novic-vault/cipher/ui/date-picker";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 export default function Example() {
   const [empty, setEmpty] = useState<Date | undefined>();

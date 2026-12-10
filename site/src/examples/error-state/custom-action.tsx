@@ -1,4 +1,4 @@
-import { ErrorState } from "@infisical/cipher/patterns/error-state";
+import { ErrorState } from "@novic-vault/cipher/patterns/error-state";
 
 export default function Example() {
   return (

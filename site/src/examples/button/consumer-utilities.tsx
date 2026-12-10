@@ -1,4 +1,4 @@
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 
 const consumerBorder =
   "[data-consumer-utilities] .border { border-width: 1px; border-style: solid; }";

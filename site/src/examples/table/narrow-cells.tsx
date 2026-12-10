@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; name: string; source?: string; values: string[] };
 type Sort = { columnId: string; direction: "asc" | "desc" };

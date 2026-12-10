@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { Code } from "@infisical/cipher/ui/code";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Code } from "@novic-vault/cipher/ui/code";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   const [audit, setAudit] = useState(true);

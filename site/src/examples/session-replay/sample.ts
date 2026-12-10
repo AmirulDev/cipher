@@ -1,4 +1,4 @@
-import type { SessionReplayEvent } from "@infisical/cipher/ui/session-replay";
+import type { SessionReplayEvent } from "@novic-vault/cipher/ui/session-replay";
 
 type SessionEvent = {
   timestamp: string;

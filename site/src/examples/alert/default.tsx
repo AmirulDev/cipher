@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Alert, Banner } from "@infisical/cipher/ui/alert";
+import { Alert, Banner } from "@novic-vault/cipher/ui/alert";
 
 export default function Example() {
   const [visible, setVisible] = useState(true);

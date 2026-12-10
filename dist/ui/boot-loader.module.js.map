@@ -1,0 +1,1 @@
+{"version":3,"file":"boot-loader.module.js","names":[],"sources":["../../src/ui/boot-loader.module.css"],"sourcesContent":[".boot {\r\n  display: flex;\r\n  flex-direction: column;\r\n  height: 100dvh;\r\n}\r\n.boot[data-fill=\"container\"] {\r\n  height: 100%;\r\n}\r\n"],"mappings":""}

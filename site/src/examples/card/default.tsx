@@ -5,8 +5,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle
-} from "@infisical/cipher/ui/card";
-import { Media } from "@infisical/cipher/ui/item";
+} from "@novic-vault/cipher/ui/card";
+import { Media } from "@novic-vault/cipher/ui/item";
 
 export default function Example() {
   return (

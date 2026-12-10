@@ -1,5 +1,5 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataList } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataList } from "@novic-vault/cipher/ui/list";
 
 const values = (items: string[]) => (
   <span>

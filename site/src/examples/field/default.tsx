@@ -1,5 +1,5 @@
-import * as UI from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
 
 export default function Example() {
   return (

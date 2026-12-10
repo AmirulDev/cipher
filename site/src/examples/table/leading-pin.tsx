@@ -1,23 +1,23 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
-import { DataTable, type DataTableColumn, EnvMark } from "@infisical/cipher/ui/data-table";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
+import { DataTable, type DataTableColumn, EnvMark } from "@novic-vault/cipher/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Input } from "@infisical/cipher/ui/input";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Input } from "@novic-vault/cipher/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger
-} from "@infisical/cipher/ui/popover";
+} from "@novic-vault/cipher/ui/popover";
 import {
   RowActions,
   RowContextMenu,
@@ -30,7 +30,7 @@ import {
   TableHeadButton,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 const environments = [
   "Development",

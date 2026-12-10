@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
+import { Sidebar, type SidebarProps } from "@novic-vault/cipher/ui/sidebar";
 
 const org: SidebarProps["sections"] = [
   {

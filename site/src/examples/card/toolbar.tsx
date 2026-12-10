@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { FilterBar, type FilterBarFilter } from "@infisical/cipher/patterns/filter-bar";
-import { Card } from "@infisical/cipher/ui/card";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+import { FilterBar, type FilterBarFilter } from "@novic-vault/cipher/patterns/filter-bar";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 type Event = { id: string; event: string; actor: string; time: string };
 

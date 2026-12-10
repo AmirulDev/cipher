@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { CodeBlock } from "@infisical/cipher/ui/code-block";
-import { DataList } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { CodeBlock } from "@novic-vault/cipher/ui/code-block";
+import { DataList } from "@novic-vault/cipher/ui/list";
 
 const policy = `{
   "effect": "allow",

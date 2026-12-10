@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Calendar } from "@infisical/cipher/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@infisical/cipher/ui/popover";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Calendar } from "@novic-vault/cipher/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@novic-vault/cipher/ui/popover";
 
 const month = new Date(2026, 10, 1);
 const readable = (date: Date) =>

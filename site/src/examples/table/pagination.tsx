@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { Pagination } from "@infisical/cipher/ui/pagination";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { Pagination } from "@novic-vault/cipher/ui/pagination";
 
 type Event = { id: string; actor: string; action: string; at: string };
 const actors = ["ci-deployer", "sarah@acme.dev", "rotation-worker", "k8s-operator"];

@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import * as Confirm from "@infisical/cipher/ui/alert-dialog";
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
-import { toast } from "@infisical/cipher/ui/sonner";
+import * as Confirm from "@novic-vault/cipher/ui/alert-dialog";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const wait = (ms: number) =>
   new Promise((resolve) => {

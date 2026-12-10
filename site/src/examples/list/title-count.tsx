@@ -1,4 +1,4 @@
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const accounts = [
   { id: "acme", name: "Acme Corp", detail: "Renews in 12 days" },

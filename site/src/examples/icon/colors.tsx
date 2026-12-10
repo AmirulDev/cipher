@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@infisical/cipher/ui/icon";
+import { Icon, type IconName } from "@novic-vault/cipher/ui/icon";
 
 const glyphs: { name: IconName; token: string }[] = [
   { name: "check", token: "ok-icon" },

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Combobox } from "@infisical/cipher/ui/combobox";
+import { Combobox } from "@novic-vault/cipher/ui/combobox";
 
 const environments = [
   { value: "dev", label: "Development", meta: "3 projects" },

@@ -1,4 +1,4 @@
-import { Kbd } from "@infisical/cipher/ui/kbd";
+import { Kbd } from "@novic-vault/cipher/ui/kbd";
 
 export default function Example() {
   return (

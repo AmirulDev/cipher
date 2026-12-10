@@ -1,11 +1,11 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 import {
   RemoteDesktop,
   type RemoteDesktopKeyEvent,
   type RemoteDesktopStatus
-} from "@infisical/cipher/ui/remote-desktop";
+} from "@novic-vault/cipher/ui/remote-desktop";
 
 import { drawFakeDesktop } from "./fake-desktop";
 

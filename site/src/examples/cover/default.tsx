@@ -1,4 +1,4 @@
-import { Cover } from "@infisical/cipher/ui/cover";
+import { Cover } from "@novic-vault/cipher/ui/cover";
 
 export default function Example() {
   return (

@@ -1,11 +1,11 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@infisical/cipher/ui/tabs";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@novic-vault/cipher/ui/tabs";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 const panels: Record<string, React.ReactNode> = {
   upload: (

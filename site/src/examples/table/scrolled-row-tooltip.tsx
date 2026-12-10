@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 type Run = {
   id: string;

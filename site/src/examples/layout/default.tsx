@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Input } from "@infisical/cipher/ui/input";
-import { Container, Grid, Inline, InlineGrow, Measure, Stack } from "@infisical/cipher/ui/layout";
-import { Heading, SmallText } from "@infisical/cipher/ui/text";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Container, Grid, Inline, InlineGrow, Measure, Stack } from "@novic-vault/cipher/ui/layout";
+import { Heading, SmallText } from "@novic-vault/cipher/ui/text";
 
 const tile = "bg-muted px-3 py-2 text-center";
 

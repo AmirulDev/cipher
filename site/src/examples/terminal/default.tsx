@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Terminal, type TerminalHandle, type TerminalStatus } from "@infisical/cipher/ui/terminal";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Terminal, type TerminalHandle, type TerminalStatus } from "@novic-vault/cipher/ui/terminal";
 
 const prompt = "\x1b[32mubuntu@prod-bastion\x1b[0m:\x1b[34m~\x1b[0m$ ";
 const banner = [

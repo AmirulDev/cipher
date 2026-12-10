@@ -1,4 +1,4 @@
-import * as UI from "@infisical/cipher/ui/accordion";
+import * as UI from "@novic-vault/cipher/ui/accordion";
 
 export default function Example() {
   return (

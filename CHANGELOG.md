@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@infisical/cipher` are listed here. Versions follow semver; while Cipher is on 0.x, a minor bump can include breaking changes.
+All notable changes to `@novic-vault/cipher` are listed here. Versions follow semver; while Cipher is on 0.x, a minor bump can include breaking changes.
 
 ## 0.1.24 (2026-11-21)
 
@@ -364,9 +364,9 @@ All notable changes to `@infisical/cipher` are listed here. Versions follow semv
 
 ### Added
 
-- `HuePortal` (`@infisical/cipher/scope`) carries a hue scope into sheets, dialogs and menus. ([#45](https://github.com/Infisical/cipher/pull/45))
-- `Inset` (`@infisical/cipher/ui/inset`) for blocks nested in a frame: tint fill, no border. ([#40](https://github.com/Infisical/cipher/pull/40))
-- `HeaderSearch` (`@infisical/cipher/ui/header-search`): a popover search for a card's action slot that marks an applied query with a square dot. ([#42](https://github.com/Infisical/cipher/pull/42))
+- `HuePortal` (`@novic-vault/cipher/scope`) carries a hue scope into sheets, dialogs and menus. ([#45](https://github.com/Infisical/cipher/pull/45))
+- `Inset` (`@novic-vault/cipher/ui/inset`) for blocks nested in a frame: tint fill, no border. ([#40](https://github.com/Infisical/cipher/pull/40))
+- `HeaderSearch` (`@novic-vault/cipher/ui/header-search`): a popover search for a card's action slot that marks an applied query with a square dot. ([#42](https://github.com/Infisical/cipher/pull/42))
 - `SettingsCard` takes `saveStatus`, and the new `useAutosave` hook drives it. ([#49](https://github.com/Infisical/cipher/pull/49))
 - `Combobox` takes `clearLabel` for the clear button (default "Clear all selections"). ([#36](https://github.com/Infisical/cipher/pull/36))
 - `book-open` glyph for `DocumentationLink`. ([#41](https://github.com/Infisical/cipher/pull/41))

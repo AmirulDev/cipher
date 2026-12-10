@@ -1,19 +1,19 @@
 import * as React from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   DataTable,
   type DataTableColumn,
   type DataTableRowActions
-} from "@infisical/cipher/ui/data-table";
+} from "@novic-vault/cipher/ui/data-table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@infisical/cipher/ui/popover";
-import { ScrollArea } from "@infisical/cipher/ui/scroll-area";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@novic-vault/cipher/ui/popover";
+import { ScrollArea } from "@novic-vault/cipher/ui/scroll-area";
 import {
   Table,
   TableBody,
@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
   TableRows
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 type Account = { id: string; name: string; host: string };
 

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import * as UI from "@infisical/cipher/ui/context-menu";
+import * as UI from "@novic-vault/cipher/ui/context-menu";
 
 import { environments, OverlayStage } from "../overlay-stage";
 

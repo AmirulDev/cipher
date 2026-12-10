@@ -1,4 +1,4 @@
-import * as UI from "@infisical/cipher/ui/dialog";
+import * as UI from "@novic-vault/cipher/ui/dialog";
 
 import { environments, OverlayStage } from "../overlay-stage";
 

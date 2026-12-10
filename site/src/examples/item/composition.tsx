@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 import {
   Item,
   ItemActions,
@@ -11,7 +11,7 @@ import {
   ItemMedia,
   ItemTitle,
   Media
-} from "@infisical/cipher/ui/item";
+} from "@novic-vault/cipher/ui/item";
 
 const manifestImage = `data:image/svg+xml,${encodeURIComponent(
   renderToStaticMarkup(<Icon name="file" xmlns="http://www.w3.org/2000/svg" color="CanvasText" />)

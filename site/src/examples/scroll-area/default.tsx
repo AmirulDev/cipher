@@ -1,4 +1,4 @@
-import * as UI from "@infisical/cipher/ui/scroll-area";
+import * as UI from "@novic-vault/cipher/ui/scroll-area";
 
 export default function Example() {
   return (

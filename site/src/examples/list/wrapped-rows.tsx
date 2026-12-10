@@ -1,7 +1,7 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 type Member = { id: string; name: string; email: string; owner?: boolean };
 const members: Member[] = [

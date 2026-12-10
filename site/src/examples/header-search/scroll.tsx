@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
 
 const events = Array.from({ length: 40 }, (_, index) => `Secret rotated in staging (${index + 1})`);
 

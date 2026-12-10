@@ -1,5 +1,5 @@
-import { Label } from "@infisical/cipher/ui/label";
-import { RadioGroup, RadioGroupItem } from "@infisical/cipher/ui/radio-group";
+import { Label } from "@novic-vault/cipher/ui/label";
+import { RadioGroup, RadioGroupItem } from "@novic-vault/cipher/ui/radio-group";
 
 export default function Example() {
   return (

@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { FloatingActionBar } from "@infisical/cipher/ui/floating-action-bar";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import * as UI from "@infisical/cipher/ui/sheet";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { FloatingActionBar } from "@novic-vault/cipher/ui/floating-action-bar";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import * as UI from "@novic-vault/cipher/ui/sheet";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const members = [
   "ada.lovelace@acme.dev",

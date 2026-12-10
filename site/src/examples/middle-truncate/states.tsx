@@ -1,5 +1,5 @@
-import { MiddleTruncate } from "@infisical/cipher/ui/middle-truncate";
-import { CopyButton } from "@infisical/cipher/ui/sensitive-editor";
+import { MiddleTruncate } from "@novic-vault/cipher/ui/middle-truncate";
+import { CopyButton } from "@novic-vault/cipher/ui/sensitive-editor";
 
 const path = "applications/staging/services/payment-processing/configuration/retention-policy";
 export default function Example() {

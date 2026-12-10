@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cover",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/cover.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/cover.tsx",
+      "content": "import * as React from \"react\";\r\n\r\nimport { cn } from \"../lib/utils\";\r\n\r\nimport styles from \"./cover.module.css\";\r\n\r\nconst dots = Array.from({ length: 32 }, (_, index) => ({\r\n  x: 648 + (index % 8) * 16,\r\n  y: 136 + Math.floor(index / 8) * 16\r\n}));\r\n\r\nexport type CoverProps = Omit<React.ComponentPropsWithoutRef<\"div\">, \"title\"> & {\r\n  title: React.ReactNode;\r\n  tagline?: React.ReactNode;\r\n};\r\n\r\nexport function Cover({\r\n  title,\r\n  tagline,\r\n  className,\r\n  ref,\r\n  ...props\r\n}: CoverProps & { ref?: React.Ref<HTMLDivElement> }) {\r\n  return (\r\n    <div ref={ref} data-slot=\"cover\" className={cn(styles.cover, className)} {...props}>\r\n      <svg className={styles.art} viewBox=\"480 0 480 288\" aria-hidden=\"true\" focusable=\"false\">\r\n        <rect className={cn(styles.slab, styles.block)} x=\"624\" y=\"-8\" width=\"344\" height=\"216\" />\r\n        <rect className={cn(styles.accent, styles.block)} x=\"512\" y=\"168\" width=\"96\" height=\"96\" />\r\n        <rect className={cn(styles.band, styles.block)} x=\"624\" y=\"224\" width=\"344\" height=\"40\" />\r\n        {dots.map((dot) => (\r\n          <rect\r\n            key={`${dot.x}-${dot.y}`}\r\n            className={styles.dot}\r\n            x={dot.x}\r\n            y={dot.y}\r\n            width=\"4\"\r\n            height=\"4\"\r\n          />\r\n        ))}\r\n      </svg>\r\n      <div className={styles.words}>\r\n        <h1 className={styles.title}>{title}</h1>\r\n        {tagline && <p className={styles.tagline}>{tagline}</p>}\r\n      </div>\r\n    </div>\r\n  );\r\n}\r\nCover.displayName = \"Cover\";\r\n"
+    },
+    {
+      "path": "src/components/cipher/ui/cover.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/cover.module.css",
+      "content": ".cover {\r\n  container-type: inline-size;\r\n  position: relative;\r\n  width: 100%;\r\n  display: grid;\r\n  aspect-ratio: 960 / 288;\r\n  overflow: clip;\r\n  background: var(--cipher-surface);\r\n  color: var(--cipher-ink);\r\n}\r\n.art {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  width: 50%;\r\n  height: 100%;\r\n}\r\n.slab {\r\n  fill: var(--cipher-ink);\r\n}\r\n.accent {\r\n  fill: var(--cipher-accent);\r\n}\r\n.band {\r\n  fill: var(--cipher-control);\r\n}\r\n.block {\r\n  rx: 0;\r\n}\r\n.dot {\r\n  fill: var(--cipher-on-ink);\r\n  rx: 0;\r\n}\r\n.words {\r\n  position: relative;\r\n  align-self: end;\r\n  margin: 1.67cqi 0 3.33cqi 4.17cqi;\r\n  max-width: 46cqi;\r\n}\r\n.title {\r\n  margin: 0;\r\n  font-family: var(--cipher-type-display-font-family);\r\n  font-size: max(var(--cipher-type-display-font-size), 10.8cqi);\r\n  line-height: 1;\r\n  font-weight: var(--cipher-type-display-font-weight);\r\n  letter-spacing: var(--cipher-type-display-letter-spacing);\r\n}\r\n.tagline {\r\n  margin: 1.25cqi 0 0 2px;\r\n  color: var(--cipher-muted);\r\n  font-family: var(--cipher-type-body-font-family);\r\n  font-size: var(--cipher-type-body-font-size);\r\n  line-height: var(--cipher-type-body-line-height);\r\n}\r\n"
+    }
+  ]
+}

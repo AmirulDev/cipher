@@ -1,4 +1,4 @@
-import { Checkbox } from "@infisical/cipher/ui/checkbox";
+import { Checkbox } from "@novic-vault/cipher/ui/checkbox";
 
 export default function Example() {
   return (

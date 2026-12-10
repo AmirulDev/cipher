@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
-import { ResizablePanels } from "@infisical/cipher/ui/resizable-panels";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
+import { ResizablePanels } from "@novic-vault/cipher/ui/resizable-panels";
 
 const secrets = [
   { key: "DATABASE_URL", environment: "Production", version: 14, updated: "2 hours ago" },

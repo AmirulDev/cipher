@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-mapping",
+  "type": "registry:block",
+  "registryDependencies": [
+    "@cipher/badge",
+    "@cipher/cipher-base",
+    "@cipher/field",
+    "@cipher/icon",
+    "@cipher/input"
+  ],
+  "dependencies": [
+    "lucide-react@^0.544.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/patterns/field-mapping.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/patterns/field-mapping.tsx",
+      "content": "import * as React from \"react\";\r\nimport { ArrowRightIcon } from \"lucide-react\";\r\n\r\nimport { Badge } from \"../ui/badge\";\r\nimport { FieldError } from \"../ui/field\";\r\nimport { Icon, type IconSource } from \"../ui/icon\";\r\nimport { Input, type InputProps } from \"../ui/input\";\r\n\r\nimport styles from \"./field-mapping.module.css\";\r\n\r\ntype FieldMappingSize = \"sm\" | \"md\" | \"lg\";\r\n\r\nconst FieldMappingContext = React.createContext<{ size: FieldMappingSize; targetHeader: string }>({\r\n  size: \"sm\",\r\n  targetHeader: \"Value\"\r\n});\r\n\r\nexport type FieldMappingProps = {\r\n  legend: string;\r\n  sourceHeader: string;\r\n  targetHeader: string;\r\n  targetHint?: React.ReactNode;\r\n  size?: FieldMappingSize;\r\n  children: React.ReactNode;\r\n};\r\n\r\nexport const FieldMapping = ({\r\n  legend,\r\n  sourceHeader,\r\n  targetHeader,\r\n  targetHint,\r\n  size = \"sm\",\r\n  children\r\n}: FieldMappingProps) => {\r\n  const context = React.useMemo(() => ({ size, targetHeader }), [size, targetHeader]);\r\n  return (\r\n    <fieldset className={styles.fieldMapping}>\r\n      <legend className={styles.legend}>{legend}</legend>\r\n      <div className={styles.grid} data-size={size}>\r\n        <span className={styles.head}>{sourceHeader}</span>\r\n        <span />\r\n        <span className={styles.head}>\r\n          {targetHeader}\r\n          {targetHint}\r\n        </span>\r\n        <FieldMappingContext.Provider value={context}>{children}</FieldMappingContext.Provider>\r\n      </div>\r\n    </fieldset>\r\n  );\r\n};\r\n\r\nexport type FieldMappingRowProps = Omit<InputProps, \"size\" | \"invalid\"> & {\r\n  source: string;\r\n  icon?: IconSource;\r\n  error?: React.ReactNode;\r\n} & { ref?: React.Ref<HTMLInputElement> };\r\n\r\nexport const FieldMappingRow = ({ source, icon, error, ...props }: FieldMappingRowProps) => {\r\n  const { size, targetHeader } = React.useContext(FieldMappingContext);\r\n  return (\r\n    <div className={styles.row}>\r\n      <span className={styles.source}>\r\n        <Badge tone=\"soft\" size={`control-${size}`}>\r\n          {icon && <Icon icon={icon} />}\r\n          {source}\r\n        </Badge>\r\n      </span>\r\n      <span className={styles.arrow} aria-hidden=\"true\">\r\n        <Icon icon={ArrowRightIcon} />\r\n      </span>\r\n      <div className={styles.target}>\r\n        <Input\r\n          aria-label={`${targetHeader} for ${source}`}\r\n          {...props}\r\n          size={size}\r\n          invalid={Boolean(error)}\r\n        />\r\n        {error && <FieldError>{error}</FieldError>}\r\n      </div>\r\n    </div>\r\n  );\r\n};\r\n"
+    },
+    {
+      "path": "src/components/cipher/patterns/field-mapping.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/patterns/field-mapping.module.css",
+      "content": ".fieldMapping {\r\n  min-width: 0;\r\n  margin: 0;\r\n  padding: 0;\r\n  border: 0;\r\n}\r\n.legend {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  overflow: hidden;\r\n  clip-path: inset(50%);\r\n  white-space: nowrap;\r\n}\r\n.grid {\r\n  --cipher-field-mapping-height: var(--cipher-size-control-sm);\r\n  display: grid;\r\n  grid-template-columns: auto var(--cipher-size-icon) minmax(0, 1fr);\r\n  gap: var(--cipher-space-8) var(--cipher-space-12);\r\n  align-items: start;\r\n}\r\n.grid[data-size=\"md\"] {\r\n  --cipher-field-mapping-height: var(--cipher-size-control-md);\r\n}\r\n.grid[data-size=\"lg\"] {\r\n  --cipher-field-mapping-height: var(--cipher-size-control-lg);\r\n}\r\n.head {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: var(--cipher-space-4);\r\n  color: var(--cipher-muted);\r\n  font-family: var(--cipher-type-small-font-family);\r\n  font-size: var(--cipher-type-small-font-size);\r\n  line-height: var(--cipher-type-small-line-height);\r\n}\r\n.row {\r\n  display: contents;\r\n}\r\n.source {\r\n  display: flex;\r\n  min-width: 0;\r\n}\r\n.source > [data-slot=\"badge\"] {\r\n  width: 100%;\r\n  justify-content: flex-start;\r\n}\r\n.arrow {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  height: var(--cipher-field-mapping-height);\r\n  color: var(--cipher-muted);\r\n}\r\n.target {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: var(--cipher-space-field-label);\r\n  min-width: 0;\r\n}\r\n"
+    }
+  ]
+}

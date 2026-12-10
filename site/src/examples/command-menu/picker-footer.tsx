@@ -1,16 +1,16 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   Command,
   CommandFooter,
   CommandInput,
   CommandItem,
   CommandList
-} from "@infisical/cipher/ui/command";
-import { MultiSelectFooterAction } from "@infisical/cipher/ui/multi-select";
-import { Popover, PopoverContent, PopoverTrigger } from "@infisical/cipher/ui/popover";
-import { Meta } from "@infisical/cipher/ui/text";
+} from "@novic-vault/cipher/ui/command";
+import { MultiSelectFooterAction } from "@novic-vault/cipher/ui/multi-select";
+import { Popover, PopoverContent, PopoverTrigger } from "@novic-vault/cipher/ui/popover";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 const environments = [
   "Development",

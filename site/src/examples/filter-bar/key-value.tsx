@@ -4,7 +4,7 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
+} from "@novic-vault/cipher/patterns/filter-bar";
 
 const fields: FilterBarField[] = [
   {

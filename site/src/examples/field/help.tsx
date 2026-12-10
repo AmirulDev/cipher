@@ -1,7 +1,7 @@
-import * as UI from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { GlobPatternHelp, SecretPathInput } from "@infisical/cipher/ui/secret-path-input";
+import * as UI from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { GlobPatternHelp, SecretPathInput } from "@novic-vault/cipher/ui/secret-path-input";
 
 export default function Example() {
   return (

@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Item, ItemGroup, Media, type ItemProps } from "@infisical/cipher/ui/item";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Item, ItemGroup, Media, type ItemProps } from "@novic-vault/cipher/ui/item";
 
 const Row = ({
   subject,

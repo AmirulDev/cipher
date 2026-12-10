@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { ActionBarScroller } from "@infisical/cipher/lib/action-bar-host";
-import { FloatingActionBar } from "@infisical/cipher/ui/floating-action-bar";
-import { List, ListRow } from "@infisical/cipher/ui/list";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { ActionBarScroller } from "@novic-vault/cipher/lib/action-bar-host";
+import { FloatingActionBar } from "@novic-vault/cipher/ui/floating-action-bar";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const secrets = [
   { key: "stripe_api_key", environment: "production" },

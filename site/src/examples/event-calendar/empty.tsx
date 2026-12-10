@@ -1,4 +1,4 @@
-import { EventCalendar, type EventCalendarCategory } from "@infisical/cipher/ui/event-calendar";
+import { EventCalendar, type EventCalendarCategory } from "@novic-vault/cipher/ui/event-calendar";
 
 const categories: EventCalendarCategory[] = [
   { label: "Rotation", tone: "info" },

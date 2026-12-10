@@ -1,8 +1,8 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Input } from "@infisical/cipher/ui/input";
-import { Inline } from "@infisical/cipher/ui/layout";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Inline } from "@novic-vault/cipher/ui/layout";
 
 const rows = [
   { label: "md (default), beside a 32px row", badge: "md", control: "sm", button: "default" },

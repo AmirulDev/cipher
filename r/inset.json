@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inset",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/inset.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/inset.tsx",
+      "content": "import * as React from \"react\";\r\n\r\nimport { cn } from \"../lib/utils\";\r\n\r\nimport styles from \"./inset.module.css\";\r\n\r\n/**\r\n * A block inside a framed container (a card, sheet section or frame): tinted fill, inset padding and no border.\r\n * Use it for every block nested in a frame, such as a resource, a template, a summary tile or a drop target,\r\n * instead of a bordered Card or frame, so two frames never nest.\r\n */\r\nexport function Inset({\r\n  className,\r\n  hang,\r\n  ref,\r\n  ...props\r\n}: React.ComponentProps<\"div\"> & {\r\n  /** Bleeds the fill out by its own inline padding, so its content shares the content edge with the titles and fields beside it, as in a sheet or dialog section. */\r\n  hang?: boolean;\r\n}) {\r\n  return (\r\n    <div\r\n      ref={ref}\r\n      data-slot=\"inset\"\r\n      data-hang={hang || undefined}\r\n      className={cn(styles.inset, className)}\r\n      {...props}\r\n    />\r\n  );\r\n}\r\nInset.displayName = \"Inset\";\r\n"
+    },
+    {
+      "path": "src/components/cipher/ui/inset.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/inset.module.css",
+      "content": ".inset {\r\n  min-width: 0;\r\n  padding: var(--cipher-space-surface-inset-sm);\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: var(--cipher-well);\r\n  color: var(--cipher-ink);\r\n}\r\n.inset[data-hang] {\r\n  margin-inline: calc(-1 * var(--cipher-space-surface-inset-sm));\r\n}\r\n"
+    }
+  ]
+}

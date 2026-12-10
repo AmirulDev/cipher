@@ -1,5 +1,5 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { type DataListItem, DataList } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { type DataListItem, DataList } from "@novic-vault/cipher/ui/list";
 
 const items: DataListItem[] = [
   ["ID", <code key="id">4b1e8c2a-93f0-4d55-a1c6-0e7d2f9b3a11</code>],

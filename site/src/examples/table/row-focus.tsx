@@ -1,15 +1,15 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 import {
   Popover,
   PopoverContent,
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger
-} from "@infisical/cipher/ui/popover";
+} from "@novic-vault/cipher/ui/popover";
 import {
   Table,
   TableBody,
@@ -17,8 +17,8 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
-import { SmallText } from "@infisical/cipher/ui/text";
+} from "@novic-vault/cipher/ui/table";
+import { SmallText } from "@novic-vault/cipher/ui/text";
 
 type Secret = { id: string; name: string; tags: string[] };
 

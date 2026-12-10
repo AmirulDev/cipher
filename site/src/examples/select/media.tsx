@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 import { placeholderMedia } from "../placeholder-media";
 

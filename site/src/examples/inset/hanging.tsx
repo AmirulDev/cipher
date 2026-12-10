@@ -1,6 +1,6 @@
-import * as UI from "@infisical/cipher/ui/dialog";
-import { Inset } from "@infisical/cipher/ui/inset";
-import { Stack } from "@infisical/cipher/ui/layout";
+import * as UI from "@novic-vault/cipher/ui/dialog";
+import { Inset } from "@novic-vault/cipher/ui/inset";
+import { Stack } from "@novic-vault/cipher/ui/layout";
 
 import { OverlayStage } from "../overlay-stage";
 

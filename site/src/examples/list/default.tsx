@@ -1,6 +1,6 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
 
 export default function Example() {
   return (

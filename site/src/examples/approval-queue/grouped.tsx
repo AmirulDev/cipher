@@ -7,8 +7,8 @@ import {
   ApprovalQueueItem,
   ApprovalQueueList,
   type ApprovalRequest
-} from "@infisical/cipher/patterns/approval-queue";
-import { Button } from "@infisical/cipher/ui/button";
+} from "@novic-vault/cipher/patterns/approval-queue";
+import { Button } from "@novic-vault/cipher/ui/button";
 
 const initial: ApprovalRequest[] = [
   {

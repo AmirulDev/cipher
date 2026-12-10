@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { DateRangePicker } from "@infisical/cipher/ui/date-range-picker";
-import { Label } from "@infisical/cipher/ui/label";
+import { DateRangePicker } from "@novic-vault/cipher/ui/date-range-picker";
+import { Label } from "@novic-vault/cipher/ui/label";
 
 export default function Example() {
   const [empty, setEmpty] = useState<DateRange | undefined>();

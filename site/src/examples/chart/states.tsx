@@ -1,6 +1,6 @@
-import { Alert, AlertDescription, AlertTitle } from "@infisical/cipher/ui/alert";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Skeleton } from "@infisical/cipher/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@novic-vault/cipher/ui/alert";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Skeleton } from "@novic-vault/cipher/ui/skeleton";
 
 export default function Example() {
   return (

@@ -1,7 +1,7 @@
-import { Combobox, type ComboboxOption } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
-import { MultiSelect } from "@infisical/cipher/ui/multi-select";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Combobox, type ComboboxOption } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { MultiSelect } from "@novic-vault/cipher/ui/multi-select";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 const incompatible = "Incompatible with this CA's key";
 const reason =

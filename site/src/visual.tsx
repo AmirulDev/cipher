@@ -1,8 +1,8 @@
 import { Component, type ComponentType, lazy, type ReactNode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { toTheme } from "@infisical/cipher/lib/theme-registry";
-import { CipherScope } from "@infisical/cipher/scope";
-import { TooltipProvider } from "@infisical/cipher/ui/tooltip";
+import { toTheme } from "@novic-vault/cipher/lib/theme-registry";
+import { CipherScope } from "@novic-vault/cipher/scope";
+import { TooltipProvider } from "@novic-vault/cipher/ui/tooltip";
 
 import catalog from "./catalog.json";
 

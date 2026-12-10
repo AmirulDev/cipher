@@ -1,10 +1,10 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/dialog";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/dialog";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 export default function Example() {
   const [saved, setSaved] = useState("staging");

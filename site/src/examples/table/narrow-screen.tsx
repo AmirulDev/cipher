@@ -1,6 +1,6 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { NoResultsState } from "@infisical/cipher/ui/no-results";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { NoResultsState } from "@novic-vault/cipher/ui/no-results";
 
 type Project = {
   id: string;

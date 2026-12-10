@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { SortableGrid } from "@infisical/cipher/ui/sortable-grid";
-import { SmallText } from "@infisical/cipher/ui/text";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { SortableGrid } from "@novic-vault/cipher/ui/sortable-grid";
+import { SmallText } from "@novic-vault/cipher/ui/text";
 
 const initial = [
   { id: "secrets", name: "Secrets Management", detail: "52 secrets in 9 environments" },

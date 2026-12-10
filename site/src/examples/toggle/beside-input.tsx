@@ -1,6 +1,6 @@
-import { Input } from "@infisical/cipher/ui/input";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { Toggle } from "@infisical/cipher/ui/toggle";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { Toggle } from "@novic-vault/cipher/ui/toggle";
 
 export default function Example() {
   return (

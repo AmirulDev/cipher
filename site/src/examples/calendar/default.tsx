@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { Calendar } from "@infisical/cipher/ui/calendar";
+import { Calendar } from "@novic-vault/cipher/ui/calendar";
 
 const month = new Date(2026, 8, 1);
 const readable = (date: Date) =>

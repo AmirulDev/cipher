@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { MultiSelect, type MultiSelectOption } from "@infisical/cipher/ui/multi-select";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { MultiSelect, type MultiSelectOption } from "@novic-vault/cipher/ui/multi-select";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
 
 type Draft = { query: string; complete: (option: MultiSelectOption) => void };
 

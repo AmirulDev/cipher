@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { PageHeader } from "@infisical/cipher/ui/page-header";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { PageHeader } from "@novic-vault/cipher/ui/page-header";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 const environments = [
   "Development",

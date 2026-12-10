@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Sidebar, type SidebarProps } from "@novic-vault/cipher/ui/sidebar";
 
 const spaces: SidebarProps["spaces"] = [
   {

@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import * as UI from "@infisical/cipher/ui/dropdown-menu";
+import { Button } from "@novic-vault/cipher/ui/button";
+import * as UI from "@novic-vault/cipher/ui/dropdown-menu";
 
 import { environments, OverlayStage } from "../overlay-stage";
 

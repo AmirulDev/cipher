@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { CodeEditor, type CodeEditorLanguage } from "@infisical/cipher/ui/code-editor";
-import { Field } from "@infisical/cipher/ui/field";
+import { CodeEditor, type CodeEditorLanguage } from "@novic-vault/cipher/ui/code-editor";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const notes = [
   "Rotation window: Sundays 02:00 to 04:00 UTC",

@@ -1,11 +1,11 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
-import { Switch } from "@infisical/cipher/ui/switch";
-import { toast } from "@infisical/cipher/ui/sonner";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
+import { Switch } from "@novic-vault/cipher/ui/switch";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 
 export default function Example() {
   const [targets, setTargets] = useState("10.0.0.0/24");

@@ -1,5 +1,5 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const accounts = [
   { id: "acme", name: "Acme Corp", detail: "3 licenses", tone: "ok" as const, status: "Active" },

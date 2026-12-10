@@ -1,4 +1,4 @@
-import { RemoteDesktop } from "@infisical/cipher/ui/remote-desktop";
+import { RemoteDesktop } from "@novic-vault/cipher/ui/remote-desktop";
 
 export default function Example() {
   return (

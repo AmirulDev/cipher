@@ -1,5 +1,5 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { WorldMap, type WorldMapLocation } from "@infisical/cipher/ui/world-map";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { WorldMap, type WorldMapLocation } from "@novic-vault/cipher/ui/world-map";
 
 const single: WorldMapLocation[] = [
   { label: "Dublin, IE", country: "IE", lat: 53.35, lng: -6.26, count: 1 }

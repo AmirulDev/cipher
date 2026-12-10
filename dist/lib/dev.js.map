@@ -1,0 +1,1 @@
+{"version":3,"file":"dev.js","names":[],"sources":["../../src/lib/dev.ts"],"sourcesContent":["declare const process: { env: { NODE_ENV?: string } };\r\n\r\n/** True outside production builds. Bundlers replace process.env.NODE_ENV, so this needs no Vite types. */\r\nexport const isDev = process.env.NODE_ENV !== \"production\";\r\n"],"mappings":";;AAGA,IAAa,QAAA,QAAA,IAAA,aAAiC"}

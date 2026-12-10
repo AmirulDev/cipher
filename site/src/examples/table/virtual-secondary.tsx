@@ -1,4 +1,4 @@
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Member = { id: string; name: string; email: string; role: string };
 const roles = ["Admin", "Developer", "Viewer"];

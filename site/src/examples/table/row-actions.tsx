@@ -4,11 +4,11 @@ import {
   DataTable,
   type DataTableColumn,
   type DataTableRowActions
-} from "@infisical/cipher/ui/data-table";
-import { DropdownMenuItem } from "@infisical/cipher/ui/dropdown-menu";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { toast } from "@infisical/cipher/ui/sonner";
+} from "@novic-vault/cipher/ui/data-table";
+import { DropdownMenuItem } from "@novic-vault/cipher/ui/dropdown-menu";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { toast } from "@novic-vault/cipher/ui/sonner";
 import {
   type RowActionList,
   RowActions as RowActionsGroup,
@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
   TableRowIndicators
-} from "@infisical/cipher/ui/table";
+} from "@novic-vault/cipher/ui/table";
 
 type Row = { id: string; name: string; annotated: boolean; rotated: boolean };
 const rows: Row[] = [

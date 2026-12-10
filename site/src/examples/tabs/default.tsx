@@ -1,4 +1,4 @@
-import { Tabs } from "@infisical/cipher/ui/tabs";
+import { Tabs } from "@novic-vault/cipher/ui/tabs";
 
 export default function Example() {
   return (

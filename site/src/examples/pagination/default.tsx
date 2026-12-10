@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Pagination } from "@infisical/cipher/ui/pagination";
+import { Pagination } from "@novic-vault/cipher/ui/pagination";
 
 export default function PaginationExamples() {
   const [page, setPage] = React.useState(2);

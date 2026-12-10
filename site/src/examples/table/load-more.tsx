@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { DataTable, type DataTableColumn } from "@infisical/cipher/ui/data-table";
+import { DataTable, type DataTableColumn } from "@novic-vault/cipher/ui/data-table";
 
 type Row = { id: string; name: string; time: string };
 const total = 200;

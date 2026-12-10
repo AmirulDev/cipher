@@ -4,9 +4,9 @@ import {
   FilterBar,
   type FilterBarField,
   type FilterBarFilter
-} from "@infisical/cipher/patterns/filter-bar";
-import { QueryInput } from "@infisical/cipher/patterns/query-input";
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+} from "@novic-vault/cipher/patterns/filter-bar";
+import { QueryInput } from "@novic-vault/cipher/patterns/query-input";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 const fields: FilterBarField[] = [
   {

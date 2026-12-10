@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@infisical/cipher/ui/card";
-import { Media, Tile } from "@infisical/cipher/ui/item";
-import { Grid } from "@infisical/cipher/ui/layout";
+import { Card, CardContent, CardHeader, CardTitle } from "@novic-vault/cipher/ui/card";
+import { Media, Tile } from "@novic-vault/cipher/ui/item";
+import { Grid } from "@novic-vault/cipher/ui/layout";
 
 export default function Example() {
   const [selected, setSelected] = useState(false);

@@ -1,9 +1,9 @@
 import { FlaskConical, Package, ShieldCheck } from "lucide-react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Media } from "@infisical/cipher/ui/item";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Media } from "@novic-vault/cipher/ui/item";
 
 const added = ["flask", "package", "sparkles", "shield", "infinity"] as const;
 

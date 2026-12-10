@@ -1,6 +1,6 @@
-import { hueScope } from "@infisical/cipher/lib/hue";
-import { StatCard } from "@infisical/cipher/ui/stat-card";
-import { StatCardChart, type StatCardChartProps } from "@infisical/cipher/ui/stat-card-chart";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
+import { StatCard } from "@novic-vault/cipher/ui/stat-card";
+import { StatCardChart, type StatCardChartProps } from "@novic-vault/cipher/ui/stat-card-chart";
 
 const metrics: {
   label: string;

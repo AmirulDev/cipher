@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Combobox, type ComboboxOption } from "@infisical/cipher/ui/combobox";
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
+import { Combobox, type ComboboxOption } from "@novic-vault/cipher/ui/combobox";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
 
 type Draft = { query: string; complete: (option: ComboboxOption) => void };
 

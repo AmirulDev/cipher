@@ -1,6 +1,6 @@
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { MultiStep } from "@infisical/cipher/ui/multi-step";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { MultiStep } from "@novic-vault/cipher/ui/multi-step";
 
 import { OverlayStage } from "../overlay-stage";
 

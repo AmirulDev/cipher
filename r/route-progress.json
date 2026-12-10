@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "route-progress",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/route-progress.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/route-progress.tsx",
+      "content": "import * as React from \"react\";\r\n\r\nimport { cn } from \"../lib/utils\";\r\n\r\nimport styles from \"./route-progress.module.css\";\r\n\r\nexport type RouteProgressProps = {\r\n  /** Whether a navigation is resolving; the app reads it from its router. */\r\n  pending: boolean;\r\n  className?: string;\r\n};\r\n\r\n/** A thin bar along the top of the viewport while the router resolves a navigation. */\r\nexport function RouteProgress({ pending, className }: RouteProgressProps) {\r\n  const [run, setRun] = React.useState(0);\r\n  React.useEffect(() => {\r\n    if (pending) setRun((current) => current + 1);\r\n  }, [pending]);\r\n  let state = \"idle\";\r\n  if (pending) state = \"loading\";\r\n  else if (run > 0) state = \"done\";\r\n  return (\r\n    <div\r\n      aria-hidden=\"true\"\r\n      data-slot=\"route-progress\"\r\n      data-state={state}\r\n      className={cn(styles.progress, className)}\r\n    >\r\n      <div key={run} className={styles.bar} />\r\n    </div>\r\n  );\r\n}\r\nRouteProgress.displayName = \"RouteProgress\";\r\n"
+    },
+    {
+      "path": "src/components/cipher/ui/route-progress.module.css",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/route-progress.module.css",
+      "content": ".progress {\r\n  position: fixed;\r\n  inset: 0 0 auto;\r\n  z-index: 50;\r\n  height: var(--cipher-space-2);\r\n  overflow: hidden;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity var(--cipher-duration-moderate) var(--cipher-ease-fade);\r\n}\r\n.progress[data-state=\"loading\"] {\r\n  opacity: 1;\r\n  transition-delay: var(--cipher-duration-slow);\r\n}\r\n.bar {\r\n  height: 100%;\r\n  background: var(--cipher-ink);\r\n  transform: scaleX(0);\r\n  transform-origin: left;\r\n}\r\n.progress[data-state=\"loading\"] > .bar {\r\n  animation: trickle calc(var(--cipher-duration-slow) * 40) var(--cipher-ease-exit) forwards;\r\n}\r\n.progress[data-state=\"done\"] > .bar {\r\n  transform: scaleX(1);\r\n}\r\n@keyframes trickle {\r\n  to {\r\n    transform: scaleX(0.9);\r\n  }\r\n}\r\n@media (prefers-reduced-motion: reduce) {\r\n  .progress,\r\n  .progress[data-state=\"loading\"] {\r\n    transition-duration: 0s;\r\n  }\r\n  .progress[data-state=\"loading\"] > .bar {\r\n    animation: none;\r\n    transform: scaleX(1);\r\n  }\r\n}\r\n"
+    }
+  ]
+}

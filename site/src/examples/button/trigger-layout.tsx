@@ -1,14 +1,14 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
+import { Button } from "@novic-vault/cipher/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger
-} from "@infisical/cipher/ui/dropdown-menu";
-import { Select } from "@infisical/cipher/ui/select";
+} from "@novic-vault/cipher/ui/dropdown-menu";
+import { Select } from "@novic-vault/cipher/ui/select";
 
 const environments = [
   { value: "production", label: "Production" },

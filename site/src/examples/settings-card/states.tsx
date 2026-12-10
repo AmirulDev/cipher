@@ -1,14 +1,14 @@
 import { useState } from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { Field } from "@infisical/cipher/ui/field";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
-import { Input } from "@infisical/cipher/ui/input";
-import { Select } from "@infisical/cipher/ui/select";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Select } from "@novic-vault/cipher/ui/select";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 const Figure = ({
   caption,

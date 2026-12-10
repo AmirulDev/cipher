@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { ColorPicker, tagColorPresets } from "@infisical/cipher/ui/color-picker";
-import { Field } from "@infisical/cipher/ui/field";
+import { ColorPicker, tagColorPresets } from "@novic-vault/cipher/ui/color-picker";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 const hexColor = /^#[0-9a-f]{6}$/i;
 

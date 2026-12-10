@@ -11,7 +11,7 @@ import {
   Option
 } from "lucide-react";
 
-import { Icon } from "@infisical/cipher/ui/icon";
+import { Icon } from "@novic-vault/cipher/ui/icon";
 
 const fallbacks = [
   { icon: Command, name: "Command", use: "Kbd" },

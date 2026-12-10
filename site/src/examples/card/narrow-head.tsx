@@ -1,5 +1,5 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { ButtonGroup } from "@infisical/cipher/ui/button-group";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { ButtonGroup } from "@novic-vault/cipher/ui/button-group";
 import {
   Card,
   CardAction,
@@ -7,7 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle
-} from "@infisical/cipher/ui/card";
+} from "@novic-vault/cipher/ui/card";
 
 const channelActions = (
   <ButtonGroup label="Slack channel">

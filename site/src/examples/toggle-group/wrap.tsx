@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { ToggleGroup, ToggleGroupItem } from "@infisical/cipher/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@novic-vault/cipher/ui/toggle-group";
 
 const scopes = [
   { value: "read", label: "Read secrets" },

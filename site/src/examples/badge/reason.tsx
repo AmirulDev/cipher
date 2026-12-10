@@ -1,5 +1,5 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { RowLink } from "@infisical/cipher/ui/row-link";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { RowLink } from "@novic-vault/cipher/ui/row-link";
 import {
   Table,
   TableBody,
@@ -7,8 +7,8 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from "@infisical/cipher/ui/table";
-import { StatusText } from "@infisical/cipher/ui/text";
+} from "@novic-vault/cipher/ui/table";
+import { StatusText } from "@novic-vault/cipher/ui/text";
 
 const longReason =
   "AWS rejected the request with AccessDeniedException: the role arn:aws:iam::184467440737:role/infisical-secrets-sync is not allowed to call secretsmanager:PutSecretValue on prod/payments/STRIPE_WEBHOOK_SECRET. Grant that action to the role, then retry the sync.";

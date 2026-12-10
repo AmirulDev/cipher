@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "registryDependencies": [
+    "@cipher/cipher-base"
+  ],
+  "dependencies": [
+    "radix-ui@^1.8.1"
+  ],
+  "files": [
+    {
+      "path": "src/components/cipher/ui/scroll-area.tsx",
+      "type": "registry:file",
+      "target": "src/components/cipher/ui/scroll-area.tsx",
+      "content": "\"use client\";\r\n\r\nimport * as React from \"react\";\r\nimport { ScrollArea as ScrollAreaPrimitive } from \"radix-ui\";\r\n\r\nimport { cn } from \"../lib/utils\";\r\n\r\nfunction ScrollArea({\r\n  className,\r\n  children,\r\n  edgeBehavior = \"fade\",\r\n  orientation = \"vertical\",\r\n  ref,\r\n  ...props\r\n}: React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {\r\n  /** What marks an edge with more content past it: a fade (default), a hairline or nothing. */\r\n  edgeBehavior?: \"fade\" | \"border\" | \"none\";\r\n  orientation?: \"vertical\" | \"horizontal\" | \"both\";\r\n} & { ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>> }) {\r\n  return (\r\n    <ScrollAreaPrimitive.Root\r\n      ref={ref}\r\n      data-slot=\"scroll-area\"\r\n      className={cn(\"relative\", className)}\r\n      {...props}\r\n    >\r\n      <ScrollAreaPrimitive.Viewport\r\n        data-slot=\"scroll-area-viewport\"\r\n        data-scroll-fade={\r\n          edgeBehavior === \"none\"\r\n            ? undefined\r\n            : { vertical: \"y\", horizontal: \"x\", both: \"both\" }[orientation]\r\n        }\r\n        data-scroll-edge={edgeBehavior === \"border\" ? \"border\" : undefined}\r\n        tabIndex={0}\r\n        className=\"size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--cipher-focus-ring)] focus-visible:outline-1\"\r\n      >\r\n        {children}\r\n      </ScrollAreaPrimitive.Viewport>\r\n      {orientation !== \"horizontal\" && <ScrollBar />}\r\n      {orientation !== \"vertical\" && <ScrollBar orientation=\"horizontal\" />}\r\n      <ScrollAreaPrimitive.Corner />\r\n    </ScrollAreaPrimitive.Root>\r\n  );\r\n}\r\nScrollArea.displayName = \"ScrollArea\";\r\n\r\nfunction ScrollBar({\r\n  className,\r\n  orientation = \"vertical\",\r\n  ref,\r\n  ...props\r\n}: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>) {\r\n  return (\r\n    <ScrollAreaPrimitive.ScrollAreaScrollbar\r\n      ref={ref}\r\n      data-slot=\"scroll-area-scrollbar\"\r\n      data-orientation={orientation}\r\n      orientation={orientation}\r\n      className={cn(\r\n        \"flex touch-none p-0.5 transition-opacity duration-(--cipher-duration-fast) ease-(--cipher-ease-fade) select-none data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2 data-[state=hidden]:opacity-0 data-[state=visible]:opacity-100\",\r\n        className\r\n      )}\r\n      {...props}\r\n    >\r\n      <ScrollAreaPrimitive.ScrollAreaThumb\r\n        data-slot=\"scroll-area-thumb\"\r\n        className=\"relative flex-1 rounded-none bg-[color:var(--cipher-scroll-thumb)] hover:bg-[color:var(--cipher-scroll-thumb-hover)]\"\r\n      />\r\n    </ScrollAreaPrimitive.ScrollAreaScrollbar>\r\n  );\r\n}\r\nScrollBar.displayName = \"ScrollBar\";\r\n\r\nexport { ScrollArea, ScrollBar };\r\n"
+    }
+  ]
+}

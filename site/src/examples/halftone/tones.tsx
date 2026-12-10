@@ -1,6 +1,6 @@
-import { Card } from "@infisical/cipher/ui/card";
-import { Halftone, type HalftoneProps } from "@infisical/cipher/ui/halftone";
-import { hueScope, type HueLevel } from "@infisical/cipher/lib/hue";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { Halftone, type HalftoneProps } from "@novic-vault/cipher/ui/halftone";
+import { hueScope, type HueLevel } from "@novic-vault/cipher/lib/hue";
 
 const variants: { label: string; tone: HalftoneProps["tone"]; level?: HueLevel }[] = [
   { label: "hue, subtle", tone: "hue", level: "subtle" },

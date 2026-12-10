@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import { Code } from "@infisical/cipher/ui/code";
-import * as UI from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Highlight } from "@infisical/cipher/ui/text";
+import { Code } from "@novic-vault/cipher/ui/code";
+import * as UI from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Highlight } from "@novic-vault/cipher/ui/text";
 
 const variables = [
   { key: "SMTP_HOST", description: "Hostname of the SMTP server that sends invites and alerts." },

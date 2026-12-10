@@ -1,5 +1,5 @@
-import { StatusText } from "@infisical/cipher/ui/text";
-import { TooltipProvider, TooltipText } from "@infisical/cipher/ui/tooltip";
+import { StatusText } from "@novic-vault/cipher/ui/text";
+import { TooltipProvider, TooltipText } from "@novic-vault/cipher/ui/tooltip";
 
 export default function Example() {
   return (

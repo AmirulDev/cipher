@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { hueScope } from "@infisical/cipher/lib/hue";
-import { HuePortal } from "@infisical/cipher/scope";
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Sidebar, type SidebarProps } from "@infisical/cipher/ui/sidebar";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
+import { HuePortal } from "@novic-vault/cipher/scope";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Sidebar, type SidebarProps } from "@novic-vault/cipher/ui/sidebar";
 
 const ORG_HUE = 250;
 

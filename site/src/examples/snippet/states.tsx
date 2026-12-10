@@ -1,5 +1,5 @@
-import { Field } from "@infisical/cipher/ui/field";
-import { Snippet } from "@infisical/cipher/ui/snippet";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Snippet } from "@novic-vault/cipher/ui/snippet";
 
 export default function Example() {
   return (

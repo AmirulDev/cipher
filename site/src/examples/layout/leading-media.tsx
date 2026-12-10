@@ -1,7 +1,7 @@
-import { Icon } from "@infisical/cipher/ui/icon";
-import { Media } from "@infisical/cipher/ui/item";
-import { Inline } from "@infisical/cipher/ui/layout";
-import { SmallText, Text } from "@infisical/cipher/ui/text";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { Media } from "@novic-vault/cipher/ui/item";
+import { Inline } from "@novic-vault/cipher/ui/layout";
+import { SmallText, Text } from "@novic-vault/cipher/ui/text";
 
 const sentence =
   "Rotation runs every 30 days and writes the new credentials to every environment that imports this folder";

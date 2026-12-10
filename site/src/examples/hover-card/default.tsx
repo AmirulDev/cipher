@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import * as UI from "@infisical/cipher/ui/hover-card";
+import * as UI from "@novic-vault/cipher/ui/hover-card";
 
 export default function Example() {
   const [inspected, setInspected] = useState(false);

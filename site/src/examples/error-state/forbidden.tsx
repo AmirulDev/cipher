@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { ErrorState } from "@infisical/cipher/patterns/error-state";
-import { Button } from "@infisical/cipher/ui/button";
-import { Sidebar } from "@infisical/cipher/ui/sidebar";
-import { AppInset, AppShell, PageGutter, TopBar } from "@infisical/cipher/ui/top-bar";
+import { ErrorState } from "@novic-vault/cipher/patterns/error-state";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Sidebar } from "@novic-vault/cipher/ui/sidebar";
+import { AppInset, AppShell, PageGutter, TopBar } from "@novic-vault/cipher/ui/top-bar";
 
 export default function Example() {
   const [current, setCurrent] = useState("projects");

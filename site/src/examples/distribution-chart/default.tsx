@@ -1,4 +1,4 @@
-import { DistributionChart } from "@infisical/cipher/ui/distribution-chart";
+import { DistributionChart } from "@novic-vault/cipher/ui/distribution-chart";
 
 const methods = [
   { id: "acme", label: "ACME", value: 1_204, link: { href: "#acme" } },

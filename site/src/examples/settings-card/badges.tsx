@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { SettingsCard } from "@infisical/cipher/ui/settings-card";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { SettingsCard } from "@novic-vault/cipher/ui/settings-card";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   return (

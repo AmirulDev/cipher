@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Stack } from "@infisical/cipher/ui/layout";
-import { Switch } from "@infisical/cipher/ui/switch";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Stack } from "@novic-vault/cipher/ui/layout";
+import { Switch } from "@novic-vault/cipher/ui/switch";
 
 export default function Example() {
   const [ssl, setSsl] = useState(true);

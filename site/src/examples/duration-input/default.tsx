@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { DurationInput } from "@infisical/cipher/ui/duration-input";
-import { Field } from "@infisical/cipher/ui/field";
+import { DurationInput } from "@novic-vault/cipher/ui/duration-input";
+import { Field } from "@novic-vault/cipher/ui/field";
 
 export default function Example() {
   const [duration, setDuration] = useState("1h");

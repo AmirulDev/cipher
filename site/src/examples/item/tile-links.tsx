@@ -1,5 +1,5 @@
-import { Media, Tile } from "@infisical/cipher/ui/item";
-import { Grid } from "@infisical/cipher/ui/layout";
+import { Media, Tile } from "@novic-vault/cipher/ui/item";
+import { Grid } from "@novic-vault/cipher/ui/layout";
 
 export default function Example() {
   return (

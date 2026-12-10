@@ -1,4 +1,4 @@
-import { Identity } from "@infisical/cipher/ui/avatar";
+import { Identity } from "@novic-vault/cipher/ui/avatar";
 
 export default function Example() {
   return (

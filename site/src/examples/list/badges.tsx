@@ -1,6 +1,6 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DocumentationLink } from "@infisical/cipher/ui/documentation-link";
-import { List, ListRow } from "@infisical/cipher/ui/list";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DocumentationLink } from "@novic-vault/cipher/ui/documentation-link";
+import { List, ListRow } from "@novic-vault/cipher/ui/list";
 
 const docs = "https://infisical.com/docs/documentation/platform/identities/overview";
 

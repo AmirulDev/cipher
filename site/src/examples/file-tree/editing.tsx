@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { ContextMenuItem, ContextMenuSeparator } from "@infisical/cipher/ui/context-menu";
-import { FileTree, type FileTreeNode } from "@infisical/cipher/ui/file-tree";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { ContextMenuItem, ContextMenuSeparator } from "@novic-vault/cipher/ui/context-menu";
+import { FileTree, type FileTreeNode } from "@novic-vault/cipher/ui/file-tree";
 
 const rename = (nodes: FileTreeNode[], id: string, name: string): FileTreeNode[] =>
   nodes.map((node) =>

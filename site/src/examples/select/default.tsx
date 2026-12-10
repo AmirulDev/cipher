@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Input } from "@infisical/cipher/ui/input";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Input } from "@novic-vault/cipher/ui/input";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 const options: SelectOption[] = [
   { value: "dev", label: "Development", meta: "138 secrets", group: "Active" },

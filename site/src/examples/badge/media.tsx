@@ -1,4 +1,4 @@
-import { Badge } from "@infisical/cipher/ui/badge";
+import { Badge } from "@novic-vault/cipher/ui/badge";
 
 import { placeholderMedia } from "../placeholder-media";
 

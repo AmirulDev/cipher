@@ -1,8 +1,8 @@
 import * as React from "react";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { DataTable } from "@infisical/cipher/ui/data-table";
-import { EmptyState } from "@infisical/cipher/ui/empty";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { DataTable } from "@novic-vault/cipher/ui/data-table";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
 
 const initial = [
   { id: "owner", name: "Production owner", locked: true, deactivated: false },

@@ -1,7 +1,7 @@
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Icon } from "@infisical/cipher/ui/icon";
-import { NameLine } from "@infisical/cipher/ui/name-line";
-import { Meta } from "@infisical/cipher/ui/text";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Icon } from "@novic-vault/cipher/ui/icon";
+import { NameLine } from "@novic-vault/cipher/ui/name-line";
+import { Meta } from "@novic-vault/cipher/ui/text";
 
 type Row = {
   name: string;

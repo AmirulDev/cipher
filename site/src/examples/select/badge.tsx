@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { type DateRange } from "react-day-picker";
 
-import { Badge } from "@infisical/cipher/ui/badge";
-import { Button } from "@infisical/cipher/ui/button";
-import { Combobox } from "@infisical/cipher/ui/combobox";
-import { DateRangePicker } from "@infisical/cipher/ui/date-range-picker";
-import { Select, type SelectOption } from "@infisical/cipher/ui/select";
+import { Badge } from "@novic-vault/cipher/ui/badge";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Combobox } from "@novic-vault/cipher/ui/combobox";
+import { DateRangePicker } from "@novic-vault/cipher/ui/date-range-picker";
+import { Select, type SelectOption } from "@novic-vault/cipher/ui/select";
 
 const current = (
   <Badge tone="info" collapse>

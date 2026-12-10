@@ -1,6 +1,6 @@
-import { EmptyState } from "@infisical/cipher/ui/empty";
-import { DataList, List, ListRow } from "@infisical/cipher/ui/list";
-import { ResizablePanels } from "@infisical/cipher/ui/resizable-panels";
+import { EmptyState } from "@novic-vault/cipher/ui/empty";
+import { DataList, List, ListRow } from "@novic-vault/cipher/ui/list";
+import { ResizablePanels } from "@novic-vault/cipher/ui/resizable-panels";
 
 const longKey =
   "PAYMENTS_SERVICE_PRIMARY_POSTGRES_CONNECTION_STRING_FOR_THE_EUROPE_WEST_FAILOVER_REGION";

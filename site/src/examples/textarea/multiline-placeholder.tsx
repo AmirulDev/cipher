@@ -1,5 +1,5 @@
-import { Label } from "@infisical/cipher/ui/label";
-import { Textarea } from "@infisical/cipher/ui/textarea";
+import { Label } from "@novic-vault/cipher/ui/label";
+import { Textarea } from "@novic-vault/cipher/ui/textarea";
 
 export default function Example() {
   return (

@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 
-import * as UI from "@infisical/cipher/ui/chart";
+import * as UI from "@novic-vault/cipher/ui/chart";
 
 const data = [
   { day: "Mon", requests: 18 },

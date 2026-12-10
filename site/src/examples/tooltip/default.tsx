@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { Button } from "@infisical/cipher/ui/button";
-import { Tooltip, TooltipProvider } from "@infisical/cipher/ui/tooltip";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Tooltip, TooltipProvider } from "@novic-vault/cipher/ui/tooltip";
 
 export default function Example() {
   const [count, setCount] = useState(0);

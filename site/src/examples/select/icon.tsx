@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowDownWideNarrow } from "lucide-react";
 
-import { Field } from "@infisical/cipher/ui/field";
-import { Select } from "@infisical/cipher/ui/select";
+import { Field } from "@novic-vault/cipher/ui/field";
+import { Select } from "@novic-vault/cipher/ui/select";
 
 const regions = [
   { value: "us", label: "United States" },

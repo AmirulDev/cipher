@@ -1,5 +1,5 @@
-import { Code } from "@infisical/cipher/ui/code";
-import * as UI from "@infisical/cipher/ui/hover-card";
+import { Code } from "@novic-vault/cipher/ui/code";
+import * as UI from "@novic-vault/cipher/ui/hover-card";
 
 const widths = [
   {

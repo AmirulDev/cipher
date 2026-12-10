@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { Card } from "@infisical/cipher/ui/card";
-import { HeaderSearch } from "@infisical/cipher/ui/header-search";
+import { Card } from "@novic-vault/cipher/ui/card";
+import { HeaderSearch } from "@novic-vault/cipher/ui/header-search";
 
 const environments = ["Development", "Staging", "Production", "Preview", "QA", "Sandbox"];
 

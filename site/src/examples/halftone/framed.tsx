@@ -1,7 +1,7 @@
-import { Button } from "@infisical/cipher/ui/button";
-import { Card, CardContent, CardHeader, CardLink, CardTitle } from "@infisical/cipher/ui/card";
-import { Halftone } from "@infisical/cipher/ui/halftone";
-import { hueScope } from "@infisical/cipher/lib/hue";
+import { Button } from "@novic-vault/cipher/ui/button";
+import { Card, CardContent, CardHeader, CardLink, CardTitle } from "@novic-vault/cipher/ui/card";
+import { Halftone } from "@novic-vault/cipher/ui/halftone";
+import { hueScope } from "@novic-vault/cipher/lib/hue";
 
 export default function Example() {
   return (
